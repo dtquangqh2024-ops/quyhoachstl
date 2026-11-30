@@ -1487,6 +1487,45 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .mp-dn-go { margin-top: 6px; }
   .mp-dn-go button { width: 100%; font: inherit; font-size: 11px; font-weight: 600; padding: 3px 4px; border: 1px solid var(--line); border-radius: 4px; background: #fff; color: var(--navy-2); cursor: pointer; }
   .mp-sdd-in { max-height: calc(100vh - 170px); overflow: auto; }
+  /* 3 nhóm lớn tách thành 3 khối độc lập: QHC · QHPK · QHCT – QHTMB */
+  .mp-sdd .lv1.lv-g { border: 1px solid var(--line); border-radius: 6px; padding: 0 8px; margin: 0 0 6px; background: #fff; }
+  .mp-sdd .lv1.lv-g > summary { padding: 6px 0; }
+  .mp-sdd .lv1.lv-g[open] { padding-bottom: 6px; }
+  .mp-sdd .lv1.lv-g[open] > summary { border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+  .mp-sdd .lv1.lv-g > .lv2:first-of-type { border-top: 0; }
+  .mp-sdd .lv2s { margin-left: 0; }
+  .mp-sdd .lv2s > summary { font-size: 11.5px; color: var(--navy-2); }
+  /* Hướng tuyến ĐSĐT trong QHC Hà Nội */
+  .mt-box { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 5px; font-size: 12px; }
+  .mt-h { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .mt-h label { display: flex; align-items: center; gap: 5px; font-weight: 700; cursor: pointer; }
+  .mt-list { margin: 2px 0 0; }
+  .mt-list.off { opacity: .5; }
+  .mt-li { display: flex; align-items: center; gap: 4px; padding: 1px 0 1px 16px; font-size: 11.5px; line-height: 1.3; }
+  .mt-li label, label.mt-li { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+  .mt-li i { display: inline-block; width: 16px; height: 4px; border-radius: 2px; flex: none; }
+  .mt-li small { margin-left: auto; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .mt-li label { white-space: nowrap; }
+  .mt-li button, .mt-h button { font: inherit; font-size: 11px; border: 1px solid var(--line); background: #fff; border-radius: 4px; padding: 0 5px; cursor: pointer; color: var(--navy-2); }
+  .mt-li .mt-ed { margin-left: 2px; }
+  .mt-opt { margin-top: 2px; }
+  .mt-adm { margin-top: 6px; gap: 6px; }
+  .mt-adm button { font: inherit; font-size: 10.5px; font-weight: 600; padding: 2px 6px; border: 1px solid var(--navy); border-radius: 4px; background: var(--navy); color: #fff; cursor: pointer; }
+  .lv-qhc-gp .mp-gpk { margin-top: 4px; }
+  .qhc-info .qhc-i { margin-top: 6px; font-size: 11.5px; line-height: 1.4; background: #f6f8fb; border-radius: 4px; padding: 3px 6px; }
+  .qhc-info .qhc-i summary { cursor: pointer; font-weight: 700; color: var(--navy-2); }
+  .mt-lbl { display: none; background: rgba(255,255,255,.88) !important; border: 0 !important; box-shadow: none !important; padding: 0 3px !important; font: 700 10.5px 'Inter', sans-serif; color: #13233f; border-radius: 3px; }
+  .mt-lbl::before { display: none !important; }
+  .mt-lbl-on .mt-lbl { display: block; }
+  .mt-md { max-width: 640px; }
+  .mt-md textarea.mt-ta { min-height: 56px; }
+  .mt-md input[type=color] { height: 40px; padding: 3px; }
+  .mt-gt { max-height: 38vh; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+  .mt-gt table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .mt-gt th { position: sticky; top: 0; background: #f3f6fb; text-align: left; padding: 4px 6px; font-weight: 700; color: var(--navy-2); }
+  .mt-gt td { padding: 2px 4px; border-top: 1px solid #eef1f6; }
+  .mt-gt td:first-child { white-space: nowrap; font-weight: 600; padding-left: 6px; }
+  .mt-gt input { font-size: 14px !important; padding: 4px 6px !important; border-radius: 5px !important; }
 
   /* ===== Bảo mật: ô khóa, đăng nhập, thanh đếm ngược ===== */
   .auth-box { display: inline-flex; align-items: center; gap: 8px; }
@@ -3186,14 +3225,17 @@ function gpkConvert(SQL, proj4, bytes) {
 const GPK = (() => {
   const CDN_SQL = 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/', CDN_PROJ = 'https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.2/proj4.js';
   const E = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-  const S = { list: [], err: '', cache: {}, pend: {}, shown: {}, more: {}, map: null, roots: [], loading: false, open: {} };
+  const S = { list: [], err: '', cache: {}, pend: {}, shown: {}, more: {}, map: null, roots: [], loading: false, open: {}, hooks: [] };
   /* Bo QHPK luu cung kho voi QHCT, phan biet bang tien to ten: "QHPK: ..." */
   const isPk = (r) => /^QHPK(\s|[:\-–])/i.test(r.project || '');
   /* Quy hoach tong mat bang luu chung kho, tien to ten "QHTMB - ..." */
   const isTmb = (r) => /^QHTMB(\s|[:\-–])/i.test(r.project || '');
-  const kindOf = (r) => isPk(r) ? 'pk' : isTmb(r) ? 'tmb' : 'ct';
-  const TIEN_TO = { pk: 'QHPK - ', tmb: 'QHTMB - ', ct: '' };
-  const boTienTo = (s) => String(s || '').replace(/^((QHPK|QHTMB)[\s:\-–_]*)+/i, '');   // Apps Script đổi ':' thành khoảng trắng khi đặt tên tệp, nên chấp nhận cả "QHPK x"
+  /* Lop QHC Ha Noi nap tu GPKG: tien to "QHC - ..."; tep thong tin nhap tay "QHC_INFO - ..." khong hien trong danh sach lop */
+  const isInfo = (r) => /^QHC[_ ]INFO\b/i.test(r.project || '');
+  const isQhc = (r) => !isInfo(r) && /^QHC(\s|[:\-–])/i.test(r.project || '');
+  const kindOf = (r) => isInfo(r) ? 'info' : isPk(r) ? 'pk' : isTmb(r) ? 'tmb' : isQhc(r) ? 'qhc' : 'ct';
+  const TIEN_TO = { pk: 'QHPK - ', tmb: 'QHTMB - ', qhc: 'QHC - ', ct: '' };
+  const boTienTo = (s) => String(s || '').replace(/^((QHPK|QHTMB|QHC)[\s:\-–_]*)+/i, '');   // Apps Script đổi ':' thành khoảng trắng khi đặt tên tệp, nên chấp nhận cả "QHPK x"
   const tenHT = (r) => boTienTo(r.project);
   /* Kieu ve mac dinh theo ten lop PL II (ten bang trong GPKG cua CAD2HoSoGIS khong co tien to "QuyHoach — ").
      Moi lop deu bat san; ranh gioi chi ve vien, khong to, khong bat chuot (bam xuyen xuong lo dat). */
@@ -3310,6 +3352,7 @@ const GPK = (() => {
   function render() { S.roots.forEach(renderRoot); }
   function renderRoot(root) {
     const kd = root.dataset.kind, pk = kd === 'pk', ds = S.list.filter((r) => kindOf(r) === kd);
+    if (kd === 'qhc' && !ds.length) { root.querySelector('.gp-list').innerHTML = ''; return; }   // QHC: chua co lop nap them thi khong hien dong trong
     const body = S.err ? '<div class="gp-note">' + E(S.err) + '</div>' : !ds.length ? '<div class="gp-note">' + (S.loading ? 'Loading…' : pk ? 'Chưa có QHPK nạp từ GPKG.' : kd === 'tmb' ? 'Chưa có QH tổng mặt bằng nạp từ GPKG.' : 'No project layers yet.') + '</div>' :
       ds.map((r) => {
         const c = S.cache[r.id], on = !!S.shown[r.id];
@@ -3325,6 +3368,7 @@ const GPK = (() => {
     S.loading = true; S.err = ''; render();
     try { S.list = (await get('listLayers')).layers || []; } catch (e) { S.err = /unknown action/i.test(e.message) ? 'Needs Code_v5_3.gs on Apps Script (Deploy → New version).' : 'Could not load: ' + e.message; }
     S.loading = false; render();
+    S.hooks.forEach((f) => { try { f(S.list); } catch (e) { /* bỏ qua */ } });
   }
   async function toggle(rec, on, zoom) {
     S.shown[rec.id] = on; if (on) S.open[rec.id] = true;
@@ -3333,16 +3377,16 @@ const GPK = (() => {
   }
   function mount(panel, map) {
     const first = !S.map; S.map = map;
-    const hct = panel.querySelector('.lv-ct') || panel.querySelector('.mp-sdd-in') || panel, hpk = panel.querySelector('.lv-pk-gp'), htmb = panel.querySelector('.lv-tmb');
+    const hct = panel.querySelector('.lv-ct') || panel.querySelector('.mp-sdd-in') || panel, hpk = panel.querySelector('.lv-pk-gp'), htmb = panel.querySelector('.lv-tmb'), hqhc = panel.querySelector('.lv-qhc-gp');
     let moi = false;
-    [[hct, 'ct'], [hpk, 'pk'], [htmb, 'tmb']].forEach(([h, k]) => { if (h && !h.querySelector('.mp-gpk')) { mountRoot(h, k); moi = true; } });
+    [[hct, 'ct'], [hpk, 'pk'], [htmb, 'tmb'], [hqhc, 'qhc']].forEach(([h, k]) => { if (h && !h.querySelector('.mp-gpk')) { mountRoot(h, k); moi = true; } });
     if (first) { const zf = () => map.getZoom() >= 17; const lz = () => map.getContainer().classList.toggle('gpk-lbl-on', zf()); map.on('zoomend', lz); lz(); }
     if (moi) reload();
   }
   function mountRoot(host, kind) {
     const map = S.map, root = document.createElement('div'); root.className = 'mp-gpk'; root.dataset.kind = kind;
     S.roots.push(root);
-    root.innerHTML = '<div class="gp-t"><button type="button" class="gp-imp adm-only" title="' + (kind === 'pk' ? 'Nạp GPKG quy hoạch phân khu' : kind === 'tmb' ? 'Nạp GPKG quy hoạch tổng mặt bằng' : 'Import a GeoPackage (.gpkg) file') + '">⬆ Import GPKG' + (kind === 'pk' ? ' phân khu' : kind === 'tmb' ? ' TMB' : '') + '</button></div><div class="gp-list"></div><input type="file" class="gpk-file" accept=".gpkg" style="display:none">';
+    root.innerHTML = '<div class="gp-t"><button type="button" class="gp-imp adm-only" title="' + (kind === 'pk' ? 'Nạp GPKG quy hoạch phân khu' : kind === 'tmb' ? 'Nạp GPKG quy hoạch tổng mặt bằng' : kind === 'qhc' ? 'Nạp GPKG lớp quy hoạch chung Hà Nội (tuyến, ga, hạ tầng…)' : 'Import a GeoPackage (.gpkg) file') + '">⬆ Import GPKG' + (kind === 'pk' ? ' phân khu' : kind === 'tmb' ? ' TMB' : kind === 'qhc' ? ' QHC' : '') + '</button></div><div class="gp-list"></div><input type="file" class="gpk-file" accept=".gpkg" style="display:none">';
     host.appendChild(root);
     const fi = root.querySelector('.gpk-file');
     root.addEventListener('click', (e) => {
@@ -3383,7 +3427,7 @@ const GPK = (() => {
     const guess = co_tt ? boTienTo(base) : names.find((n) => n.toLowerCase() === base.toLowerCase()) || names.find((n) => base && n.toLowerCase().includes(base.toLowerCase())) || base;
     const json = JSON.stringify(res), mb = (json.length / 1048576).toFixed(2);
     ADM.openModal('<h3>Import GeoPackage</h3><div class="sub">' + E(file.name) + ' → ' + res.layers.length + ' layers, ' + res.n + ' features, ' + mb + ' MB (WGS84)</div>' +
-      (pk ? '<label for="gpkProj">Tên phân khu (vd: A1-1, Phân khu đô thị GS)</label>' : '<label for="gpkProj">Project (must match the Dashboard name)</label>') + '<input id="gpkProj" list="gpkNames" value="' + E(guess) + '"><datalist id="gpkNames">' + names.map((n) => '<option value="' + E(n) + '">').join('') + '</datalist>' +
+      (pk ? '<label for="gpkProj">Tên phân khu (vd: A1-1, Phân khu đô thị GS)</label>' : kind === 'qhc' ? '<label for="gpkProj">Tên lớp QHC Hà Nội (vd: Hướng tuyến ĐSĐT số 3)</label>' : '<label for="gpkProj">Project (must match the Dashboard name)</label>') + '<input id="gpkProj" list="gpkNames" value="' + E(guess) + '"><datalist id="gpkNames">' + names.map((n) => '<option value="' + E(n) + '">').join('') + '</datalist>' +
       '<div class="hint" id="gpkWarn"></div>' +
       '<div class="hint">Datum: VN-2000 → WGS84 (7-parameter). Skipped: terrain/contour layers' + (res.skipped.length ? ' (' + res.skipped.length + ')' : '') + '. Re-importing the same project overwrites its previous layers.</div>' +
       '<div class="err" id="mdErr" style="display:none"></div><div class="btns"><button id="gpkCancel">Cancel</button><button class="pri" id="gpkOk">Save to Drive</button></div>', (md) => {
@@ -3391,7 +3435,7 @@ const GPK = (() => {
         const nm = () => (co_tt ? boTienTo(inp.value.trim()) : inp.value.trim());
         const ten = () => TIEN_TO[kind] + nm();
         const same = (r) => co_tt ? kindOf(r) === kind && tenHT(r).toLowerCase() === nm().toLowerCase() : r.project.toLowerCase() === ten().toLowerCase();
-        const chk = () => { const v = ten().toLowerCase(); warn.textContent = S.list.some(same) ? '⚠ This project already has layers — they will be replaced.' : pk ? '' : (names.some((n) => n.toLowerCase() === v) ? '' : '⚠ Name does not match any Dashboard project.'); };
+        const chk = () => { const v = ten().toLowerCase(); warn.textContent = S.list.some(same) ? '⚠ This project already has layers — they will be replaced.' : (pk || kind === 'qhc') ? '' : (names.some((n) => n.toLowerCase() === v) ? '' : '⚠ Name does not match any Dashboard project.'); };
         inp.addEventListener('input', chk); chk();
         md.querySelector('#gpkCancel').onclick = () => ADM.closeModal();
         md.querySelector('#gpkOk').onclick = async (ev) => {
@@ -3406,7 +3450,7 @@ const GPK = (() => {
         };
       });
   }
-  return { mount, reload, convert: gpkConvert };
+  return { mount, reload, convert: gpkConvert, onList: (f) => { S.hooks.push(f); if (S.list.length) f(S.list); }, getJson: (id) => get('getLayer&id=' + encodeURIComponent(id)) };
 })();
 window.GPK = GPK;
 
@@ -3505,6 +3549,184 @@ const QHPK = (() => {
   return { mount, popup, dong };
 })();
 window.QHPK = QHPK;
+/* ===== Hướng tuyến ĐSĐT Hà Nội (5 tuyến 1, 2, 8, 10, 14) — file metro_hn.json đặt cạnh index.html =====
+   Hình học + vị trí ga: trích từ bản vẽ CAD (VN-2000 KTT 105°00' → WGS84, cùng 7 tham số với GPKG).
+   Thông tin nhập tay ở chế độ Edit (thông tin chung QHC Hà Nội, thông tin tuyến, tên ga) lưu lên Drive
+   bằng saveLayer (tệp "QHC_INFO - Ha Noi.json" trong Stellar_Layers), không cần sửa Apps Script. */
+const METRO = (() => {
+  const URL_DL = 'metro_hn.json', INFO = 'QHC_INFO - Ha Noi';
+  const E = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const lg = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+  const ls = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* bo qua */ } };
+  const S = { data: null, info: { chung: {}, tuyen: {}, ga: {} }, infoId: null, infoUpd: 0, map: null, box: null, panel: null, on: lg('mtOn', true), off: lg('mtOff', {}), lbl: lg('mtLbl', true), grp: {}, ren: null, err: '' };
+  const so = (v, n) => (v == null || v === '' ? '' : Number(v).toLocaleString('vi-VN', { maximumFractionDigits: n == null ? 2 : n }));
+  const kmTxt = (m) => { if (m == null) return ''; const k = Math.floor(m / 1000), r = m - k * 1000; return 'Km' + k + '+' + r.toFixed(2).padStart(6, '0').replace('.', ','); };
+  const cao = (v) => (v == null ? '' : (v > 0 ? '+' : '') + so(v, 3) + ' m');
+  /* thông tin đã gộp: mặc định từ bản vẽ/nguồn tin + phần nhập tay trên Drive (có khóa là ghi đè, kể cả rỗng) */
+  const T = (id) => { const d = (S.data && S.data.tuyen.find((x) => x.id === id)) || {}; return Object.assign({}, d, (S.info.tuyen || {})[id] || {}); };
+  const G = (g) => Object.assign({}, g, (S.info.ga || {})[g.ma] || {});
+  const tuyenList = () => (S.data ? S.data.tuyen : []);
+  const shown = (id) => S.on && !S.off[id];
+  const wOf = (z) => (z >= 15 ? 5 : z >= 13 ? 4 : z >= 11 ? 3 : 2.2);
+  const rOf = (z) => (z >= 15 ? 6 : z >= 13 ? 4.5 : z >= 11 ? 3.2 : 2.2);
+
+  function popTuyen(id) {
+    const t = T(id), rows = [['Lộ trình', t.lotrinh], ['Chiều dài', t.dai ? '≈ ' + so(t.dai) + ' km (lý trình tim tuyến trên bản vẽ)' : ''], ['Số ga', t.soGa], ['Loại tuyến', t.loai], ['Chủ đầu tư', t.chuDauTu], ['Tổng thầu', t.tongThau], ['Tiến độ', t.tienDo], ['Văn bản', t.vanBan], ['Ghi chú', t.ghiChu]];
+    return '<b><i style="background:' + E(t.mau) + '"></i>' + E(t.ten) + '</b>' + rows.filter((r) => r[1] !== '' && r[1] != null).map((r) => '<div>' + r[0] + ': <b>' + E(r[1]) + '</b></div>').join('') +
+      '<div class="k">Hướng tuyến, vị trí ga: ' + E(t.file) + '</div>' + (t.nguonTT ? '<div class="k">' + E(t.nguonTT) + '</div>' : '');
+  }
+  function popGa(g0) {
+    const g = G(g0), t = T(g.t), ngam = g.cddr != null && g.cdtn != null && g.cddr < g.cdtn - 3;
+    const rows = [['Tên ga', g.ten], ['Lý trình', kmTxt(g.km)], ['Cao độ tự nhiên', cao(g.cdtn)], ['Cao độ đỉnh ray', g.cddr != null ? cao(g.cddr) + (ngam ? ' (ga ngầm)' : '') : ''], ['Chênh cao', g.chenh != null ? so(g.chenh, 2) + ' m' : ''], ['Ghi chú', g.gc]];
+    return '<b><i style="background:' + E(t.mau) + '"></i>Ga ' + E(g.ma) + (g.bo ? ' (bỏ ga)' : '') + '</b><div>' + E(t.ten) + '</div>' + rows.filter((r) => r[1]).map((r) => '<div>' + r[0] + ': <b>' + E(r[1]) + '</b></div>').join('') +
+      '<div class="k">Vị trí: ' + E(g.vt) + '</div><div class="k">' + g.ll[1].toFixed(6) + ', ' + g.ll[0].toFixed(6) + '</div>';
+  }
+  function nhan(g0) { const g = G(g0); return E(g.ma) + (g.ten ? ' · ' + E(g.ten) : ''); }
+
+  function build(id) {
+    const t = T(id), z = S.map.getZoom(), o = { pane: 'mtPane', renderer: S.ren, bubblingMouseEvents: false };
+    const ll = (S.data.tuyen.find((x) => x.id === id).g || []).map((p) => p.map((c) => [c[1], c[0]]));
+    const vien = L.polyline(ll, Object.assign({ color: '#0f172a', weight: wOf(z) + 2.5, opacity: 0.45, lineCap: 'round', lineJoin: 'round', interactive: false }, o));
+    const tim = L.polyline(ll, Object.assign({ color: t.mau, weight: wOf(z), opacity: 1, lineCap: 'round', lineJoin: 'round' }, o));
+    tim.bindPopup(() => popTuyen(id), { className: 'mp-sdd-pop', maxWidth: 320 });
+    tim.bindTooltip(() => E(T(id).ten), { sticky: true, className: 'mp-tip' });
+    const gas = S.data.ga.filter((g) => g.t === id).map((g) => {
+      const m = L.circleMarker([g.ll[1], g.ll[0]], Object.assign({ radius: rOf(z), color: g.bo ? '#9ca3af' : t.mau, weight: 2, fillColor: g.bo ? '#f3f4f6' : '#ffffff', fillOpacity: 1, dashArray: g.bo ? '2 2' : null }, o));
+      m.bindPopup(() => popGa(g), { className: 'mp-sdd-pop', maxWidth: 300 });
+      m.bindTooltip(nhan(g), { permanent: true, direction: 'right', offset: [6, 0], className: 'mt-lbl', interactive: false });
+      m._mtG = g;
+      return m;
+    });
+    return { vien, tim, gas, grp: L.layerGroup([vien, tim].concat(gas)) };
+  }
+  function zoomStyle() {
+    if (!S.map || !S.data) return;
+    const z = S.map.getZoom();
+    Object.values(S.grp).forEach((x) => { x.vien.setStyle({ weight: wOf(z) + 2.5 }); x.tim.setStyle({ weight: wOf(z) }); x.gas.forEach((m) => m.setRadius(rOf(z))); });
+    S.map.getContainer().classList.toggle('mt-lbl-on', S.lbl && z >= 14);
+  }
+  function ve() {
+    if (!S.map || !S.data) return;
+    if (!S.map.getPane('mtPane')) { S.map.createPane('mtPane'); S.map.getPane('mtPane').style.zIndex = 450;   /* trên lớp địa giới (overlayPane 400) để bấm được tuyến, ga */ S.ren = L.svg({ pane: 'mtPane' }); S.map.on('zoomend', zoomStyle); }
+    tuyenList().forEach((t) => {
+      let x = S.grp[t.id];
+      if (shown(t.id)) { if (!x) x = S.grp[t.id] = build(t.id); if (!S.map.hasLayer(x.grp)) x.grp.addTo(S.map); }
+      else if (x && S.map.hasLayer(x.grp)) S.map.removeLayer(x.grp);
+    });
+    zoomStyle();
+  }
+  /* sau khi lưu thông tin: vẽ lại để màu, tên ga cập nhật */
+  function veLai() { Object.values(S.grp).forEach((x) => { if (S.map.hasLayer(x.grp)) S.map.removeLayer(x.grp); }); S.grp = {}; ve(); render(); }
+  function fitAll(ids) {
+    const b = L.latLngBounds([]);
+    (ids || tuyenList().map((t) => t.id)).forEach((id) => { const t = S.data.tuyen.find((x) => x.id === id); (t.g || []).forEach((p) => p.forEach((c) => b.extend([c[1], c[0]]))); });
+    if (b.isValid()) S.map.fitBounds(b, typeof mpPad === 'function' ? mpPad({ padding: [30, 30] }) : { padding: [30, 30] });
+  }
+
+  function infoChung() {
+    const c = S.info.chung || {}, rows = [['Tên đồ án', c.ten], ['Quyết định', [c.qd, c.ngay ? 'ngày ' + c.ngay.split('-').reverse().join('/') : '', c.coQuan].filter(Boolean).join(', ')], ['Giai đoạn, tầm nhìn', c.tamNhin], ['Quy mô', c.quyMo], ['Ghi chú', c.ghiChu]].filter((r) => r[1]);
+    if (!rows.length && !c.link) return '';
+    return '<details class="qhc-i"' + (lg('qhcInfoOpen', false) ? ' open' : '') + '><summary>ⓘ Thông tin đồ án</summary>' + rows.map((r) => '<div>' + r[0] + ': <b>' + E(r[1]) + '</b></div>').join('') +
+      (c.link ? '<div><a href="' + E(c.link) + '" target="_blank" rel="noopener">Mở văn bản / hồ sơ ↗</a></div>' : '') + '</details>';
+  }
+  function render() {
+    const P = S.panel; if (!P) return;
+    const box = P.querySelector('.mt-box'), inf = P.querySelector('.qhc-info');
+    if (inf) inf.innerHTML = infoChung();
+    if (!box) return;
+    if (!S.data) { box.innerHTML = '<div class="gp-note">' + (S.err ? E(S.err) : 'Đang tải hướng tuyến ĐSĐT…') + '</div>'; return; }
+    box.innerHTML = '<div class="mt-h"><label><input type="checkbox" id="mtOn"' + (S.on ? ' checked' : '') + '> Hướng tuyến ĐSĐT (' + tuyenList().length + ' tuyến)</label><button type="button" class="mt-z" data-z="all" title="Xem toàn bộ các tuyến">⌖</button></div>' +
+      '<div class="mt-list' + (S.on ? '' : ' off') + '">' + tuyenList().map((t0) => { const t = T(t0.id); return '<div class="mt-li"><label><input type="checkbox" data-mt="' + t.id + '"' + (S.off[t.id] ? '' : ' checked') + '><i style="background:' + E(t.mau) + '"></i>' + E(t.ten) + '</label><small>' + so(t.soGa, 0) + ' ga · ' + so(t.dai, 1) + ' km</small><button type="button" class="mt-ed adm-only" data-ed="' + t.id + '" title="Nhập thông tin ' + E(t.ten) + '">✏</button><button type="button" class="mt-z" data-z="' + t.id + '" title="Xem ' + E(t.ten) + '">⌖</button></div>'; }).join('') +
+      '<label class="mt-li mt-opt"><input type="checkbox" id="mtLbl"' + (S.lbl ? ' checked' : '') + '> Hiện mã ga (zoom ≥ 14)</label></div>' +
+      '<div class="mp-sdd-n">Nguồn: bản vẽ hướng tuyến CAD (VN-2000 KTT 105°00\'). Bấm vào tuyến hoặc ga để xem thông tin.</div>';
+  }
+  function bind(P) {
+    P.addEventListener('change', (e) => {
+      const x = e.target;
+      if (x.id === 'mtOn') { S.on = x.checked; ls('mtOn', S.on); const l = P.querySelector('.mt-list'); if (l) l.classList.toggle('off', !S.on); ve(); }
+      else if (x.id === 'mtLbl') { S.lbl = x.checked; ls('mtLbl', S.lbl); zoomStyle(); }
+      else if (x.dataset && x.dataset.mt) { if (x.checked) delete S.off[x.dataset.mt]; else S.off[x.dataset.mt] = 1; ls('mtOff', S.off); ve(); }
+    });
+    P.addEventListener('click', (e) => {
+      const z = e.target.closest('.mt-z'), ed = e.target.closest('[data-ed]');
+      if (z && S.data) { e.preventDefault(); const id = z.dataset.z; if (!S.on) { S.on = true; ls('mtOn', true); } if (id !== 'all' && S.off[id]) { delete S.off[id]; ls('mtOff', S.off); } render(); ve(); fitAll(id === 'all' ? null : [id]); if (window.matchMedia('(max-width: 899px)').matches && S.close) S.close(); return; }
+      if (ed) { e.preventDefault(); openEdit(ed.dataset.ed); }
+    });
+    P.addEventListener('toggle', (e) => { if (e.target.classList && e.target.classList.contains('qhc-i')) ls('qhcInfoOpen', e.target.open); }, true);
+  }
+
+  /* ---- nhập thông tin (chỉ admin, chế độ Edit) ---- */
+  const F_CHUNG = [['ten', 'Tên đồ án'], ['qd', 'Số quyết định phê duyệt'], ['ngay', 'Ngày phê duyệt', 'date'], ['coQuan', 'Cơ quan phê duyệt'], ['tamNhin', 'Giai đoạn, tầm nhìn'], ['quyMo', 'Quy mô'], ['link', 'Link văn bản / hồ sơ'], ['ghiChu', 'Ghi chú', 'area']];
+  const F_TUYEN = [['ten', 'Tên tuyến'], ['mau', 'Màu', 'color'], ['lotrinh', 'Lộ trình', 'area'], ['loai', 'Loại tuyến'], ['dai', 'Chiều dài (km)', 'number'], ['soGa', 'Số ga', 'number'], ['chuDauTu', 'Chủ đầu tư'], ['tongThau', 'Tổng thầu'], ['tienDo', 'Tiến độ'], ['vanBan', 'Văn bản pháp lý', 'area'], ['ghiChu', 'Ghi chú', 'area'], ['nguonTT', 'Nguồn thông tin', 'area']];
+  const inp = (k, lb, ty, v) => '<label for="mtf_' + k + '">' + lb + '</label>' + (ty === 'area' ? '<textarea id="mtf_' + k + '" data-k="' + k + '" class="mt-ta">' + E(v) + '</textarea>' : '<input id="mtf_' + k + '" data-k="' + k + '" type="' + (ty || 'text') + '"' + (ty === 'number' ? ' step="any"' : '') + ' value="' + E(v) + '">');
+  function openEdit(sec0) {
+    if (!window.ADM || !ADM.admin || !ADM.on) return;
+    if (!S.data) { ADM.toast('Chưa tải được metro_hn.json.', true); return; }
+    const nhap = JSON.parse(JSON.stringify(S.info || {})); nhap.chung = nhap.chung || {}; nhap.tuyen = nhap.tuyen || {}; nhap.ga = nhap.ga || {};
+    let sec = sec0 || 'chung';
+    const form = () => {
+      if (sec === 'chung') return '<div class="row2">' + F_CHUNG.slice(0, 7).map(([k, lb, ty]) => '<div>' + inp(k, lb, ty, nhap.chung[k] || '') + '</div>').join('') + '</div>' + inp('ghiChu', 'Ghi chú', 'area', nhap.chung.ghiChu || '');
+      const d = S.data.tuyen.find((x) => x.id === sec), t = Object.assign({}, d, nhap.tuyen[sec] || {});
+      const gas = S.data.ga.filter((g) => g.t === sec);
+      return '<div class="row2">' + F_TUYEN.filter((f) => f[2] !== 'area').map(([k, lb, ty]) => '<div>' + inp(k, lb, ty, t[k] == null ? '' : t[k]) + '</div>').join('') + '</div>' +
+        F_TUYEN.filter((f) => f[2] === 'area').map(([k, lb, ty]) => inp(k, lb, ty, t[k] || '')).join('') +
+        '<label>Tên ga, ghi chú ga (' + gas.length + ' ga)</label><div class="mt-gt"><table><thead><tr><th>Mã</th><th>Tên ga</th><th>Ghi chú</th></tr></thead><tbody>' +
+        gas.map((g0) => { const g = Object.assign({}, g0, nhap.ga[g0.ma] || {}); return '<tr><td>' + E(g.ma) + '</td><td><input data-ga="' + E(g.ma) + '" data-f="ten" value="' + E(g.ten || '') + '"></td><td><input data-ga="' + E(g.ma) + '" data-f="gc" value="' + E(g.gc || '') + '"></td></tr>'; }).join('') + '</tbody></table></div>';
+    };
+    const thu = (md) => {   // đọc form hiện tại vào bản nháp
+      if (sec === 'chung') { md.querySelectorAll('#mtForm [data-k]').forEach((x) => { nhap.chung[x.dataset.k] = x.value.trim(); }); return; }
+      const d = S.data.tuyen.find((x) => x.id === sec), o = {};
+      md.querySelectorAll('#mtForm [data-k]').forEach((x) => { const k = x.dataset.k; let v = x.value.trim(); if (x.type === 'number') v = v === '' ? '' : +v; o[k] = v; });
+      Object.keys(o).forEach((k) => { if (String(o[k]) === String(d[k] == null ? '' : d[k])) delete o[k]; });
+      if (Object.keys(o).length) nhap.tuyen[sec] = o; else delete nhap.tuyen[sec];
+      md.querySelectorAll('#mtForm [data-ga]').forEach((x) => {
+        const ma = x.dataset.ga, f = x.dataset.f, g0 = S.data.ga.find((g) => g.ma === ma) || {}, v = x.value.trim();
+        const r = nhap.ga[ma] || {}; if (v === String(g0[f] || '')) delete r[f]; else r[f] = v;
+        if (Object.keys(r).length) nhap.ga[ma] = r; else delete nhap.ga[ma];
+      });
+    };
+    const opts = '<option value="chung">Thông tin chung QHC Hà Nội</option>' + tuyenList().map((t) => '<option value="' + t.id + '">' + E(T(t.id).ten) + ' – hướng tuyến ĐSĐT</option>').join('');
+    ADM.openModal('<h3>Nhập thông tin – QHC Hà Nội</h3><div class="sub">Lưu lên Drive (thư mục Stellar_Layers). Ô để trống thì app dùng số liệu trích từ bản vẽ.</div>' +
+      '<label for="mtSec">Mục</label><select id="mtSec">' + opts + '</select><div id="mtForm"></div>' +
+      '<div class="err" id="mdErr" style="display:none"></div><div class="btns"><button id="mtCancel">Hủy</button><button class="pri" id="mtOk">Lưu lên Drive</button></div>', (md) => {
+      md.classList.add('mt-md');
+      const sel = md.querySelector('#mtSec'), fm = md.querySelector('#mtForm');
+      sel.value = sec; fm.innerHTML = form();
+      sel.addEventListener('change', () => { thu(md); sec = sel.value; fm.innerHTML = form(); });
+      md.querySelector('#mtCancel').onclick = () => ADM.closeModal();
+      md.querySelector('#mtOk').onclick = async (ev) => {
+        thu(md);
+        Object.keys(nhap.chung).forEach((k) => { if (nhap.chung[k] === '') delete nhap.chung[k]; });
+        ev.target.disabled = true; ev.target.textContent = 'Đang lưu…';
+        nhap.by = ADM.name || ''; nhap.at = new Date().toISOString();
+        try {
+          const o = await ADM.api({ action: 'saveLayer', project: INFO, payload: JSON.stringify({ v: 1, n: 0, layers: [{ k: '_info', t: 'X', n: 0, f: [] }], info: nhap }) });
+          S.info = nhap; S.infoId = o.id || S.infoId; ADM.closeModal(); ADM.toast('Đã lưu thông tin QHC Hà Nội'); veLai();
+        } catch (er) { ADM.showErr(String(er.message || er)); ev.target.disabled = false; ev.target.textContent = 'Lưu lên Drive'; }
+      };
+    });
+  }
+  /* thông tin nhập tay: đọc từ danh sách lớp Drive mà GPK đã tải */
+  function nhanDanhSach(list) {
+    const r = (list || []).find((x) => /^QHC[_ ]INFO/i.test(x.project || '') && /ha\s*noi/i.test(x.project || ''));
+    if (!r || (r.id === S.infoId && r.updated === S.infoUpd)) return;
+    S.infoId = r.id; S.infoUpd = r.updated;
+    if (window.GPK && GPK.getJson) GPK.getJson(r.id).then((j) => { if (j && j.info) { S.info = Object.assign({ chung: {}, tuyen: {}, ga: {} }, j.info); if (S.map) veLai(); } }).catch(() => {});
+  }
+  if (window.GPK && GPK.onList) GPK.onList(nhanDanhSach);
+
+  function mount(panel, map, close) {
+    if (!panel || !map) return; S.panel = panel; S.map = map; S.close = close || null;
+    if (!panel._mtB) { panel._mtB = 1; bind(panel); }
+    render();
+    if (S.data) { ve(); return; }
+    fetch(URL_DL, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then((d) => { S.data = d; S.err = ''; render(); ve(); })
+      .catch(() => { S.err = 'Chưa có dữ liệu: đặt file metro_hn.json cùng thư mục với index.html.'; render(); });
+  }
+  return { mount, openEdit, isOn: () => !!(S.on && S.data) };
+})();
+window.METRO = METRO;
 </script>
 <script>
 /* ===== Module Pháp lý & tiến độ (đọc sheet thứ 2 qua Apps Script: action=listLegal) ===== */
@@ -4464,18 +4686,21 @@ window.QHPK = QHPK;
         '<div class="mp-sdd-b"><div class="mp-sdd-r"><span>Độ đậm</span><input type="range" id="dnOp" min="10" max="100" step="5" value="' + dnOp + '"><b id="dnOpV">' + dnOp + '%</b></div>' +
         '<div class="mp-sdd-ph">' + Object.keys(DN_PH).map((k) => '<button type="button" data-dp="' + k + '" class="' + (dnOffP.has(k) ? '' : 'on') + '" title="' + DN_PH[k] + '">' + (k === 'QHDH2050' ? '2050' : k) + '</button>').join('') + '</div>' +
         '<details class="mp-sdd-lg"><summary>Chú giải, lọc loại đất</summary><div class="mp-sdd-tools"><button type="button" data-dall="1">Hiện hết</button><button type="button" data-dall="0">Tắt hết</button></div>' + dnGroups + '</details>' +
-        '<div class="mp-dn-go"><button type="button" id="dnGo">Xem Đà Nẵng</button></div>';
-      d.innerHTML = '<button type="button" class="mp-sdd-tg" title="Mở/thu bảng lớp quy hoạch"><span>🗺 Lớp quy hoạch</span><em></em><i></i></button><div class="mp-sdd-bs"><button type="button" data-fb="osm">🗺 Streets</button><button type="button" data-fb="sat">🛰 Satellite</button><button type="button" data-fb="hyb">🛣 Hybrid</button></div><div class="mp-sdd-in"><details class="lv1" data-lv="qhc"' + lvOpen('qhc', 1) + '><summary>Quy hoạch chung (QHC)</summary><details class="lv2 mp-hn" data-lv="hn"' + lvOpen('hn', 0) + '><summary><input type="checkbox" id="sddOn"' + (on ? ' checked' : '') + '><span>QHC Hà Nội</span></summary>' +
+        '<div class="mp-dn-go"><button type="button" id="dnGo">Xem Đà Nẵng</button></div></div></details>';   // đóng đủ thẻ: trước đây thiếu nên QHPK, QHCT bị lồng vào trong QHC
+      d.innerHTML = '<button type="button" class="mp-sdd-tg" title="Mở/thu bảng lớp quy hoạch"><span>🗺 Lớp quy hoạch</span><em></em><i></i></button><div class="mp-sdd-bs"><button type="button" data-fb="osm">🗺 Streets</button><button type="button" data-fb="sat">🛰 Satellite</button><button type="button" data-fb="hyb">🛣 Hybrid</button></div><div class="mp-sdd-in"><details class="lv1 lv-g" data-lv="qhc"' + lvOpen('qhc', 1) + '><summary>Quy hoạch chung (QHC)</summary><details class="lv2 mp-hn" data-lv="hn"' + lvOpen('hn', 0) + '><summary><input type="checkbox" id="sddOn"' + (on ? ' checked' : '') + '><span>QHC Hà Nội</span></summary>' +
         '<div class="mp-sdd-b"><div class="mp-sdd-r"><span>Độ đậm</span><input type="range" id="sddOp" min="10" max="100" step="5" value="' + op + '"><b id="sddOpV">' + op + '%</b></div>' +
         '<div class="mp-sdd-ph">' + Object.keys(SDD_PH).map((k) => '<button type="button" data-p="' + k + '" class="' + (offP.has(k) ? '' : 'on') + '" title="' + SDD_PH[k] + '">' + k + '</button>').join('') + '</div>' +
         '<details class="mp-sdd-lg"><summary>Chú giải, lọc loại đất</summary><div class="mp-sdd-tools"><button type="button" data-all="1">Hiện hết</button><button type="button" data-all="0">Tắt hết</button></div>' + groups + '</details>' +
         '</div>' +
         '<div class="mp-gt"><label class="mp-sdd-t"><input type="checkbox" id="gtDs"' + (onDS ? ' checked' : '') + '> <i class="ln ds"></i>Đường sắt đô thị</label>' +
-        '<label class="mp-sdd-t"><input type="checkbox" id="gtGt"' + (onGT ? ' checked' : '') + '> <i class="ln gt"></i>Giao thông đô thị</label></div></details>' + dnHtml + '</details>' +
-        '<details class="lv1" data-lv="qhpk"' + lvOpen('qhpk', 1) + '><summary>Quy hoạch phân khu (QHPK)</summary><div class="lv-pk"><div class="gp-note">Đang tải…</div></div><div class="lv-pk-gp"></div></details>' +
-        '<details class="lv1" data-lv="qhct"' + lvOpen('qhct', 1) + '><summary>Quy hoạch chi tiết (QHCT)</summary><div class="lv-ct"></div></details>' +
-        '<details class="lv1" data-lv="qhtmb"' + lvOpen('qhtmb', 1) + '><summary>Quy hoạch tổng mặt bằng (QHTMB)</summary><div class="lv-tmb"></div></details></div>';
+        '<label class="mp-sdd-t"><input type="checkbox" id="gtGt"' + (onGT ? ' checked' : '') + '> <i class="ln gt"></i>Giao thông đô thị</label></div>' +
+        '<div class="qhc-info"></div><div class="mt-box"></div><div class="mt-adm adm-only"><button type="button" data-ed="chung" title="Nhập thông tin chung QHC Hà Nội, thông tin tuyến và tên ga">✏ Nhập thông tin QHC Hà Nội</button></div><div class="lv-qhc-gp"></div></details>' + dnHtml + '</details>' +
+        '<details class="lv1 lv-g" data-lv="qhpk"' + lvOpen('qhpk', 1) + '><summary>Quy hoạch phân khu (QHPK)</summary><div class="lv-pk"><div class="gp-note">Đang tải…</div></div><div class="lv-pk-gp"></div></details>' +
+        '<details class="lv1 lv-g" data-lv="qhctmb"' + lvOpen('qhctmb', 1) + '><summary>QHCT – QHTMB</summary>' +
+        '<details class="lv2 lv2s" data-lv="qhct"' + lvOpen('qhct', 1) + '><summary><span>Quy hoạch chi tiết (QHCT)</span></summary><div class="lv-ct"></div></details>' +
+        '<details class="lv2 lv2s" data-lv="qhtmb"' + lvOpen('qhtmb', 1) + '><summary><span>Quy hoạch tổng mặt bằng (QHTMB)</span></summary><div class="lv-tmb"></div></details></details></div>';
       d.addEventListener('toggle', (e) => { const t = e.target; if (t.dataset && t.dataset.lv) lsSet('lv_' + t.dataset.lv, t.open ? '1' : '0'); }, true);
+      if (window.METRO) METRO.mount(d, map, () => { if (LM.sddOpen) LM.sddOpen(false, false); });
       if (window.GPK) GPK.mount(d, map);
       if (window.QHPK) QHPK.mount(d.querySelector('.lv-pk'), map);
       L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d);
@@ -4483,7 +4708,7 @@ window.QHPK = QHPK;
       d.querySelectorAll('.mp-sdd-bs button').forEach((b) => { b.classList.toggle('on', b.dataset.fb === LM.base); b.addEventListener('click', () => setBase(b.dataset.fb)); });
       const tg = d.querySelector('.mp-sdd-tg');
       const updTg = () => {
-        const op_ = !d.classList.contains('cl'), n = (on ? 1 : 0) + (onDS ? 1 : 0) + (onGT ? 1 : 0) + (dnOn ? 1 : 0);
+        const op_ = !d.classList.contains('cl'), n = (on ? 1 : 0) + (onDS ? 1 : 0) + (onGT ? 1 : 0) + (dnOn ? 1 : 0) + (window.METRO && METRO.isOn() ? 1 : 0);
         tg.setAttribute('aria-expanded', op_ ? 'true' : 'false');
         tg.querySelector('i').textContent = op_ ? '▴' : '▾';
         const em = tg.querySelector('em'); em.textContent = n; em.className = n ? '' : 'z'; em.title = n + ' lớp đang bật';
