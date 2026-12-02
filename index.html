@@ -1526,6 +1526,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .mt-gt td { padding: 2px 4px; border-top: 1px solid #eef1f6; }
   .mt-gt td:first-child { white-space: nowrap; font-weight: 600; padding-left: 6px; }
   .mt-gt input { font-size: 14px !important; padding: 4px 6px !important; border-radius: 5px !important; }
+  .mt-tcl { display: grid; gap: 6px; margin-top: 8px; }
+  .mt-tcl .tc { border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; background: #fff; }
+  .mt-tcl .h { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .02em; line-height: 1.3; }
+  .mt-tcl .h b { color: var(--navy-2); margin-right: 6px; font-size: 11.5px; }
+  .mt-tcl .v { font-size: 13px; line-height: 1.45; margin-top: 3px; overflow-wrap: anywhere; }
+  .mt-tcl .v + .v { border-top: 1px dashed var(--line); padding-top: 3px; }
+  .mt-tcl .v i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
 
   /* ===== Bảo mật: ô khóa, đăng nhập, thanh đếm ngược ===== */
   .auth-box { display: inline-flex; align-items: center; gap: 8px; }
@@ -3559,7 +3566,7 @@ const METRO = (() => {
   const E = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const lg = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
   const ls = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* bo qua */ } };
-  const S = { data: null, info: { chung: {}, tuyen: {}, ga: {} }, infoId: null, infoUpd: 0, map: null, box: null, panel: null, on: lg('mtOn', true), off: lg('mtOff', {}), lbl: lg('mtLbl', true), grp: {}, ren: null, err: '' };
+  const S = { data: null, info: { chung: {}, tuyen: {}, ga: {}, tod: {}, todTC: {}, todMau: {} }, infoId: null, infoUpd: 0, map: null, box: null, panel: null, on: lg('mtOn', true), off: lg('mtOff', {}), lbl: lg('mtLbl', true), grp: {}, ren: null, err: '', todOn: lg('todOn', true), todGrp: null, todSel: null, todOp: lg('todOp', 10), mlOn: lg('mlOn', true), dpOn: lg('dpOn', true), mlGrp: null, mlLines: [] };
   const so = (v, n) => (v == null || v === '' ? '' : Number(v).toLocaleString('vi-VN', { maximumFractionDigits: n == null ? 2 : n }));
   const kmTxt = (m) => { if (m == null) return ''; const k = Math.floor(m / 1000), r = m - k * 1000; return 'Km' + k + '+' + r.toFixed(2).padStart(6, '0').replace('.', ','); };
   const cao = (v) => (v == null ? '' : (v > 0 ? '+' : '') + so(v, 3) + ' m');
@@ -3605,6 +3612,7 @@ const METRO = (() => {
     if (!S.map || !S.data) return;
     const z = S.map.getZoom();
     Object.values(S.grp).forEach((x) => { x.vien.setStyle({ weight: wOf(z) + 2.5 }); x.tim.setStyle({ weight: wOf(z) }); x.gas.forEach((m) => m.setRadius(rOf(z))); });
+    (S.mlLines || []).forEach((l) => l.setStyle({ weight: Math.max(1.4, wOf(z) - 1.6) }));
     S.map.getContainer().classList.toggle('mt-lbl-on', S.lbl && z >= 14);
   }
   function ve() {
@@ -3616,9 +3624,118 @@ const METRO = (() => {
       else if (x && S.map.hasLayer(x.grp)) S.map.removeLayer(x.grp);
     });
     zoomStyle();
+    veMl();
+    veTod();
   }
   /* sau khi lưu thông tin: vẽ lại để màu, tên ga cập nhật */
-  function veLai() { Object.values(S.grp).forEach((x) => { if (S.map.hasLayer(x.grp)) S.map.removeLayer(x.grp); }); S.grp = {}; ve(); render(); }
+  function veLai() { Object.values(S.grp).forEach((x) => { if (S.map.hasLayer(x.grp)) S.map.removeLayer(x.grp); }); S.grp = {}; ve(); render(); if (S.todSel) moTod(S.todSel); }
+  /* ===================== TOÀN MẠNG LƯỚI ĐSĐT (định hướng) + DEPOT =====================
+     Nguồn MLDS 11.8 final. 6 tuyến khả thi (1, 2, 8, 10, 14, 18) vẫn vẽ đậm từ dữ liệu chi tiết; các tuyến còn lại
+     vẽ MỜ hơn (opacity 0,45, nét mảnh, pane thấp hơn) để phân biệt khả thi / định hướng — anh chốt 02/12. */
+  const mlList = () => (S.data && S.data.mangLuoi) || [];
+  const dpList = () => (S.data && S.data.depot) || [];
+  function veMl() {
+    if (!S.map || !S.data) return;
+    if (S.mlGrp) { S.map.removeLayer(S.mlGrp); S.mlGrp = null; }
+    S.mlLines = [];
+    if (!S.mlOn && !S.dpOn) return;
+    if (!S.map.getPane('mlPane')) { S.map.createPane('mlPane'); S.map.getPane('mlPane').style.zIndex = 448; }   /* dưới tuyến khả thi (450) và TOD (452) */
+    const z = S.map.getZoom(), o = { pane: 'mlPane', bubblingMouseEvents: false }, ds = [];
+    if (S.mlOn) mlList().forEach((t) => {
+      const ll = (t.g || []).map((seg) => seg.map((c) => [c[1], c[0]]));
+      const pl = L.polyline(ll, Object.assign({ color: t.mau || '#64748b', weight: Math.max(1.4, wOf(z) - 1.6), opacity: 0.45, lineCap: 'round', lineJoin: 'round' }, o));
+      pl.bindTooltip(E(t.ten) + ' · ' + E(t.loai || '') + ' (định hướng)', { sticky: true, className: 'mp-tip' });
+      pl.bindPopup('<b><i style="background:' + E(t.mau) + '"></i>' + E(t.ten) + '</b><div>' + E(t.loai || '') + (t.dai ? ' · ≈ ' + so(t.dai) + ' km' : '') + '</div><div class="k">Mạng lưới ĐSĐT định hướng (bản vẽ MLDS 11.8) — chưa thuộc 6 tuyến khả thi.</div>', { className: 'mp-sdd-pop', maxWidth: 300 });
+      pl._bvMt = { id: 'ML' + t.id, ten: t.ten + ' (định hướng)', mau: t.mau };   /* bản vẽ A3 vẫn liệt kê được */
+      S.mlLines.push(pl); ds.push(pl);
+    });
+    if (S.dpOn) dpList().forEach((d) => {
+      const pg = L.polygon((d.g || []).map((c) => [c[1], c[0]]), Object.assign({ color: '#1f2937', weight: 1.2, fillColor: '#475569', fillOpacity: 0.45 }, o));
+      pg.bindTooltip(E(d.ten), { sticky: true, className: 'mp-tip' });
+      pg.bindPopup('<b>' + E(d.ten) + '</b><div class="k">Depot đường sắt đô thị — vùng theo bản vẽ MLDS 11.8' + (d.khoangCachNhan != null ? ' (nhãn cách tâm vùng ' + so(d.khoangCachNhan, 0) + ' m)' : '') + '</div>', { className: 'mp-sdd-pop', maxWidth: 280 });
+      ds.push(pg);
+    });
+    if (ds.length) S.mlGrp = L.layerGroup(ds).addTo(S.map);
+  }
+
+  /* ===================== HỆ THỐNG TOD =====================
+     Vị trí điểm và 2 vùng phạm vi lấy từ bản vẽ (layer "!phamviga"). Quy mô, phạm vi, tính chất,
+     cấp KHÔNG có trong bản vẽ — để trống, anh nhập ở chế độ Edit, lưu lên Drive cùng tệp
+     "QHC_INFO - Ha Noi" như thông tin tuyến. Bấm 1 nút TOD thì cột phải của app hiện thông tin. */
+  const todList = () => (S.data && S.data.tod) || [];
+  const todVung = () => (S.data && S.data.todVung) || [];
+  const D = (o) => Object.assign({}, o, (S.info.tod || {})[o.id] || {});
+  const capList = () => String((S.info.chung || {}).todCap || ((S.data && S.data.todCap) || []).join(',') || 'Cấp quốc gia/vùng,Cấp đô thị,Cấp khu vực')
+    .split(',').map((x) => x.trim()).filter(Boolean);
+  const capGhiChu = (c) => ((S.data && S.data.todGhiChu) || {})[c] || '';
+  const F_TOD = [['ten', 'Tên'], ['cap', 'Cấp'], ['quyMo', 'Quy mô'], ['phamVi', 'Phạm vi'], ['tinhChat', 'Tính chất'], ['bk', 'Bán kính phạm vi (m)'], ['ghiChu', 'Ghi chú']];
+  const MAU_CAP = ['#e11d48', '#f97316', '#16a34a', '#4338ca', '#6b21a8', '#0f766e'];   /* đỏ – cam – xanh theo thứ tự cấp (anh chốt 02/12) */
+  function mauMacDinh(c) {
+    const dm = (S.data && S.data.todMau) || {};
+    if (dm[c]) return dm[c];
+    const i = capList().findIndex((x) => x.toLowerCase() === String(c || '').toLowerCase());
+    return i < 0 ? '#64748b' : MAU_CAP[i % MAU_CAP.length];
+  }
+  const mauCap = (c) => ((S.info.todMau || {})[c]) || mauMacDinh(c);          /* anh đổi màu trong form thì ưu tiên */
+  const TC_DS = () => ((S.data && S.data.todTieuChi && S.data.todTieuChi.tc) || []);
+  const tcCua = (cap) => Object.assign({}, (((S.data && S.data.todTieuChi) || {}).noiDung || {})[cap] || {}, (S.info.todTC || {})[cap] || {});
+  function veTod() {
+    if (!S.map || !S.data) return;
+    if (S.todGrp) { S.map.removeLayer(S.todGrp); S.todGrp = null; }
+    if (!S.todOn) return;
+    if (!S.map.getPane('todPane')) { S.map.createPane('todPane'); S.map.getPane('todPane').style.zIndex = 452; }
+    const o = { pane: 'todPane', bubblingMouseEvents: false }, ds = [];
+    todVung().forEach((v) => {
+      const pg = L.polygon((v.g || []).map((c) => [c[1], c[0]]), Object.assign({ color: '#b45309', weight: 1.4, fillColor: '#f59e0b', fillOpacity: 0.12, dashArray: '5 3' }, o));
+      pg.bindTooltip(E(v.ten || 'Phạm vi TOD'), { sticky: true, className: 'mp-tip' });
+      ds.push(pg);
+    });
+    todList().forEach((t0) => {
+      const t = D(t0), c = mauCap(t.cap);
+      if (+t.bk > 0) {                                           /* dải bán kính theo bản vẽ: vòng trong nét đứt, vòng ngoài nét liền */
+        ds.push(L.circle([t.ll[1], t.ll[0]], Object.assign({ radius: +t.bk, color: c, weight: 1.2, fillColor: c, fillOpacity: Math.max(0, Math.min(1, (+S.todOp || 0) / 100)), interactive: false }, o)));
+        if (+t.bkTrong > 0 && +t.bkTrong < +t.bk) ds.push(L.circle([t.ll[1], t.ll[0]], Object.assign({ radius: +t.bkTrong, color: c, weight: 1, dashArray: '4 3', fill: false, interactive: false }, o)));
+      }
+      const m = L.circleMarker([t.ll[1], t.ll[0]], Object.assign({ radius: 6, color: '#ffffff', weight: 2, fillColor: c, fillOpacity: 1 }, o));
+      m.bindTooltip(E(t.ten || t.id) + (t.cap ? ' · ' + E(t.cap) : ''), { sticky: true, className: 'mp-tip' });
+      m.on('click', () => moTod(t0.id));
+      m._todId = t0.id;
+      ds.push(m);
+    });
+    if (ds.length) { S.todGrp = L.layerGroup(ds).addTo(S.map); }
+  }
+  /* ---- cột phải: thông tin 1 nút TOD ---- */
+  function moTod(id) {
+    const t0 = todList().find((x) => x.id === id); if (!t0) return;
+    const t = D(t0), side = document.getElementById('mpSide'); if (!side) return;
+    S.todSel = id;
+    const rows = [['Quy mô', t.quyMo], ['Tính chất', t.tinhChat], ['Ghi chú', t.ghiChu]].filter((r) => r[1] !== '' && r[1] != null);
+    const c = mauCap(t.cap), tcd = TC_DS(), nd = tcCua(t.cap), caps = capList();
+    const tcHtml = tcd.length ? '<div class="mt-tcl">' + tcd.map(([k, lb]) => '<div class="tc"><div class="h"><b>' + E(k) + '</b>' + E(lb) + '</div><div class="v">' + E(nd[k] || '—') + '</div></div>').join('') + '</div>' : '';
+    const ssHtml = tcd.length && caps.length > 1 ? '<details class="lg-note" style="margin-top:8px"><summary>So sánh ' + caps.length + ' cấp</summary><div class="mt-tcl">' + tcd.map(([k, lb]) => '<div class="tc"><div class="h"><b>' + E(k) + '</b>' + E(lb) + '</div>' + caps.map((x) => '<div class="v"><i style="background:' + mauCap(x) + '"></i><b>' + E(x) + ':</b> ' + E(tcCua(x)[k] || '—') + '</div>').join('') + '</div>').join('') + '</div></details>' : '';
+    const adm = window.ADM && ADM.admin && ADM.on;
+    side.innerHTML = '<h3>' + E(t.ten || ('Nút TOD ' + t.id)) + '</h3>' +
+      '<button class="chip" id="todBack" style="margin:4px 0 8px">← Tất cả dự án</button>' +
+      '<div class="mp-item"><div class="m"><span class="lg-badge" style="background:' + c + ';color:#fff">' + E(t.cap || 'TOD') + '</span> <span>' + (t.dai ? 'Vòng ảnh hưởng ' + E(t.dai) : '') + '</span></div>' +
+      tcHtml +
+      (rows.length ? '<div class="k" style="margin-top:6px;font-weight:700">Thông tin riêng của điểm</div><table class="mp-ptab">' + rows.map((r) => '<tr><td>' + r[0] + '</td><td><b>' + E(r[1]) + '</b></td></tr>').join('') + '</table>'
+                   : '<div class="hint" style="margin-top:6px;color:#b45309">Quy mô, tính chất riêng của điểm này bản vẽ không ghi — cần nhập tay' + (adm ? ' (nút bên dưới)' : '') + '.</div>') +
+      ssHtml +
+      '<div class="lg-btns" style="margin-top:8px"><button class="drawing-btn" id="todZoom">🎯 Phóng tới đây</button>' +
+      (adm ? '<button class="drawing-btn" id="todEdit">✏ Nhập / sửa thông tin TOD</button>' : '') + '</div>' +
+      '<div class="mp-sdd-n" style="margin-top:8px">Vị trí, cấp, dải bán kính: bản vẽ MLDS 01.07 TOD (VN-2000 KTT 105°). Tên, quy mô, tính chất: nhập tay, lưu trên Drive.</div></div>';
+    const g = (x) => document.getElementById(x);
+    if (g('todBack')) g('todBack').onclick = () => { S.todSel = null; if (window.__legal && __legal.renderSide) __legal.renderSide(); };
+    if (g('todZoom')) g('todZoom').onclick = () => S.map.setView([t.ll[1], t.ll[0]], Math.max(S.map.getZoom(), 15));
+    if (g('todEdit')) g('todEdit').onclick = () => openEdit('tod');
+    if (window.matchMedia('(max-width: 899px)').matches) side.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  function fitTod() {
+    const b = L.latLngBounds([]);
+    todList().forEach((t) => b.extend([t.ll[1], t.ll[0]]));
+    todVung().forEach((v) => (v.g || []).forEach((c) => b.extend([c[1], c[0]])));
+    if (b.isValid()) S.map.fitBounds(b, typeof mpPad === 'function' ? mpPad({ padding: [30, 30] }) : { padding: [30, 30] });
+  }
   function fitAll(ids) {
     const b = L.latLngBounds([]);
     (ids || tuyenList().map((t) => t.id)).forEach((id) => { const t = S.data.tuyen.find((x) => x.id === id); (t.g || []).forEach((p) => p.forEach((c) => b.extend([c[1], c[0]]))); });
@@ -3637,9 +3754,16 @@ const METRO = (() => {
     if (inf) inf.innerHTML = infoChung();
     if (!box) return;
     if (!S.data) { box.innerHTML = '<div class="gp-note">' + (S.err ? E(S.err) : 'Đang tải hướng tuyến ĐSĐT…') + '</div>'; return; }
-    box.innerHTML = '<div class="mt-h"><label><input type="checkbox" id="mtOn"' + (S.on ? ' checked' : '') + '> Hướng tuyến ĐSĐT (' + tuyenList().length + ' tuyến)</label><button type="button" class="mt-z" data-z="all" title="Xem toàn bộ các tuyến">⌖</button></div>' +
+    box.innerHTML = '<div class="mt-h"><label><input type="checkbox" id="mtOn"' + (S.on ? ' checked' : '') + '> Tuyến ĐSĐT khả thi (' + tuyenList().length + ' tuyến)</label><button type="button" class="mt-z" data-z="all" title="Xem toàn bộ các tuyến">⌖</button></div>' +
       '<div class="mt-list' + (S.on ? '' : ' off') + '">' + tuyenList().map((t0) => { const t = T(t0.id); return '<div class="mt-li"><label><input type="checkbox" data-mt="' + t.id + '"' + (S.off[t.id] ? '' : ' checked') + '><i style="background:' + E(t.mau) + '"></i>' + E(t.ten) + '</label><small>' + so(t.soGa, 0) + ' ga · ' + so(t.dai, 1) + ' km</small><button type="button" class="mt-ed adm-only" data-ed="' + t.id + '" title="Nhập thông tin ' + E(t.ten) + '">✏</button><button type="button" class="mt-z" data-z="' + t.id + '" title="Xem ' + E(t.ten) + '">⌖</button></div>'; }).join('') +
       '<label class="mt-li mt-opt"><input type="checkbox" id="mtLbl"' + (S.lbl ? ' checked' : '') + '> Hiện mã ga (zoom ≥ 14)</label></div>' +
+      (mlList().length || dpList().length ? '<div class="mt-h" style="margin-top:5px"><label><input type="checkbox" id="mlOn"' + (S.mlOn ? ' checked' : '') + '> Toàn mạng lưới ĐSĐT (' + mlList().length + ' tuyến, vẽ mờ)</label></div>' +
+        '<div class="mt-li mt-opt" style="padding-left:16px;color:var(--muted)">Định hướng theo bản vẽ MLDS 11.8; nét mờ hơn tuyến khả thi.</div>' +
+        '<label class="mt-li mt-opt"><input type="checkbox" id="dpOn"' + (S.dpOn ? ' checked' : '') + '> Depot ĐSĐT (' + dpList().length + ' vùng)</label>' : '') +
+      (todList().length ? '<div class="mt-h" style="margin-top:5px"><label><input type="checkbox" id="todOn"' + (S.todOn ? ' checked' : '') + '> Hệ thống TOD (' + todList().length + ' nút)</label><button type="button" class="mt-z" data-z="tod" title="Xem toàn bộ hệ thống TOD">⌖</button></div>' +
+        '<div class="mt-li mt-opt" style="padding-left:16px;color:var(--muted);flex-wrap:wrap;gap:4px 10px">' + capList().map((c) => '<span style="display:inline-flex;align-items:center;gap:4px"><i style="width:9px;height:9px;border-radius:50%;background:' + mauCap(c) + '"></i>' + E(c) + ' (' + todList().filter((t) => D(t).cap === c).length + ')</span>').join('') + '</div>' +
+        '<label class="mt-li mt-opt" style="padding-left:16px;gap:6px">Độ đậm dải bán kính <input type="range" id="todOp" min="0" max="60" step="5" value="' + (+S.todOp || 0) + '" style="flex:1;min-width:60px"> <b id="todOpV" style="min-width:32px;text-align:right">' + (+S.todOp || 0) + '%</b></label>' +
+        '<div class="mt-li mt-opt" style="padding-left:16px;color:var(--muted)">Bấm 1 nút TOD để xem 5 tiêu chí của cấp và thông tin riêng ở cột phải.</div>' : '') +
       '<div class="mp-sdd-n">Nguồn: bản vẽ hướng tuyến CAD (VN-2000 KTT 105°00\'). Bấm vào tuyến hoặc ga để xem thông tin.</div>';
   }
   function bind(P) {
@@ -3647,10 +3771,19 @@ const METRO = (() => {
       const x = e.target;
       if (x.id === 'mtOn') { S.on = x.checked; ls('mtOn', S.on); const l = P.querySelector('.mt-list'); if (l) l.classList.toggle('off', !S.on); ve(); }
       else if (x.id === 'mtLbl') { S.lbl = x.checked; ls('mtLbl', S.lbl); zoomStyle(); }
+      else if (x.id === 'todOn') { S.todOn = x.checked; ls('todOn', S.todOn); veTod(); }
+      else if (x.id === 'mlOn') { S.mlOn = x.checked; ls('mlOn', S.mlOn); veMl(); }
+      else if (x.id === 'dpOn') { S.dpOn = x.checked; ls('dpOn', S.dpOn); veMl(); }
+      else if (x.id === 'todOp') { S.todOp = +x.value; ls('todOp', S.todOp); const v = P.querySelector('#todOpV'); if (v) v.textContent = S.todOp + '%'; veTod(); }
       else if (x.dataset && x.dataset.mt) { if (x.checked) delete S.off[x.dataset.mt]; else S.off[x.dataset.mt] = 1; ls('mtOff', S.off); ve(); }
+    });
+    P.addEventListener('input', (e) => {                       /* kéo thanh trượt thấy đổi ngay */
+      const x = e.target; if (x.id !== 'todOp') return;
+      S.todOp = +x.value; const v = P.querySelector('#todOpV'); if (v) v.textContent = S.todOp + '%'; veTod();
     });
     P.addEventListener('click', (e) => {
       const z = e.target.closest('.mt-z'), ed = e.target.closest('[data-ed]');
+      if (z && S.data && z.dataset.z === 'tod') { e.preventDefault(); if (!S.todOn) { S.todOn = true; ls('todOn', true); render(); veTod(); } fitTod(); return; }
       if (z && S.data) { e.preventDefault(); const id = z.dataset.z; if (!S.on) { S.on = true; ls('mtOn', true); } if (id !== 'all' && S.off[id]) { delete S.off[id]; ls('mtOff', S.off); } render(); ve(); fitAll(id === 'all' ? null : [id]); if (window.matchMedia('(max-width: 899px)').matches && S.close) S.close(); return; }
       if (ed) { e.preventDefault(); openEdit(ed.dataset.ed); }
     });
@@ -3658,16 +3791,35 @@ const METRO = (() => {
   }
 
   /* ---- nhập thông tin (chỉ admin, chế độ Edit) ---- */
-  const F_CHUNG = [['ten', 'Tên đồ án'], ['qd', 'Số quyết định phê duyệt'], ['ngay', 'Ngày phê duyệt', 'date'], ['coQuan', 'Cơ quan phê duyệt'], ['tamNhin', 'Giai đoạn, tầm nhìn'], ['quyMo', 'Quy mô'], ['link', 'Link văn bản / hồ sơ'], ['ghiChu', 'Ghi chú', 'area']];
+  const F_CHUNG = [['ten', 'Tên đồ án'], ['qd', 'Số quyết định phê duyệt'], ['ngay', 'Ngày phê duyệt', 'date'], ['coQuan', 'Cơ quan phê duyệt'], ['tamNhin', 'Giai đoạn, tầm nhìn'], ['quyMo', 'Quy mô'], ['link', 'Link văn bản / hồ sơ'], ['todCap', 'Các cấp TOD (ngăn nhau bằng dấu phẩy)'], ['ghiChu', 'Ghi chú', 'area']];
   const F_TUYEN = [['ten', 'Tên tuyến'], ['mau', 'Màu', 'color'], ['lotrinh', 'Lộ trình', 'area'], ['loai', 'Loại tuyến'], ['dai', 'Chiều dài (km)', 'number'], ['soGa', 'Số ga', 'number'], ['chuDauTu', 'Chủ đầu tư'], ['tongThau', 'Tổng thầu'], ['tienDo', 'Tiến độ'], ['vanBan', 'Văn bản pháp lý', 'area'], ['ghiChu', 'Ghi chú', 'area'], ['nguonTT', 'Nguồn thông tin', 'area']];
   const inp = (k, lb, ty, v) => '<label for="mtf_' + k + '">' + lb + '</label>' + (ty === 'area' ? '<textarea id="mtf_' + k + '" data-k="' + k + '" class="mt-ta">' + E(v) + '</textarea>' : '<input id="mtf_' + k + '" data-k="' + k + '" type="' + (ty || 'text') + '"' + (ty === 'number' ? ' step="any"' : '') + ' value="' + E(v) + '">');
   function openEdit(sec0) {
     if (!window.ADM || !ADM.admin || !ADM.on) return;
     if (!S.data) { ADM.toast('Chưa tải được metro_hn.json.', true); return; }
-    const nhap = JSON.parse(JSON.stringify(S.info || {})); nhap.chung = nhap.chung || {}; nhap.tuyen = nhap.tuyen || {}; nhap.ga = nhap.ga || {};
+    const nhap = JSON.parse(JSON.stringify(S.info || {})); nhap.chung = nhap.chung || {}; nhap.tuyen = nhap.tuyen || {}; nhap.ga = nhap.ga || {}; nhap.tod = nhap.tod || {}; nhap.todTC = nhap.todTC || {}; nhap.todMau = nhap.todMau || {};
     let sec = sec0 || 'chung';
     const form = () => {
-      if (sec === 'chung') return '<div class="row2">' + F_CHUNG.slice(0, 7).map(([k, lb, ty]) => '<div>' + inp(k, lb, ty, nhap.chung[k] || '') + '</div>').join('') + '</div>' + inp('ghiChu', 'Ghi chú', 'area', nhap.chung.ghiChu || '');
+      if (sec === 'chung') return '<div class="row2">' + F_CHUNG.slice(0, 8).map(([k, lb, ty]) => '<div>' + inp(k, lb, ty, nhap.chung[k] || '') + '</div>').join('') + '</div>' + inp('ghiChu', 'Ghi chú', 'area', nhap.chung.ghiChu || '');
+      if (sec === 'todtc') {
+        const caps = capList(), tcd = TC_DS();
+        return '<div class="sub">Bảng 5 tiêu chí phân cấp TOD — gõ lại từ bảng trong bản vẽ, anh soát lại. Màu từng cấp sửa ở hàng tiêu đề. Ô để nguyên thì app dùng bản gốc.</div>' +
+          '<div class="mt-gt"><table><thead><tr><th style="width:26%">Tiêu chí</th>' + caps.map((x) => '<th>' + E(x) + '<br><input type="color" data-mau="' + E(x) + '" value="' + E(mauCap(x)) + '" style="width:44px;height:26px;padding:1px"></th>').join('') + '</tr></thead><tbody>' +
+          tcd.map(([k, lb]) => '<tr><td><b>' + E(k) + '</b><br><small>' + E(lb) + '</small></td>' + caps.map((x) => '<td><textarea class="mt-ta" data-tc="' + E(k) + '" data-cap="' + E(x) + '" style="width:100%;min-height:64px;font-size:12.5px">' + E(tcCua(x)[k] || '') + '</textarea></td>').join('') + '</tr>').join('') +
+          '</tbody></table></div>';
+      }
+      if (sec === 'tod') {
+        const cl = capList();
+        return '<div class="sub">Vị trí nút TOD lấy từ bản vẽ, không sửa ở đây. Cấp gõ tự do hoặc chọn trong gợi ý; sửa danh sách cấp ở mục “Thông tin chung”. Bán kính để 0 thì không vẽ vòng phạm vi.</div>' +
+          '<datalist id="todCaps">' + cl.map((c) => '<option value="' + E(c) + '">').join('') + '</datalist>' +
+          '<div class="mt-gt"><table><thead><tr><th>Mã</th><th>Tên</th><th>Cấp</th><th>Quy mô</th><th>Phạm vi</th><th>Tính chất</th><th>BK (m)</th></tr></thead><tbody>' +
+          todList().map((t0) => { const t = Object.assign({}, t0, nhap.tod[t0.id] || {});
+            return '<tr><td>' + E(t0.id) + '</td>' +
+              ['ten', 'cap', 'quyMo', 'phamVi', 'tinhChat', 'bk'].map((k) => '<td><input data-tod="' + E(t0.id) + '" data-f="' + k + '"' +
+                (k === 'cap' ? ' list="todCaps"' : k === 'bk' ? ' type="number" min="0" step="50"' : '') +
+                ' value="' + E(t[k] == null || t[k] === 0 ? (k === 'bk' ? '' : '') : t[k]) + '"></td>').join('') + '</tr>';
+          }).join('') + '</tbody></table></div>';
+      }
       const d = S.data.tuyen.find((x) => x.id === sec), t = Object.assign({}, d, nhap.tuyen[sec] || {});
       const gas = S.data.ga.filter((g) => g.t === sec);
       return '<div class="row2">' + F_TUYEN.filter((f) => f[2] !== 'area').map(([k, lb, ty]) => '<div>' + inp(k, lb, ty, t[k] == null ? '' : t[k]) + '</div>').join('') + '</div>' +
@@ -3677,6 +3829,29 @@ const METRO = (() => {
     };
     const thu = (md) => {   // đọc form hiện tại vào bản nháp
       if (sec === 'chung') { md.querySelectorAll('#mtForm [data-k]').forEach((x) => { nhap.chung[x.dataset.k] = x.value.trim(); }); return; }
+      if (sec === 'todtc') {
+        const goc = ((S.data.todTieuChi || {}).noiDung) || {};
+        md.querySelectorAll('#mtForm [data-tc]').forEach((x) => {
+          const cap = x.dataset.cap, k = x.dataset.tc, v = x.value.trim(), g0 = (goc[cap] || {})[k] || '';
+          const r = nhap.todTC[cap] || {}; if (v === g0) delete r[k]; else r[k] = v;
+          if (Object.keys(r).length) nhap.todTC[cap] = r; else delete nhap.todTC[cap];
+        });
+        md.querySelectorAll('#mtForm [data-mau]').forEach((x) => {
+          const cap = x.dataset.mau, v = String(x.value || '').toLowerCase();
+          if (v && v !== String(mauMacDinh(cap)).toLowerCase()) nhap.todMau[cap] = v; else delete nhap.todMau[cap];
+        });
+        return;
+      }
+      if (sec === 'tod') {
+        md.querySelectorAll('#mtForm [data-tod]').forEach((x) => {
+          const id = x.dataset.tod, f = x.dataset.f, g0 = todList().find((t) => t.id === id) || {};
+          let v = x.value.trim(); if (f === 'bk') v = v === '' ? 0 : +v;
+          const r = nhap.tod[id] || {};
+          if (String(v) === String(g0[f] == null ? '' : g0[f])) delete r[f]; else r[f] = v;
+          if (Object.keys(r).length) nhap.tod[id] = r; else delete nhap.tod[id];
+        });
+        return;
+      }
       const d = S.data.tuyen.find((x) => x.id === sec), o = {};
       md.querySelectorAll('#mtForm [data-k]').forEach((x) => { const k = x.dataset.k; let v = x.value.trim(); if (x.type === 'number') v = v === '' ? '' : +v; o[k] = v; });
       Object.keys(o).forEach((k) => { if (String(o[k]) === String(d[k] == null ? '' : d[k])) delete o[k]; });
@@ -3687,7 +3862,7 @@ const METRO = (() => {
         if (Object.keys(r).length) nhap.ga[ma] = r; else delete nhap.ga[ma];
       });
     };
-    const opts = '<option value="chung">Thông tin chung QHC Hà Nội</option>' + tuyenList().map((t) => '<option value="' + t.id + '">' + E(T(t.id).ten) + ' – hướng tuyến ĐSĐT</option>').join('');
+    const opts = '<option value="chung">Thông tin chung QHC Hà Nội</option>' + (todList().length ? '<option value="tod">Hệ thống TOD (' + todList().length + ' nút)</option>' : '') + (TC_DS().length ? '<option value="todtc">Tiêu chí &amp; màu các cấp TOD</option>' : '') + tuyenList().map((t) => '<option value="' + t.id + '">' + E(T(t.id).ten) + ' – hướng tuyến ĐSĐT</option>').join('');
     ADM.openModal('<h3>Nhập thông tin – QHC Hà Nội</h3><div class="sub">Lưu lên Drive (thư mục Stellar_Layers). Ô để trống thì app dùng số liệu trích từ bản vẽ.</div>' +
       '<label for="mtSec">Mục</label><select id="mtSec">' + opts + '</select><div id="mtForm"></div>' +
       '<div class="err" id="mdErr" style="display:none"></div><div class="btns"><button id="mtCancel">Hủy</button><button class="pri" id="mtOk">Lưu lên Drive</button></div>', (md) => {
@@ -3703,7 +3878,7 @@ const METRO = (() => {
         nhap.by = ADM.name || ''; nhap.at = new Date().toISOString();
         try {
           const o = await ADM.api({ action: 'saveLayer', project: INFO, payload: JSON.stringify({ v: 1, n: 0, layers: [{ k: '_info', t: 'X', n: 0, f: [] }], info: nhap }) });
-          S.info = nhap; S.infoId = o.id || S.infoId; ADM.closeModal(); ADM.toast('Đã lưu thông tin QHC Hà Nội'); veLai();
+          S.info = nhap; S.infoId = o.id || S.infoId; ADM.closeModal(); ADM.toast('Đã lưu thông tin QHC Hà Nội'); veTod(); veLai();
         } catch (er) { ADM.showErr(String(er.message || er)); ev.target.disabled = false; ev.target.textContent = 'Lưu lên Drive'; }
       };
     });
@@ -3713,7 +3888,7 @@ const METRO = (() => {
     const r = (list || []).find((x) => /^QHC[_ ]INFO/i.test(x.project || '') && /ha\s*noi/i.test(x.project || ''));
     if (!r || (r.id === S.infoId && r.updated === S.infoUpd)) return;
     S.infoId = r.id; S.infoUpd = r.updated;
-    if (window.GPK && GPK.getJson) GPK.getJson(r.id).then((j) => { if (j && j.info) { S.info = Object.assign({ chung: {}, tuyen: {}, ga: {} }, j.info); if (S.map) veLai(); } }).catch(() => {});
+    if (window.GPK && GPK.getJson) GPK.getJson(r.id).then((j) => { if (j && j.info) { S.info = Object.assign({ chung: {}, tuyen: {}, ga: {}, tod: {}, todTC: {}, todMau: {} }, j.info); if (S.map) veLai(); } }).catch(() => {});
   }
   if (window.GPK && GPK.onList) GPK.onList(nhanDanhSach);
 
@@ -4608,22 +4783,10 @@ window.METRO = METRO;
     });
     if (dnOn) LM.dn.addTo(map); else paneOn('dnPane', false);
     const dnRefresh = () => { lsSet('dnOffL', JSON.stringify([...dnOffL])); lsSet('dnOffP', JSON.stringify([...dnOffP])); if (LM.dn.rerenderTiles) LM.dn.rerenderTiles(); };
-    /* lớp đường sắt đô thị + giao thông (qhgt.pmtiles, QHC tầm nhìn 100 năm) */
-    let onDS = lsGet('gtDs', '0') === '1', onGT = lsGet('gtGt', '0') === '1';
-    map.createPane('gtPane'); map.getPane('gtPane').style.zIndex = 270;
-    const wz = (z, f) => (f.props.w || 1) * (z >= 15 ? 1.8 : z >= 13 ? 1.3 : z >= 11 ? 0.9 : 0.6);
-    LM.gtl = protomapsL.leafletLayer({
-      url: 'qhgt.pmtiles', pane: 'gtPane', maxDataZoom: 15, minZoom: 9, bounds: SDD_BOUNDS,
-      attribution: 'Giao thông, ĐSĐT – QHC Thủ đô tầm nhìn 100 năm (tham khảo)',
-      paintRules: [
-        { dataLayer: 'gt', filter: (z, f) => onGT && f.props.k === 'gt', symbolizer: new protomapsL.LineSymbolizer({ color: (z, f) => f.props.c, width: wz, opacity: 0.95, lineCap: 'round', lineJoin: 'round' }) },
-        { dataLayer: 'gt', filter: (z, f) => onDS && f.props.k === 'ds', symbolizer: new protomapsL.LineSymbolizer({ color: (z, f) => f.props.c, width: (z, f) => wz(z, f) * 1.15, opacity: 1, lineCap: 'round', lineJoin: 'round' }) },
-        { dataLayer: 'gt', filter: (z, f) => onDS && f.props.k === 'ds' && f.props.d == 1, symbolizer: new protomapsL.LineSymbolizer({ color: '#ffffff', width: 1, dash: [6, 6], dashColor: '#ffffff', dashWidth: 1 }) },
-        { dataLayer: 'gt', filter: (z, f) => onDS && f.props.k === 'ga' && z >= 11, symbolizer: new protomapsL.CircleSymbolizer({ radius: (z, f) => (f.props.t ? 1.4 : 1) * (z >= 14 ? 4.5 : 3), fill: '#ffffff', stroke: '#13233f', width: 1.4 }) }
-      ]
-    });
-    if (onDS || onGT) LM.gtl.addTo(map);
-    const gtRefresh = () => { lsSet('gtDs', onDS ? '1' : '0'); lsSet('gtGt', onGT ? '1' : '0'); paneOn('gtPane', onDS || onGT); if (onDS || onGT) { if (!map.hasLayer(LM.gtl)) LM.gtl.addTo(map); else if (LM.gtl.rerenderTiles) LM.gtl.rerenderTiles(); } else if (map.hasLayer(LM.gtl)) map.removeLayer(LM.gtl); };
+    /* Lớp qhgt.pmtiles (ĐSĐT + giao thông QHC tầm nhìn 100 năm) đã GỠ 02/12/2026 theo anh: thay bằng METRO (6 tuyến khả thi,
+       mạng lưới MLDS 11.8, depot, TOD). Giữ 3 biến để các chỗ còn tham chiếu không lỗi. */
+    let onDS = false, onGT = false; LM.gtl = null;
+    try { localStorage.removeItem('gtDs'); localStorage.removeItem('gtGt'); } catch (e) { /* bỏ qua */ }
     const refresh = () => { lsSet('sddOffL', JSON.stringify([...offL])); lsSet('sddOffP', JSON.stringify([...offP])); if (LM.sdd.rerenderTiles) LM.sdd.rerenderTiles(); };
     // bấm vào bản đồ -> hiện loại đất tại điểm bấm
     map.on('click', (e) => {
@@ -4694,8 +4857,7 @@ window.METRO = METRO;
         '<div class="mp-sdd-ph">' + Object.keys(SDD_PH).map((k) => '<button type="button" data-p="' + k + '" class="' + (offP.has(k) ? '' : 'on') + '" title="' + SDD_PH[k] + '">' + k + '</button>').join('') + '</div>' +
         '<details class="mp-sdd-lg"><summary>Chú giải, lọc loại đất</summary><div class="mp-sdd-tools"><button type="button" data-all="1">Hiện hết</button><button type="button" data-all="0">Tắt hết</button></div>' + groups + '</details>' +
         '</div>' +
-        '<div class="mp-gt"><label class="mp-sdd-t"><input type="checkbox" id="gtDs"' + (onDS ? ' checked' : '') + '> <i class="ln ds"></i>Đường sắt đô thị</label>' +
-        '<label class="mp-sdd-t"><input type="checkbox" id="gtGt"' + (onGT ? ' checked' : '') + '> <i class="ln gt"></i>Giao thông đô thị</label></div>' +
+        '<div class="mp-gt"></div>' +
         '<div class="qhc-info"></div><div class="mt-box"></div><div class="mt-adm adm-only"><button type="button" data-ed="chung" title="Nhập thông tin chung QHC Hà Nội, thông tin tuyến và tên ga">✏ Nhập thông tin QHC Hà Nội</button></div><div class="lv-qhc-gp"></div></details>' + dnHtml + '</details>' +
         '<details class="lv1 lv-g" data-lv="qhpk"' + lvOpen('qhpk', 1) + '><summary>Quy hoạch phân khu (QHPK)</summary><div class="lv-pk"><div class="gp-note">Đang tải…</div></div><div class="lv-pk-gp"></div></details>' +
         '<details class="lv1 lv-g" data-lv="qhctmb"' + lvOpen('qhctmb', 1) + '><summary>QHCT – QHTMB</summary>' +
@@ -4723,8 +4885,6 @@ window.METRO = METRO;
         if (v && LM.fs) setFsList(false);
       });
       d.addEventListener('change', updTg);
-      d.querySelector('#gtDs').addEventListener('change', (e) => { onDS = e.target.checked; gtRefresh(); });
-      d.querySelector('#gtGt').addEventListener('change', (e) => { onGT = e.target.checked; gtRefresh(); });
       d.querySelector('#sddOn').addEventListener('change', (e) => { on = e.target.checked; lsSet('sddOn', on ? '1' : '0'); paneOn('sddPane', on); if (on) LM.sdd.addTo(map); else { map.removeLayer(LM.sdd); map.closePopup(); } d.classList.toggle('off', !on); });
       d.querySelector('#sddOp').addEventListener('input', (e) => { op = +e.target.value; LM.sdd.setOpacity(op / 100); d.querySelector('#sddOpV').textContent = op + '%'; lsSet('sddOp', String(op)); });
       d.querySelectorAll('.mp-sdd-ph button[data-p]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.p; if (offP.has(k)) offP.delete(k); else offP.add(k); b.classList.toggle('on', !offP.has(k)); refresh(); }));
@@ -5144,7 +5304,7 @@ window.METRO = METRO;
     if (loaded) { joinWithDashboard(); renderAll(); refreshMain(); if (!loading && lastLoad && Date.now() - lastLoad.getTime() > 240000) loadLegal(false); }
     else if (!loading) loadLegal(false); // tải nền để các thẻ ở tab Tổng hợp có đủ link
   };
-  window.__legal = { SDD_GRP: SDD_GRP, IND: () => IND, indHtml: indHtml, LS: LS, get LEGAL() { return LEGAL; }, get ALL() { return ALL; }, resolveProv: resolveProv, ST: ST, parsePos: parsePos, provAt: provAt, LM: LM, MF: MF };
+  window.__legal = { SDD_GRP: SDD_GRP, renderSide: renderSide, IND: () => IND, indHtml: indHtml, LS: LS, get LEGAL() { return LEGAL; }, get ALL() { return ALL; }, resolveProv: resolveProv, ST: ST, parsePos: parsePos, provAt: provAt, LM: LM, MF: MF };
   wire();
 })();
 
