@@ -5485,6 +5485,7 @@ body.bv-on { overflow: hidden; }
   const docJ = (k, md) => { try { const v = JSON.parse(lg(k, 'null')); return v && typeof v === 'object' && !Array.isArray(v) ? Object.assign({}, md, v) : Object.assign({}, md); } catch (e) { return Object.assign({}, md); } };
   const ghiJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* bỏ qua */ } };
   const ND = docJ('bvND', ND_MD), GDS = docJ('bvGD', GD_MD);
+  const BV_BO = new Set();            /* chỉ số dự án anh bỏ tick: có trong khung nhưng KHÔNG in chỉ tiêu */
   const ND_NHAN = [
     ['gio', 'Hoa gió (hướng Bắc)'], ['xich', 'Thước tỷ lệ'], ['kh', 'Bảng ký hiệu'], ['khdt', 'Diện tích từng loại đất trong ký hiệu'],
     ['ct', 'Bảng chỉ tiêu dự án'], ['qhct', 'Thông tin QHCT đã duyệt (QĐPD + cân bằng đất)'], ['net', 'Ảnh nền nét gấp đôi (in ~192 dpi)']
@@ -5513,6 +5514,8 @@ body.bv-on { overflow: hidden; }
         '<section><h3>Nội dung trên bản vẽ</h3>' + ND_NHAN.map(([k, t]) => '<label class="ck' + (k === 'khdt' ? ' sub' : '') + '"><input type="checkbox" data-nd="' + k + '"' + (ND[k] ? ' checked' : '') + '> ' + t + '</label>').join('') + '</section>' +
         '<section><h3>Giai đoạn chỉ tiêu</h3>' + Object.keys(GD).map((k) => '<label class="ck"><input type="checkbox" data-gd="' + k + '"' + (GDS[k] ? ' checked' : '') + '> ' + GD[k] + '</label>').join('') +
           '<small>Chọn nhiều giai đoạn thì xếp thành cột cạnh nhau để so sánh. Dự án không có giai đoạn nào đang chọn thì ghi rõ "chưa có".</small></section>' +
+        '<section id="bvDaSec"><h3>Dự án in chỉ tiêu <span id="bvDaDem" style="font-weight:500;opacity:.75"></span></h3><div id="bvDaL"></div>' +
+          '<small>Liệt kê dự án có ranh giới trong khung đang xem. Bỏ tick dự án không muốn in; ranh giới vẫn vẽ trên bản đồ, chỉ bảng chỉ tiêu / QHCT bỏ qua.</small></section>' +
       '</div>' +
       '<div class="bv-boc" id="bvBoc"><div class="bv-to" id="bvTo"><div class="bv-khung">' +
         '<div class="bv-dau">' +
@@ -5552,6 +5555,11 @@ body.bv-on { overflow: hidden; }
       const x = e.target;
       if (x.dataset.nd) { ND[x.dataset.nd] = x.checked ? 1 : 0; ghiJ('bvND', ND); apDungND(); if (x.dataset.nd === 'net') netNen(!!ND.net); capNhat(); }
       else if (x.dataset.gd) { GDS[x.dataset.gd] = x.checked ? 1 : 0; ghiJ('bvGD', GDS); capNhat(); }
+    });
+    $('bvDaL').addEventListener('change', (e) => {
+      const x = e.target.closest('input[data-da]'); if (!x) return;
+      const i = +x.dataset.da; if (x.checked) BV_BO.delete(i); else BV_BO.add(i);
+      capNhat();
     });
     $('bvIn').onclick = () => inRa();
     window.addEventListener('resize', () => { if (document.body.classList.contains('bv-on')) vua(); });
@@ -5894,12 +5902,26 @@ body.bv-on { overflow: hidden; }
     return g.LM.items.filter((it) => it && it.o && it.grp && it.bounds && it.bounds.isValid() && b.intersects(it.bounds) && nhomTrongKhung(it.grp, b))
       .sort((a, c) => ((c.i === g.LM.sel) - (a.i === g.LM.sel)) || ((c.o.areaHa || 0) - (a.o.areaHa || 0)));
   }
+  /* Dự án được in chỉ tiêu = dự án trong khung trừ những dự án anh bỏ tick */
+  const duAnChon = () => duAnTrongKhung().filter((it) => !BV_BO.has(it.i));
+  function veChonDa() {
+    const el = document.getElementById('bvDaL'), dem = document.getElementById('bvDaDem');
+    if (!el) return;
+    const ds = duAnTrongKhung();
+    BV_BO.forEach((i) => { if (!ds.some((it) => it.i === i)) BV_BO.delete(i); });   /* dự án ra khỏi khung thì quên lựa chọn */
+    const chon = ds.filter((it) => !BV_BO.has(it.i)).length;
+    if (dem) dem.textContent = ds.length ? '(' + chon + '/' + ds.length + ')' : '';
+    if (!ds.length) { el.innerHTML = '<small>Không có dự án nào có ranh giới trong khung.</small>'; return; }
+    el.innerHTML = ds.map((it) => '<label class="ck"><input type="checkbox" data-da="' + it.i + '"' + (BV_BO.has(it.i) ? '' : ' checked') + '> ' + E(it.o.name || ('Dự án ' + it.i)) +
+      (it.o.areaHa ? ' <span style="opacity:.65">· ' + fmt(it.o.areaHa, 2) + ' ha</span>' : '') + (it.i === (LG() || {}).LM.sel ? ' <span style="opacity:.65">· đang chọn</span>' : '') + '</label>').join('') +
+      (ds.length > MAX_PJ ? '<small>Bản vẽ in tối đa ' + MAX_PJ + ' dự án — bỏ tick bớt để chọn đúng dự án cần.</small>' : '');
+  }
   function veChiTieu(kh) {
     const g = LG(), el = document.getElementById('bvCt');
     if (!el) return;
     el.innerHTML = '';
     if (!g || (!ND.ct && !ND.qhct)) return;
-    const ds = duAnTrongKhung();
+    const ds = duAnChon();
     if (!ds.length) return;
     const IND = g.IND ? g.IND() : null;
     const indCua = (o) => o.ind || (IND && IND.get && IND.get(String(o.name || '').toLowerCase())) || null;
@@ -6003,7 +6025,7 @@ body.bv-on { overflow: hidden; }
   function capNhat() {
     if (!document.body.classList.contains('bv-on')) return;
     const kh = gomKyHieu();
-    veXich(); veChiTieu(kh); veKyHieu(!!ND.khdt, kh); veKhungTen(kh);   /* bảng chỉ tiêu vẽ TRƯỚC để ô ký hiệu co theo chỗ còn lại */
+    veXich(); veChonDa(); veChiTieu(kh); veKyHieu(!!ND.khdt, kh); veKhungTen(kh);   /* bảng chỉ tiêu vẽ TRƯỚC để ô ký hiệu co theo chỗ còn lại */
   }
 
   /* ---------------- ảnh nền nét gấp đôi (xin ô z+1, vẽ trong ô 128px) ---------------- */
