@@ -3645,12 +3645,13 @@ const METRO = (() => {
       const ll = (t.g || []).map((seg) => seg.map((c) => [c[1], c[0]]));
       const pl = L.polyline(ll, Object.assign({ color: t.mau || '#64748b', weight: Math.max(1.4, wOf(z) - 1.6), opacity: 0.45, lineCap: 'round', lineJoin: 'round' }, o));
       pl.bindTooltip(E(t.ten) + ' · ' + E(t.loai || '') + ' (định hướng)', { sticky: true, className: 'mp-tip' });
-      pl.bindPopup('<b><i style="background:' + E(t.mau) + '"></i>' + E(t.ten) + '</b><div>' + E(t.loai || '') + (t.dai ? ' · ≈ ' + so(t.dai) + ' km' : '') + '</div><div class="k">Mạng lưới ĐSĐT định hướng (bản vẽ MLDS 11.8) — chưa thuộc 6 tuyến khả thi.</div>', { className: 'mp-sdd-pop', maxWidth: 300 });
+      pl.bindPopup('<b><i style="background:' + E(t.mau) + '"></i>' + E(t.ten) + '</b><div>' + E(t.loai || '') + (t.dai ? ' · ≈ ' + so(t.dai) + ' km' : '') + '</div><div class="k">Mạng lưới ĐSĐT định hướng (bản vẽ MLDS 11.8).</div>', { className: 'mp-sdd-pop', maxWidth: 300 });
       pl._bvMt = { id: 'ML' + t.id, ten: t.ten + ' (định hướng)', mau: t.mau };   /* bản vẽ A3 vẫn liệt kê được */
       S.mlLines.push(pl); ds.push(pl);
     });
     if (S.dpOn) dpList().forEach((d) => {
-      const pg = L.polygon((d.g || []).map((c) => [c[1], c[0]]), Object.assign({ color: '#1f2937', weight: 1.2, fillColor: '#475569', fillOpacity: 0.45 }, o));
+      const pg = L.polygon((d.g || []).map((c) => [c[1], c[0]]), Object.assign({ color: '#1f2937', weight: 1.5, dashArray: '6 4', fillColor: '#ffffff', fillOpacity: 0.9 }, o));   /* trắng, viền nét đứt — anh chốt 02/12 (xanh xám khó nhìn) */
+      pg._bvDp = d.ten;   /* bản vẽ A3 liệt kê ký hiệu Depot */
       pg.bindTooltip(E(d.ten), { sticky: true, className: 'mp-tip' });
       pg.bindPopup('<b>' + E(d.ten) + '</b><div class="k">Depot đường sắt đô thị — vùng theo bản vẽ MLDS 11.8' + (d.khoangCachNhan != null ? ' (nhãn cách tâm vùng ' + so(d.khoangCachNhan, 0) + ' m)' : '') + '</div>', { className: 'mp-sdd-pop', maxWidth: 280 });
       ds.push(pg);
@@ -3758,8 +3759,7 @@ const METRO = (() => {
       '<div class="mt-list' + (S.on ? '' : ' off') + '">' + tuyenList().map((t0) => { const t = T(t0.id); return '<div class="mt-li"><label><input type="checkbox" data-mt="' + t.id + '"' + (S.off[t.id] ? '' : ' checked') + '><i style="background:' + E(t.mau) + '"></i>' + E(t.ten) + '</label><small>' + so(t.soGa, 0) + ' ga · ' + so(t.dai, 1) + ' km</small><button type="button" class="mt-ed adm-only" data-ed="' + t.id + '" title="Nhập thông tin ' + E(t.ten) + '">✏</button><button type="button" class="mt-z" data-z="' + t.id + '" title="Xem ' + E(t.ten) + '">⌖</button></div>'; }).join('') +
       '<label class="mt-li mt-opt"><input type="checkbox" id="mtLbl"' + (S.lbl ? ' checked' : '') + '> Hiện mã ga (zoom ≥ 14)</label></div>' +
       (mlList().length || dpList().length ? '<div class="mt-h" style="margin-top:5px"><label><input type="checkbox" id="mlOn"' + (S.mlOn ? ' checked' : '') + '> Toàn mạng lưới ĐSĐT (' + mlList().length + ' tuyến, vẽ mờ)</label></div>' +
-        '<div class="mt-li mt-opt" style="padding-left:16px;color:var(--muted)">Định hướng theo bản vẽ MLDS 11.8; nét mờ hơn tuyến khả thi.</div>' +
-        '<label class="mt-li mt-opt"><input type="checkbox" id="dpOn"' + (S.dpOn ? ' checked' : '') + '> Depot ĐSĐT (' + dpList().length + ' vùng)</label>' : '') +
+          '<label class="mt-li mt-opt"><input type="checkbox" id="dpOn"' + (S.dpOn ? ' checked' : '') + '> Depot ĐSĐT (' + dpList().length + ' vùng)</label>' : '') +
       (todList().length ? '<div class="mt-h" style="margin-top:5px"><label><input type="checkbox" id="todOn"' + (S.todOn ? ' checked' : '') + '> Hệ thống TOD (' + todList().length + ' nút)</label><button type="button" class="mt-z" data-z="tod" title="Xem toàn bộ hệ thống TOD">⌖</button></div>' +
         '<div class="mt-li mt-opt" style="padding-left:16px;color:var(--muted);flex-wrap:wrap;gap:4px 10px">' + capList().map((c) => '<span style="display:inline-flex;align-items:center;gap:4px"><i style="width:9px;height:9px;border-radius:50%;background:' + mauCap(c) + '"></i>' + E(c) + ' (' + todList().filter((t) => D(t).cap === c).length + ')</span>').join('') + '</div>' +
         '<label class="mt-li mt-opt" style="padding-left:16px;gap:6px">Độ đậm dải bán kính <input type="range" id="todOp" min="0" max="60" step="5" value="' + (+S.todOp || 0) + '" style="flex:1;min-width:60px"> <b id="todOpV" style="min-width:32px;text-align:right">' + (+S.todOp || 0) + '%</b></label>' +
@@ -5329,12 +5329,44 @@ body.bv-on { overflow: hidden; }
 #bvOv .bv-dk button, #bvOv .bv-dk select, #bvOv .bv-dk input {
   font: inherit; font-size: 13px; padding: 5px 9px; border-radius: 7px;
   border: 1px solid #ffffff40; background: #ffffff1a; color: #fff; }
-#bvOv .bv-dk input { min-width: 300px; }
 #bvOv .bv-dk button { cursor: pointer; }
 #bvOv .bv-dk .go { background: #16a34a; border-color: #16a34a; font-weight: 700; }
 #bvOv .bv-dk .x { margin-left: auto; background: transparent; }
 #bvOv .bv-dk label { display: inline-flex; align-items: center; gap: 4px; opacity: .9; }
 #bvOv .bv-boc { position: absolute; top: 46px; left: 0; padding: 12px; transform-origin: top left; }
+/* Bảng điều khiển dọc bên phải (02/12/2026): tờ A3 ngang thu theo chiều cao màn 16:9 luôn thừa ~35% bề ngang,
+   đặt mọi tuỳ chọn vào đó thay cho thanh ngang 46px chật chội. Không in. */
+#bvOv .bv-cp { position: absolute; top: 46px; right: 0; bottom: 0; width: 290px; z-index: 4; overflow: auto;
+  background: #111c33; color: #e5e7eb; border-left: 1px solid #ffffff1f; font-size: 12.5px; padding: 6px 12px 16px; }
+#bvOv .bv-cp section { padding: 9px 0 8px; border-bottom: 1px solid #ffffff14; }
+#bvOv .bv-cp section:last-child { border-bottom: 0; }
+#bvOv .bv-cp h3 { margin: 0 0 6px; font-size: 11px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: #9fb0cc; }
+#bvOv .bv-cp input, #bvOv .bv-cp button { font: inherit; font-size: 12.5px; color: #fff; background: #ffffff14; border: 1px solid #ffffff33; border-radius: 6px; padding: 5px 8px; }
+#bvOv .bv-cp input { width: 100%; box-sizing: border-box; }
+#bvOv .bv-cp input[type=number] { width: 110px; }
+#bvOv .bv-cp input::placeholder { color: #ffffff80; }
+#bvOv .bv-cp button { cursor: pointer; }
+#bvOv .bv-cp button:hover { background: #ffffff26; }
+#bvOv .bv-cp small { display: block; color: #9fb0cc; font-size: 11px; line-height: 1.35; margin-top: 5px; }
+#bvOv .bv-cp .bv-seg { display: flex; gap: 0; }
+#bvOv .bv-cp .bv-seg button { flex: 1; border-radius: 0; }
+#bvOv .bv-cp .bv-seg button:first-child { border-radius: 6px 0 0 6px; }
+#bvOv .bv-cp .bv-seg button:last-child { border-radius: 0 6px 6px 0; border-left: 0; }
+#bvOv .bv-cp .bv-seg button.on { background: #2563eb; border-color: #2563eb; font-weight: 700; }
+#bvOv .bv-cp .bv-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+#bvOv .bv-cp .bv-tl-now { display: flex; justify-content: space-between; align-items: baseline; }
+#bvOv .bv-cp .bv-tl-now b { font-size: 15px; }
+#bvOv .bv-cp .bv-tl-goi { margin-top: 5px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+#bvOv .bv-cp .bv-tl-goi button { background: #16a34a33; border-color: #16a34a; }
+#bvOv .bv-cp .bv-tl-goi .ok { color: #4ade80; }
+#bvOv .bv-cp .bv-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+#bvOv .bv-cp .bv-chips button { padding: 3px 7px; font-size: 11.5px; border-radius: 12px; }
+#bvOv .bv-cp .bv-chips button.on { background: #2563eb; border-color: #2563eb; }
+#bvOv .bv-cp label.ck { display: flex; align-items: center; gap: 7px; padding: 3px 0; cursor: pointer; line-height: 1.3; }
+#bvOv .bv-cp label.ck input { width: auto; margin: 0; accent-color: #2563eb; }
+#bvOv .bv-cp label.ck.sub { padding-left: 22px; color: #c7d2e3; }
+#bvOv .bv-cp label.ck.tat { opacity: .45; }
+.bv-off { display: none !important; }
 
 .bv-to { background: #fff; box-shadow: 0 4px 24px #0006; color: #1a1a1a;
   width: 419.5mm; height: 296.5mm; padding: 10mm; display: flex; flex-direction: column;
@@ -5362,8 +5394,22 @@ body.bv-on { overflow: hidden; }
 .bv-to.doc .bv-ph { width: 56mm; }   /* khổ dọc cũng để ký hiệu bên phải: cao ~350mm, không bị cụt */
 .bv-ph h2 { margin: 0 0 1mm; font-size: 3.3mm; text-transform: uppercase; letter-spacing: .3px; }
 .bv-kh { flex: 1 1 auto; min-height: 0; overflow: hidden; column-gap: 3mm; }
-.bv-ct { flex: 0 0 auto; }
+.bv-ct { flex: 0 1 auto; max-height: 62%; overflow: hidden; }   /* chừa ≥38% cho ký hiệu; tắt ký hiệu thì cho tràn hết */
+.bv-ph.no-kh .bv-ct { max-height: none; flex: 1 1 auto; }
+.bv-tb { border-collapse: collapse; width: 100%; font-size: 2.3mm; }
+.bv-tb th, .bv-tb td { padding: .35mm .9mm; border-top: 0.15mm solid #d1d5db; line-height: 1.2; text-align: right; white-space: nowrap; }
+.bv-tb th { background: #f8fafc; font-weight: 600; color: #374151; border-top: 0; }
+.bv-tb td:first-child, .bv-tb th:first-child { text-align: left; color: #6b7280; white-space: normal; }
+.bv-tb td b { font-size: 2.4mm; }
+.bv-tb td.sum, .bv-tb td.sum ~ td { font-weight: 700; color: #1a1a1a; }
+.bv-tb i.o { display: inline-block; width: 2.4mm; height: 1.8mm; border: 0.15mm solid #1a1a1a; vertical-align: middle; margin-right: .6mm; }
+.bv-qd { font-size: 2.4mm; padding: .6mm 1.2mm; line-height: 1.3; }
+.bv-qd b { color: #12805c; }
 .bv-nh { font-weight: 700; margin: 1.2mm 0 .6mm; break-inside: avoid; }
+.bv-mc { font-weight: 700; text-transform: uppercase; letter-spacing: .2px; font-size: 1.05em; margin: 2mm 0 .8mm;
+  padding-bottom: .4mm; border-bottom: 0.25mm solid #1a1a1a; break-inside: avoid; break-after: avoid; }
+.bv-mc:first-of-type { margin-top: .6mm; }
+.bv-mc + .bv-nh { margin-top: .6mm; }
 .bv-d { display: flex; align-items: flex-start; gap: 1.5mm; margin-bottom: .5mm; line-height: 1.25; break-inside: avoid; }
 .bv-d svg { flex: 0 0 auto; margin-top: .3mm; }
 .bv-d em { font-style: normal; color: #6b7280; margin-left: auto; padding-left: 1.5mm; }
@@ -5387,7 +5433,7 @@ body.bv-on { overflow: hidden; }
   body.bv-on > *:not(#bvOv) { display: none !important; }
   body.bv-on, html { margin: 0 !important; padding: 0 !important; overflow: visible !important; background: #fff !important; }
   #bvOv { position: static !important; background: #fff !important; overflow: visible !important; }
-  #bvOv .bv-dk { display: none !important; }
+  #bvOv .bv-dk, #bvOv .bv-cp { display: none !important; }
   #bvOv .bv-boc { position: static !important; padding: 0 !important; transform: none !important; }
   .bv-to { box-shadow: none !important; }
   * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
@@ -5421,7 +5467,7 @@ body.bv-on { overflow: hidden; }
   /* Logo Stellar bản MÀU cho nền trắng (xanh navy thương hiệu #12233f). App chỉ có logo trắng + icon nền xanh nên bản này
      tô lại từ logo trắng; có file logo màu gốc thì thay chuỗi này. */
   const BV_LOGO = 'data:image/png;base64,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';
-  const TL = [0, 500, 1000, 2000, 5000, 10000, 25000, 50000];
+  const TL = [0, 500, 1000, 2000, 5000, 10000, 20000, 25000, 50000];   /* mức có sẵn trên bảng điều khiển; 0 = theo khung (không còn dùng) */
   /* Luật khổ giấy: CHỈ cắm vào trang khi đang mở bản vẽ, đóng là gỡ ra
      (không thì mọi lệnh in khác của app cũng bị ép sang A3). */
   function datKhoGiay(ngang) {
@@ -5433,6 +5479,16 @@ body.bv-on { overflow: hidden; }
   let ov = null, cu = null;            /* cu = trạng thái cũ của bản đồ, để trả lại lúc đóng */
 
   /* ---------------- dựng giao diện ---------------- */
+  /* Nội dung tắt/bật trên giấy + giai đoạn chỉ tiêu: nhớ trong localStorage cho lần sau */
+  const ND_MD = { gio: 1, xich: 1, kh: 1, khdt: 0, ct: 1, qhct: 1, net: 1 };
+  const GD_MD = { dx: 1, ct: 0, qd: 0 };
+  const docJ = (k, md) => { try { const v = JSON.parse(lg(k, 'null')); return v && typeof v === 'object' && !Array.isArray(v) ? Object.assign({}, md, v) : Object.assign({}, md); } catch (e) { return Object.assign({}, md); } };
+  const ghiJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* bỏ qua */ } };
+  const ND = docJ('bvND', ND_MD), GDS = docJ('bvGD', GD_MD);
+  const ND_NHAN = [
+    ['gio', 'Hoa gió (hướng Bắc)'], ['xich', 'Thước tỷ lệ'], ['kh', 'Bảng ký hiệu'], ['khdt', 'Diện tích từng loại đất trong ký hiệu'],
+    ['ct', 'Bảng chỉ tiêu dự án'], ['qhct', 'Thông tin QHCT đã duyệt (QĐPD + cân bằng đất)'], ['net', 'Ảnh nền nét gấp đôi (in ~192 dpi)']
+  ];
   function dung() {
     if (ov) return ov;
     ov = document.createElement('div');
@@ -5440,28 +5496,37 @@ body.bv-on { overflow: hidden; }
     ov.innerHTML =
       '<div class="bv-dk">' +
         '<b>Xuất bản vẽ</b>' +
-        '<button id="bvKho">Khổ: A3 ngang</button>' +
-        '<input id="bvTen" placeholder="Tiêu đề bản vẽ (để trống = BẢN VẼ ĐÁNH GIÁ THÔNG TIN)">' +
-        '<select id="bvTl">' + TL.map((v) => '<option value="' + v + '">' + (v ? '1:' + v.toLocaleString('vi-VN') : 'Tỷ lệ: theo khung đang xem') + '</option>').join('') + '</select>' +
-        '<label>Chỉ tiêu: <select id="bvGd"><option value="dx">Đề xuất</option><option value="ct">CTĐT</option><option value="qd">QĐPD</option></select></label>' +
-        '<label><input type="checkbox" id="bvNet" checked> Ảnh nền nét gấp đôi</label>' +
-        '<button class="go" id="bvIn">In / Lưu PDF</button>' +
-        '<button class="x" id="bvDong">✕ Đóng</button>' +
         '<span id="bvMsg" style="opacity:.75"></span>' +
+        '<button class="go" id="bvIn" style="margin-left:auto">In / Lưu PDF</button>' +
+        '<button class="x" id="bvDong" style="margin-left:0">✕ Đóng</button>' +
+      '</div>' +
+      '<div class="bv-cp" id="bvCp">' +
+        '<section><h3>Khổ giấy</h3><div class="bv-seg"><button type="button" id="bvKhoN" class="on">A3 ngang</button><button type="button" id="bvKhoD">A3 dọc</button></div></section>' +
+        '<section><h3>Tiêu đề bản vẽ</h3><input id="bvTen" placeholder="BẢN VẼ ĐÁNH GIÁ THÔNG TIN"></section>' +
+        '<section><h3>Tỷ lệ</h3>' +
+          '<div class="bv-tl-now"><span>Khung đang xem</span><b id="bvTlNow">1:—</b></div>' +
+          '<div class="bv-tl-goi" id="bvTlGoi"></div>' +
+          '<div class="bv-row"><span>1:</span><input id="bvTlNhap" type="number" min="100" step="50" placeholder="gõ số"><button type="button" id="bvTlAp">Áp tỷ lệ</button></div>' +
+          '<div class="bv-chips" id="bvTlChips">' + TL.filter(Boolean).map((v) => '<button type="button" data-tl="' + v + '">1:' + v.toLocaleString('vi-VN') + '</button>').join('') + '</div>' +
+          '<small>Kéo / lăn chuột trên tờ giấy để chọn khung tuỳ ý — tỷ lệ tính theo khung đó. Muốn tỷ lệ chẵn thì bấm gợi ý, chọn mức có sẵn hoặc gõ số rồi Enter.</small>' +
+        '</section>' +
+        '<section><h3>Nội dung trên bản vẽ</h3>' + ND_NHAN.map(([k, t]) => '<label class="ck' + (k === 'khdt' ? ' sub' : '') + '"><input type="checkbox" data-nd="' + k + '"' + (ND[k] ? ' checked' : '') + '> ' + t + '</label>').join('') + '</section>' +
+        '<section><h3>Giai đoạn chỉ tiêu</h3>' + Object.keys(GD).map((k) => '<label class="ck"><input type="checkbox" data-gd="' + k + '"' + (GDS[k] ? ' checked' : '') + '> ' + GD[k] + '</label>').join('') +
+          '<small>Chọn nhiều giai đoạn thì xếp thành cột cạnh nhau để so sánh. Dự án không có giai đoạn nào đang chọn thì ghi rõ "chưa có".</small></section>' +
       '</div>' +
       '<div class="bv-boc" id="bvBoc"><div class="bv-to" id="bvTo"><div class="bv-khung">' +
         '<div class="bv-dau">' +
           '<div class="bv-logo"><img id="bvLogo" alt=""></div>' +
           '<div class="bv-td"><h1 id="bvH1">BẢN VẼ ĐÁNH GIÁ THÔNG TIN</h1><div class="dia" id="bvDia"></div></div>' +
-          '<div class="bv-gio">' + GIO + '</div>' +
+          '<div class="bv-gio" id="bvGio">' + GIO + '</div>' +
         '</div>' +
         '<div class="bv-than">' +
           '<div class="bv-bd" id="bvBd">' +
-            '<div class="bv-xich"><div class="so" id="bvSo">TỶ LỆ 1:—</div>' +
+            '<div class="bv-xich" id="bvXich"><div class="so" id="bvSo">TỶ LỆ 1:—</div>' +
             '<svg id="bvSvg" width="52mm" height="9mm" viewBox="0 0 52 9"></svg>' +
             '</div>' +
           '</div>' +
-          '<div class="bv-ph"><div class="bv-kh" id="bvKh"></div><div class="bv-ct" id="bvCt"></div></div>' +
+          '<div class="bv-ph" id="bvPh"><div class="bv-kh" id="bvKh"></div><div class="bv-ct" id="bvCt"></div></div>' +
         '</div>' +
       '</div></div></div>';
     document.body.appendChild(ov);
@@ -5469,32 +5534,56 @@ body.bv-on { overflow: hidden; }
     const $ = (id) => document.getElementById(id);
     $('bvLogo').src = BV_LOGO;
     $('bvDong').onclick = () => dong();
-    $('bvKho').onclick = () => {
-      const t = $('bvTo'), ngang = !t.classList.contains('doc');
-      t.classList.toggle('doc', ngang);
-      datKhoGiay(!ngang);
-      $('bvKho').textContent = 'Khổ: A3 ' + (ngang ? 'dọc' : 'ngang');
+    const datKho = (doc) => {
+      $('bvTo').classList.toggle('doc', doc);
+      $('bvKhoN').classList.toggle('on', !doc); $('bvKhoD').classList.toggle('on', doc);
+      datKhoGiay(!doc);
       vua(); setTimeout(() => { const m = MAP(); if (m) m.invalidateSize({ animate: false }); capNhat(); }, 60);
     };
+    $('bvKhoN').onclick = () => datKho(false);
+    $('bvKhoD').onclick = () => datKho(true);
     $('bvTen').addEventListener('input', () => { $('bvH1').textContent = $('bvTen').value.trim() || 'BẢN VẼ ĐÁNH GIÁ THÔNG TIN'; });
-    $('bvTl').onchange = () => datTyLe(+$('bvTl').value);
-    $('bvNet').onchange = () => netNen($('bvNet').checked);
-    $('bvGd').onchange = () => capNhat();
+    const apNhap = () => { const n = +$('bvTlNhap').value; if (n >= 100) datTyLe(n); };
+    $('bvTlAp').onclick = apNhap;
+    $('bvTlNhap').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); apNhap(); } });
+    $('bvTlChips').addEventListener('click', (e) => { const b = e.target.closest('button[data-tl]'); if (b) datTyLe(+b.dataset.tl); });
+    $('bvTlGoi').addEventListener('click', (e) => { const b = e.target.closest('button[data-tl]'); if (b) datTyLe(+b.dataset.tl); });
+    $('bvCp').addEventListener('change', (e) => {
+      const x = e.target;
+      if (x.dataset.nd) { ND[x.dataset.nd] = x.checked ? 1 : 0; ghiJ('bvND', ND); apDungND(); if (x.dataset.nd === 'net') netNen(!!ND.net); capNhat(); }
+      else if (x.dataset.gd) { GDS[x.dataset.gd] = x.checked ? 1 : 0; ghiJ('bvGD', GDS); capNhat(); }
+    });
     $('bvIn').onclick = () => inRa();
     window.addEventListener('resize', () => { if (document.body.classList.contains('bv-on')) vua(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('bv-on')) dong(); });
+    apDungND();
     return ov;
   }
+  /* Ẩn/hiện khối trên giấy theo ND (không đụng tới dữ liệu, chỉ display) */
+  function apDungND() {
+    const $ = (id) => document.getElementById(id);
+    if (!ov || !$('bvTo')) return;
+    const bat = (id, cls, co) => { const x = $(id); if (x) x.classList.toggle(cls, co); };
+    bat('bvGio', 'bv-off', !ND.gio);
+    bat('bvXich', 'bv-off', !ND.xich);
+    bat('bvKh', 'bv-off', !ND.kh);
+    bat('bvPh', 'no-kh', !ND.kh);
+    bat('bvCt', 'bv-off', !ND.ct && !ND.qhct);
+    const ck = ov.querySelector('input[data-nd="khdt"]'), lb = ck && ck.closest('label'); if (lb) lb.classList.toggle('tat', !ND.kh);
+    const sec = ov.querySelector('input[data-gd]'), se = sec && sec.closest('section'); if (se) se.style.opacity = ND.ct ? '' : '.45';
+  }
 
-  /* ---------------- thu nhỏ tờ giấy cho vừa màn hình ---------------- */
+  /* ---------------- thu nhỏ tờ giấy cho vừa màn hình (trừ bảng điều khiển bên phải) ---------------- */
   function vua() {
-    const to = document.getElementById('bvTo'), boc = document.getElementById('bvBoc');
+    const to = document.getElementById('bvTo'), boc = document.getElementById('bvBoc'), cp = document.getElementById('bvCp');
     if (!to) return;
     const w = to.offsetWidth, h = to.offsetHeight;
-    const vw = window.innerWidth || document.documentElement.clientWidth || w;
+    const cw = cp && cp.offsetWidth ? cp.offsetWidth : 0;
+    const vw = (window.innerWidth || document.documentElement.clientWidth || w) - cw;
     const vh = (window.innerHeight || document.documentElement.clientHeight || h) - 46;
     const k = Math.max(0.15, Math.min(1, (vw - 24) / w, (vh - 24) / h));
     boc.style.transform = 'scale(' + k + ')';
+    boc.style.left = Math.max(0, Math.round((vw - w * k - 24) / 2)) + 'px';   /* căn giữa phần còn lại */
     document.getElementById('bvMsg').textContent =
       (w * PX_MM).toFixed(0) + '×' + (h * PX_MM).toFixed(0) + 'mm · xem ở ' + Math.round(k * 100) + '%';
   }
@@ -5508,9 +5597,26 @@ body.bv-on { overflow: hidden; }
     m.setZoom(Math.log2(156543.033928 * Math.cos(lat * Math.PI / 180) / (n * (PX_MM / 1000))), { animate: false });
     setTimeout(capNhat, 150);
   }
+  /* Tỷ lệ chẵn gần nhất (1 · 2 · 2,5 · 5 × 10^k) để gợi ý — so trong thang log cho công bằng hai phía */
+  function tlChan(N) {
+    let tot = null, d = Infinity;
+    for (let k = 2; k <= 6; k++) [1, 2, 2.5, 5].forEach((m) => { const c = m * Math.pow(10, k), dd = Math.abs(Math.log(N / c)); if (dd < d) { d = dd; tot = c; } });
+    return tot;
+  }
+  function capNhatTl(N) {
+    const now = document.getElementById('bvTlNow'), goi = document.getElementById('bvTlGoi');
+    if (!now || !goi) return;
+    if (!(N > 0) || !isFinite(N)) { now.textContent = '1:—'; goi.innerHTML = ''; return; }
+    const R = Math.round(N), c = tlChan(N), chan = Math.abs(N - c) / c < 0.003;
+    now.textContent = '1:' + fmt(R);
+    goi.innerHTML = chan ? '<span class="ok">✓ Đang đúng tỷ lệ chẵn 1:' + fmt(c) + '</span>'
+      : '<span>Gợi ý tỷ lệ chẵn gần nhất:</span><button type="button" data-tl="' + c + '">1:' + fmt(c) + '</button>';
+    document.querySelectorAll('#bvTlChips button[data-tl]').forEach((b) => b.classList.toggle('on', chan && +b.dataset.tl === c));
+  }
   function veXich() {
     const N = tyLe(), svg = document.getElementById('bvSvg');
     document.getElementById('bvSo').textContent = 'TỶ LỆ 1:' + fmt(Math.round(N));
+    capNhatTl(N);
     if (!N || !isFinite(N)) return;
     /* Thước chia 4 đoạn bằng nhau, ghi mốc ở từng vạch: 0 · 50 · 100 · 150 · 200 m
        (bước là số tròn 1–2–5 ×10^k, chọn sao cho cả thước dài khoảng 44mm trên giấy) */
@@ -5614,7 +5720,7 @@ body.bv-on { overflow: hidden; }
 
   function gomKyHieu() {
     const g = LG(), LM = g && g.LM, m = MAP();
-    const kh = { dat: new Map(), gt: new Map(), pk: new Map(), ct: new Map(), mt: new Map(), nguon: [], ga: false, mtGa: false, pj: null };
+    const kh = { dat: new Map(), gt: new Map(), pk: new Map(), ct: new Map(), mt: new Map(), nguon: [], ga: false, mtGa: false, dp: false, pj: null };
     if (!m) return kh;
 
     /* 1) QH sử dụng đất (Hà Nội + Đà Nẵng) — tôn trọng đúng các lớp anh đang bật/tắt */
@@ -5650,6 +5756,7 @@ body.bv-on { overflow: hidden; }
       /* 5) Hướng tuyến ĐSĐT (lớp METRO, nhãn _bvMt gắn lúc dựng tuyến) và các ga */
       if (l._bvMt) { if (trongKhung(l, b) && !kh.mt.has(l._bvMt.ten)) kh.mt.set(l._bvMt.ten, { ten: l._bvMt.ten, c: l._bvMt.mau }); return; }
       if (l._mtG) { if (!kh.mtGa && trongKhung(l, b)) kh.mtGa = true; return; }
+      if (l._bvDp) { if (!kh.dp && trongKhung(l, b)) kh.dp = true; return; }
       const f = l.feature;
       if (!f || !f.properties) return;
       if (!trongKhung(l, b)) return;
@@ -5683,7 +5790,7 @@ body.bv-on { overflow: hidden; }
   const V = (c) => '<svg width="5mm" height="2.6mm" viewBox="0 0 10 7"><path d="M0.6 3.5h8.8" stroke="#1a1a1a" stroke-width="3.4" stroke-linecap="round"/><path d="M0.6 3.5h8.8" stroke="' + E(c) + '" stroke-width="2.2" stroke-linecap="round"/></svg>';
   const RG = (c, dash) => '<svg width="5mm" height="2.6mm" viewBox="0 0 10 7"><rect x="0.6" y="0.6" width="8.8" height="5.8" fill="' + E(c) + '" fill-opacity="0.14" stroke="' + E(c) + '" stroke-width="1.1"' + (dash ? ' stroke-dasharray="2.4 1.4"' : '') + '/></svg>';
   const GA = '<svg width="5mm" height="2.6mm" viewBox="0 0 10 7"><circle cx="5" cy="3.5" r="2.4" fill="#fff" stroke="#13233f" stroke-width="1"/></svg>';
-  const NHOM_PK = { ct: 'Chức năng sử dụng đất (QHCT)', pk: 'Chức năng sử dụng đất (QHPK)', tmb: 'Chức năng sử dụng đất (QHTMB)', qhc: 'Lớp quy hoạch chung (QHC Hà Nội)' };
+  const DP = '<svg width="5mm" height="2.6mm" viewBox="0 0 10 7"><rect x="0.6" y="0.6" width="8.8" height="5.8" fill="#fff" stroke="#1f2937" stroke-width="0.9" stroke-dasharray="1.6 1"/></svg>';
   const THUTU_GT = ['cao tốc', 'trục chính', 'liên khu vực', 'đường tỉnh'];
   const soTuyen = (t) => { const x = String(t).match(/\d+/); return x ? +x[0] : 999; };
   const thuTuGt = (t) => { const i = THUTU_GT.findIndex((k) => t.toLowerCase().indexOf(k) >= 0); return i < 0 ? 9 : i; };
@@ -5692,17 +5799,22 @@ body.bv-on { overflow: hidden; }
     const g = LG();
     kh = kh || gomKyHieu();
     const GRP = (g && g.SDD_GRP) || { DD: 'Đất dân dụng', NDD: 'Đất ngoài dân dụng', NNK: 'Đất nông nghiệp và khác', KH: 'Khác', KHAC: 'Khác' };
-    let h = '<h2>Ký hiệu</h2>';
+    /* 02/12: tách mục theo cấp đồ án — QHC (nền QHSDĐ, giao thông, ĐSĐT, phân khu, GPKG "QHC - …"), QHPK, QHCT, QHTMB, rồi Ranh giới.
+       Mục nào không có gì trong khung thì không in. */
+    const MUC = { qhc: 'Quy hoạch chung', pk: 'Quy hoạch phân khu', ct: 'Quy hoạch chi tiết', tmb: 'Quy hoạch tổng mặt bằng' };
+    const phan = { qhc: '', pk: '', ct: '', tmb: '' };
+    const dong = (ico, ten, em) => '<div class="bv-d">' + ico + '<span>' + E(ten) + '</span>' + (em ? '<em>' + em + '</em>' : '') + '</div>';
+    /* --- QHC: lớp sử dụng đất (pmtiles) --- */
     if (kh.dat.size) {
       const theo = {};
       [...kh.dat.values()].sort((a, b) => a.l.localeCompare(b.l, 'vi')).forEach((o) => { (theo[o.g || 'KHAC'] = theo[o.g || 'KHAC'] || []).push(o); });
       ['DD', 'NDD', 'NNK', 'KH', 'KHAC'].forEach((k) => {
         if (!theo[k]) return;
-        h += '<div class="bv-nh">' + E(GRP[k] || 'Khác') + '</div>';
-        theo[k].forEach((o) => { h += '<div class="bv-d">' + O(o.c) + '<span>' + E(o.l) + '</span>' + (coDt && o.ha ? '<em>' + fmt(o.ha, 1) + ' ha</em>' : '') + '</div>'; });
+        phan.qhc += '<div class="bv-nh">' + E(GRP[k] || 'Khác') + '</div>';
+        theo[k].forEach((o) => { phan.qhc += dong(O(o.c), o.l, coDt && o.ha ? fmt(o.ha, 1) + ' ha' : ''); });
       });
-      if (coDt) h += '<div style="font-size:2.3mm;color:#6b7280;margin:.6mm 0 1mm">Diện tích: cộng cả lô có mặt trong khung, không cắt theo mép khung.</div>';
     }
+    /* --- QHC: giao thông, đường sắt (pmtiles) --- */
     const gtv = [...kh.gt.values()];
     const duong = gtv.filter((o) => o.k === 'gt').sort((a, b) => thuTuGt(a.ten) - thuTuGt(b.ten) || a.ten.localeCompare(b.ten, 'vi'));
     const sat = gtv.filter((o) => o.k === 'ds').sort((a, b) => {
@@ -5710,34 +5822,36 @@ body.bv-on { overflow: hidden; }
       return (na - nb) || a.ten.localeCompare(b.ten, 'vi');
     });
     if (duong.length) {
-      h += '<div class="bv-nh">Đường giao thông</div>';
-      duong.forEach((o) => { h += '<div class="bv-d">' + V(o.c) + '<span>' + E(o.ten) + '</span></div>'; });
+      phan.qhc += '<div class="bv-nh">Đường giao thông</div>';
+      duong.forEach((o) => { phan.qhc += dong(V(o.c), o.ten); });
     }
     if (sat.length || kh.ga) {
-      h += '<div class="bv-nh">Đường sắt, đường sắt đô thị</div>';
-      sat.forEach((o) => { h += '<div class="bv-d">' + V(o.c) + '<span>' + E(o.ten) + '</span></div>'; });
-      if (kh.ga) h += '<div class="bv-d">' + GA + '<span>Ga</span></div>';
+      phan.qhc += '<div class="bv-nh">Đường sắt, đường sắt đô thị</div>';
+      sat.forEach((o) => { phan.qhc += dong(V(o.c), o.ten); });
+      if (kh.ga) phan.qhc += dong(GA, 'Ga');
     }
-    if (kh.mt.size || kh.mtGa) {                                   /* lớp hướng tuyến ĐSĐT dựng từ bản vẽ CAD, nguồn khác qhgt.pmtiles nên để nhóm riêng */
-      h += '<div class="bv-nh">Hướng tuyến đường sắt đô thị</div>';
+    /* --- QHC: hướng tuyến ĐSĐT từ CAD + depot --- */
+    if (kh.mt.size || kh.mtGa || kh.dp) {
+      phan.qhc += '<div class="bv-nh">Hướng tuyến đường sắt đô thị</div>';
       [...kh.mt.values()].sort((a, c) => (soTuyen(a.ten) - soTuyen(c.ten)) || a.ten.localeCompare(c.ten, 'vi'))
-        .forEach((o) => { h += '<div class="bv-d">' + V(o.c) + '<span>' + E(o.ten) + '</span></div>'; });
-      if (kh.mtGa) h += '<div class="bv-d">' + GA + '<span>Ga</span></div>';
+        .forEach((o) => { phan.qhc += dong(V(o.c), o.ten); });
+      if (kh.mtGa) phan.qhc += dong(GA, 'Ga');
+      if (kh.dp) phan.qhc += dong(DP, 'Depot');
     }
+    /* --- QHC: ranh phân khu (lớp pkPane) --- */
     if (kh.pk.size) {
-      h += '<div class="bv-nh">Phân khu quy hoạch (QHC Hà Nội)</div>';
-      [...kh.pk.values()].slice(0, 14).forEach((o) => { h += '<div class="bv-d">' + O(o.c) + '<span>' + E(o.ten) + '</span></div>'; });
+      phan.qhc += '<div class="bv-nh">Phân khu quy hoạch</div>';
+      [...kh.pk.values()].slice(0, 14).forEach((o) => { phan.qhc += dong(O(o.c), o.ten); });
     }
-    [...kh.ct.values()].sort((a, b) => (a.kind > b.kind ? 1 : a.kind < b.kind ? -1 : a.proj.localeCompare(b.proj, 'vi'))).forEach((set) => {
-      h += '<div class="bv-nh">' + E(NHOM_PK[set.kind] || NHOM_PK.ct) + (set.proj ? ' — ' + E(set.proj) : '') + '</div>';
-      [...set.m.values()].sort((a, b) => b.dt - a.dt).forEach((o) => {
-        h += '<div class="bv-d">' + O(o.c) + '<span>' + E(o.cn) + '</span>' + (o.dt ? '<em>' + fmt(o.dt) + ' m²</em>' : '') + '</div>';
-      });
+    /* --- GPKG: chia về đúng mục theo kind; trong mục, mỗi đồ án một nhóm mang tên đồ án --- */
+    [...kh.ct.values()].sort((a, b) => a.proj.localeCompare(b.proj, 'vi')).forEach((set) => {
+      const k = phan[set.kind] != null ? set.kind : 'ct';
+      phan[k] += '<div class="bv-nh">' + (set.proj ? E(set.proj) : 'Chức năng sử dụng đất') + '</div>';
+      [...set.m.values()].sort((a, b) => b.dt - a.dt).forEach((o) => { phan[k] += dong(O(o.c), o.cn, o.dt ? fmt(o.dt) + ' m²' : ''); });
     });
-    if (kh.pj) {
-      h += '<div class="bv-nh">Ranh giới</div><div class="bv-d">' + RG(kh.pj.c, kh.pj.dash) + '<span>Ranh dự án (' + kh.pj.n + ')</span></div>';
-    }
-    if (!kh.dat.size && !kh.gt.size && !kh.mt.size && !kh.pk.size && !kh.ct.size && !kh.pj) h += '<div class="bv-d">Khung hình chưa bật lớp quy hoạch nào.</div>';
+    let h = '<h2>Ký hiệu</h2>';
+    ['qhc', 'pk', 'ct', 'tmb'].forEach((k) => { if (phan[k]) h += '<div class="bv-mc">' + MUC[k] + '</div>' + phan[k]; });
+    if (kh.pj) h += '<div class="bv-mc">Ranh giới</div>' + dong(RG(kh.pj.c, kh.pj.dash), 'Ranh dự án (' + kh.pj.n + ')');
     const el = document.getElementById('bvKh');
     el.innerHTML = h;
     vuaKyHieu(el);
@@ -5757,12 +5871,12 @@ body.bv-on { overflow: hidden; }
   }
 
   /* ---------------- chỉ tiêu dự án: CHỈ dự án có ranh giới trong khung (anh chốt 01/12) ---------------- */
-  /* Lấy theo giai đoạn chọn ở thanh trên (mặc định "Đề xuất"). Dự án chưa có giai đoạn đó thì lấy giai đoạn gần nhất
-     và ghi rõ tên giai đoạn trên tiêu đề khối, không để người xem tưởng là số đề xuất. */
+  /* 02/12: giai đoạn là 3 ô tick độc lập (Đề xuất / CTĐT / QĐPD). Chọn 1 → lưới 2 cột như cũ; chọn ≥2 → bảng
+     hàng = chỉ tiêu, cột = giai đoạn, để so sánh. Dự án không có giai đoạn đang chọn thì ghi rõ, KHÔNG lấy
+     giai đoạn khác thay vào (trước đây lấy giai đoạn gần nhất, dễ nhầm). */
   const GD = { dx: 'Đề xuất', ct: 'CTĐT', qd: 'QĐPD' };
-  const GD_UT = { dx: ['dx', 'ct', 'qd'], ct: ['ct', 'qd', 'dx'], qd: ['qd', 'ct', 'dx'] };
   const CT_TRUONG = [
-    ['dt', 'Diện tích đất', (v) => { const n = so(v); return isFinite(n) ? fmt(n / 10000, 2) + ' ha <small style="display:inline">(' + fmt(n) + ' m²)</small>' : E(v); }],
+    ['dt', 'Diện tích đất', (v) => { const n = so(v); return isFinite(n) ? fmt(n / 10000, 2) + ' ha <small style="display:inline">(' + fmt(n) + ' m²)</small>' : E(v); }, (v) => { const n = so(v); return isFinite(n) ? fmt(n / 10000, 2) + ' ha' : E(v); }],
     ['dan', 'Dân số', (v) => (isFinite(so(v)) ? fmt(so(v)) + ' người' : E(v))],
     ['ho', 'Số hộ / căn hộ', (v) => (isFinite(so(v)) ? fmt(so(v)) : E(v))],
     ['gfa', 'Tổng diện tích sàn', (v) => (isFinite(so(v)) ? fmt(so(v)) + ' m²' : E(v))],
@@ -5771,53 +5885,125 @@ body.bv-on { overflow: hidden; }
     ['md1', 'Mật độ xây dựng', (v) => (isFinite(so(v)) && /^[\d.,\s]+$/.test(String(v)) ? fmt(so(v), 1) + ' %' : E(v) + (/%/.test(String(v)) ? '' : ' %'))],
     ['tang', 'Tầng cao tối đa', (v) => (isFinite(so(v)) ? fmt(so(v)) + ' tầng' : E(v))]
   ];
-  function veChiTieu() {
-    const g = LG(), m = MAP(), el = document.getElementById('bvCt');
-    el.innerHTML = '';
-    if (!g || !m || !g.LM || !g.LM.items) return;
+  const MAX_PJ = 4;
+  /* Dự án có ranh giới trong khung, dự án đang chọn lên đầu, rồi theo diện tích giảm dần */
+  function duAnTrongKhung() {
+    const g = LG(), m = MAP();
+    if (!g || !m || !g.LM || !g.LM.items) return [];
     const b = m.getBounds();
-    const gd = (document.getElementById('bvGd') || { value: 'dx' }).value;
-    const ds = g.LM.items.filter((it) => it.grp && it.bounds && it.bounds.isValid() && b.intersects(it.bounds) && nhomTrongKhung(it.grp, b))
+    return g.LM.items.filter((it) => it && it.o && it.grp && it.bounds && it.bounds.isValid() && b.intersects(it.bounds) && nhomTrongKhung(it.grp, b))
       .sort((a, c) => ((c.i === g.LM.sel) - (a.i === g.LM.sel)) || ((c.o.areaHa || 0) - (a.o.areaHa || 0)));
+  }
+  function veChiTieu(kh) {
+    const g = LG(), el = document.getElementById('bvCt');
+    if (!el) return;
+    el.innerHTML = '';
+    if (!g || (!ND.ct && !ND.qhct)) return;
+    const ds = duAnTrongKhung();
     if (!ds.length) return;
     const IND = g.IND ? g.IND() : null;
-    const MAX = 4;
-    let h = '<h2>Chỉ tiêu dự án (' + E(GD[gd]) + ')</h2>';
-    ds.slice(0, MAX).forEach((it) => {
-      const o = it.o;
-      const ind = o.ind || (IND && IND.get && IND.get(String(o.name || '').toLowerCase())) || null;
-      const k = ind ? GD_UT[gd].find((x) => ind[x]) : null;
-      const r = k ? ind[k] : null;
-      const co = (x) => r && r[x] != null && r[x] !== '';
-      let ten = E(o.name), tag = k ? GD[k] + (k !== gd ? ' (chưa có ' + GD[gd] + ')' : '') : '';
-      h += '<div class="bv-pj"><div class="t"><span>' + ten + '</span>' + (tag ? '<em>' + E(tag) + '</em>' : '') + '</div>';
-      const cells = [];
-      CT_TRUONG.forEach(([f, nhan, dinh]) => {
-        let v = co(f) ? r[f] : null;
-        if (v == null && f === 'dt' && o.areaHa) { cells.push('<div><small>' + nhan + '</small><b>' + fmt(o.areaHa, 2) + ' ha</b> <small style="display:inline">(theo ranh giới)</small></div>'); return; }
-        if (v == null) return;
-        cells.push('<div><small>' + nhan + '</small><b>' + dinh(v) + '</b></div>');
+    const indCua = (o) => o.ind || (IND && IND.get && IND.get(String(o.name || '').toLowerCase())) || null;
+    const gds = Object.keys(GD).filter((k) => GDS[k]);
+    let h = '';
+    if (ND.ct && gds.length) {
+      const h0 = h;
+      h += '<h2>Chỉ tiêu dự án</h2>';
+      const dem = h.length;
+      ds.slice(0, MAX_PJ).forEach((it) => {
+        const o = it.o, ind = indCua(o);
+        const cols = gds.filter((k) => ind && ind[k]);
+        if (!cols.length && !o.areaHa) return;        /* không có gì để ghi thì không in khối (anh bỏ mọi dòng ghi chú 02/12) */
+        h += '<div class="bv-pj"><div class="t"><span>' + E(o.name) + '</span>' + (cols.length ? '<em>' + cols.map((k) => GD[k]).join(' · ') + '</em>' : '') + '</div>';
+        if (!cols.length) {
+          h += '<div class="g"><div><small>Diện tích đất</small><b>' + fmt(o.areaHa, 2) + ' ha</b> <small style="display:inline">(theo ranh giới)</small></div></div>';
+        } else if (cols.length === 1) {
+          const r = ind[cols[0]], cells = [];
+          CT_TRUONG.forEach(([f, nhan, dinh]) => {
+            const v = r[f] != null && r[f] !== '' ? r[f] : null;
+            if (v == null && f === 'dt' && o.areaHa) { cells.push('<div><small>' + nhan + '</small><b>' + fmt(o.areaHa, 2) + ' ha</b> <small style="display:inline">(theo ranh giới)</small></div>'); return; }
+            if (v == null) return;
+            cells.push('<div><small>' + nhan + '</small><b>' + dinh(v) + '</b></div>');
+          });
+          if (cells.length) h += '<div class="g">' + cells.join('') + '</div>';
+        } else {
+          let tr = '';
+          CT_TRUONG.forEach(([f, nhan, dinh, gon]) => {
+            const vals = cols.map((k) => (ind[k][f] != null && ind[k][f] !== '' ? (gon || dinh)(ind[k][f]) : null));
+            if (vals.every((v) => v == null)) {
+              if (f === 'dt' && o.areaHa) tr += '<tr><td>' + nhan + '</td><td colspan="' + cols.length + '"><b>' + fmt(o.areaHa, 2) + ' ha</b> <small style="display:inline">(theo ranh giới)</small></td></tr>';
+              return;
+            }
+            tr += '<tr><td>' + nhan + '</td>' + vals.map((v) => '<td>' + (v == null ? '—' : '<b>' + v + '</b>') + '</td>').join('') + '</tr>';
+          });
+          h += tr ? '<table class="bv-tb"><thead><tr><th></th>' + cols.map((k) => '<th>' + GD[k] + '</th>').join('') + '</tr></thead><tbody>' + tr + '</tbody></table>' : '';
+        }
+        h += '</div>';
       });
-      h += cells.length ? '<div class="g">' + cells.join('') + '</div>' : '<div class="tr">Chưa có chỉ tiêu trong Sheet.</div>';
-      h += '</div>';
-    });
-    if (ds.length > MAX) h += '<div style="font-size:2.3mm;color:#6b7280">… và ' + (ds.length - MAX) + ' dự án khác trong khung (thu nhỏ khung để xem).</div>';
+      if (h.length === dem) h = h0;                 /* không dự án nào có số liệu: bỏ luôn tiêu đề */
+    }
+    if (ND.qhct) h += veQhct(ds.slice(0, MAX_PJ), kh || gomKyHieu());
     el.innerHTML = h;
   }
 
-  /* ---------------- khung tên ---------------- */
+  /* ---------------- thông tin QHCT đã duyệt: dự án có QĐPD (o.qd.has) ----------------
+     Gồm: số / ngày QĐ phê duyệt (tab Pháp lý) + bảng cân bằng đất đai đọc từ lớp GPKG QHCT của chính dự án
+     đang bật trên bản đồ (khớp tên dự án bỏ dấu). Lớp chưa bật thì chỉ có dòng QĐ. */
+  /* Tên dự án trên Sheet và tên tệp GPKG hay viết khác nhau ("Khu đô thị X" / "KĐT X"), nên bỏ dấu + quy về viết tắt trước khi so */
+  const VT = [[/\bkhu do thi moi\b/g, 'kdtm'], [/\bkhu do thi\b/g, 'kdt'], [/\bkhu nha o\b/g, 'kno'], [/\bkhu cong nghiep\b/g, 'kcn'], [/\bkhu du lich\b/g, 'kdl'], [/\bkhu dan cu\b/g, 'kdc'], [/\btoa nha\b/g, 'tn'], [/\bto hop\b/g, 'th']];
+  const chuan = (s) => { s = String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); VT.forEach(([re, v]) => { s = s.replace(re, v); }); return s.replace(/\s+/g, ' ').trim(); };
+  /* Khớp tên: ưu tiên bằng hẳn; không có thì mới cho chứa nhau, và chuỗi ngắn hơn phải dài ≥ 8 ký tự
+     (tránh "kdt 1" khớp "kdt 10"). Trả về mọi bộ lớp khớp (GPKG một dự án có thể tách nhiều tệp). */
+  function lopQhctCua(kh, ten) {
+    const ct = [...((kh && kh.ct && kh.ct.values()) || [])].filter((x) => x.kind === 'ct' && x.m && x.m.size);
+    const b = chuan(ten); if (!b) return [];
+    const bang = ct.filter((x) => chuan(x.proj) === b);
+    if (bang.length) return bang;
+    return ct.filter((x) => { const a = chuan(x.proj); const n = Math.min(a.length, b.length); return n >= 8 && (a.indexOf(b) >= 0 || b.indexOf(a) >= 0); });
+  }
+  const mauOk = (c) => (/^#[0-9a-f]{3,8}$/i.test(String(c || '')) || /^(rgb|hsl)a?\([\d.,%\s]+\)$/i.test(String(c || '')) ? String(c) : '#cbd5e1');
+  const ngayVN = (d) => (d instanceof Date && !isNaN(d) ? d.toLocaleDateString('vi-VN') : (d ? String(d) : ''));
+  function veQhct(ds, kh) {
+    const co = ds.filter((it) => it.o && it.o.qd && it.o.qd.has);
+    if (!co.length) return '';
+    let h = '<h2>Quy hoạch chi tiết đã duyệt</h2>';
+    co.forEach((it) => {
+      const o = it.o, q = o.qd;
+      h += '<div class="bv-pj"><div class="t"><span>' + E(o.name) + '</span><em>QĐPD</em></div>';
+      const qd = [q.so ? 'Quyết định <b>' + E(q.so) + '</b>' : 'Quyết định phê duyệt', q.date ? 'ngày ' + E(ngayVN(q.date)) : ''].filter(Boolean).join(', ');
+      h += '<div class="bv-qd">' + qd + (q.banve ? ' · có bản vẽ đã duyệt' : '') + '</div>';
+      /* cân bằng đất đai từ lớp GPKG QHCT (kind ct) của dự án */
+      const sets = lopQhctCua(kh, o.name), set = sets.length ? sets[0] : null;
+      const gop = new Map();   /* nhiều tệp GPKG cùng dự án: cộng dồn theo chức năng */
+      sets.forEach((x) => x.m.forEach((r, cn) => { const g0 = gop.get(cn) || { cn, c: r.c, n: 0, dt: 0 }; g0.n += r.n || 0; g0.dt += +r.dt || 0; gop.set(cn, g0); }));
+      const rows = [...gop.values()].filter((r) => r.dt > 0).sort((a, b) => b.dt - a.dt);
+      const tong = rows.reduce((t, r) => t + r.dt, 0);
+      if (rows.length && tong > 0) {
+        const TOP = 10, dau = rows.slice(0, TOP), con = rows.slice(TOP);
+        h += '<table class="bv-tb"><thead><tr><th>Chức năng sử dụng đất</th><th>m²</th><th>%</th></tr></thead><tbody>';
+        dau.forEach((r) => { h += '<tr><td><i class="o" style="background:' + E(mauOk(r.c)) + '"></i>' + E(r.cn) + '</td><td>' + fmt(r.dt) + '</td><td>' + fmt(r.dt / tong * 100, 1) + '</td></tr>'; });
+        if (con.length) { const d2 = con.reduce((t, r) => t + r.dt, 0); h += '<tr><td>Khác (' + con.length + ' loại)</td><td>' + fmt(d2) + '</td><td>' + fmt(d2 / tong * 100, 1) + '</td></tr>'; }
+        h += '<tr><td class="sum">Tổng cộng</td><td>' + fmt(tong) + '</td><td>100</td></tr></tbody></table>';
+      }
+      h += '</div>';
+    });
+    return h;
+  }
+
+  /* ---------------- khung tên: chỉ tên tỉnh/thành (bỏ dòng toạ độ tâm khung — anh chốt 02/12) ---------------- */
   function veKhungTen(kh) {
-    const g = LG(), m = MAP(), c = m.getCenter();
+    const g = LG(), m = MAP(), el = document.getElementById('bvDia');
+    if (!m || !el) return;
+    const c = m.getCenter();
     let dia = '';
     try { const p = g && g.provAt && g.provAt(c); if (p && p.name) dia = p.name; } catch (e) { /* bỏ qua */ }
-    document.getElementById('bvDia').textContent =
-      (dia ? dia + ' · ' : '') + 'tâm khung ' + c.lat.toFixed(5) + '° B – ' + c.lng.toFixed(5) + '° Đ';
+    el.textContent = dia;
+    el.classList.toggle('bv-off', !dia);
   }
 
   function capNhat() {
     if (!document.body.classList.contains('bv-on')) return;
     const kh = gomKyHieu();
-    veXich(); veChiTieu(); veKyHieu(false, kh); veKhungTen(kh);   /* bảng chỉ tiêu vẽ TRƯỚC để ô ký hiệu co theo chỗ còn lại */
+    veXich(); veChiTieu(kh); veKyHieu(!!ND.khdt, kh); veKhungTen(kh);   /* bảng chỉ tiêu vẽ TRƯỚC để ô ký hiệu co theo chỗ còn lại */
   }
 
   /* ---------------- ảnh nền nét gấp đôi (xin ô z+1, vẽ trong ô 128px) ---------------- */
@@ -5882,7 +6068,8 @@ body.bv-on { overflow: hidden; }
     m._fadeAnimated = false;                                 /* in lúc ô ảnh đang mờ dần -> bản in nhạt + lộ mạch */
     cu.tile.forEach(({ l }) => { l.options.maxNativeZoom = 19; l.options.maxZoom = 21; });
     m.setMaxZoom(21);
-    netNen(document.getElementById('bvNet').checked);
+    apDungND();
+    netNen(!!ND.net);
     netLopQH(cu.pm, true);
     vua();
     m.invalidateSize({ animate: false });
@@ -5941,7 +6128,7 @@ body.bv-on { overflow: hidden; }
   else ganNut();
   setTimeout(ganNut, 1500);
 
-  window.BV = { mo, dong, capNhat, gomKyHieu, tyLe, datTyLe };
+  window.BV = { mo, dong, capNhat, gomKyHieu, tyLe, datTyLe, ND, GDS };
 })();
 </script>
 <!--/BV_MODULE-->
