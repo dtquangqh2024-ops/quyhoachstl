@@ -1050,44 +1050,21 @@ svg.leaflet-image-layer.leaflet-interactive path {
     --st-qd: #12805c;   --st-qd-bg: #e5f6ef;
   }
   .lg-wrap { max-width: var(--page-w); margin: 0 auto; padding: 14px 16px 60px; }
-  .lg-subtabs { display: flex; gap: 6px; flex-wrap: wrap; }
-
-  /* ===== Thanh đầu trang Pháp lý: tab con + bộ lọc + thống kê + nút icon, gom trên 1 dải (26/11/2026) ===== */
-  .lg-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-  .lg-head .mp-filt { margin: 0; }
-  .lg-head-act { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; }
-  .ic-btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 2px;
-    min-width: 32px; height: 32px; padding: 0 6px; font: inherit; font-size: 15px; line-height: 1;
-    border: 1px solid var(--line); border-radius: 9px; background: var(--card); color: inherit; cursor: pointer;
-  }
-  .ic-btn:hover { background: #eef3fa; }
-  .ic-btn b { font-size: 10.5px; font-weight: 700; }
-  .ic-static { cursor: default; opacity: .7; }
-  .ic-static:hover { background: var(--card); }
-  #lgWarnBtn { color: #8a5200; background: #fff6e8; border-color: #f3d9b0; }
-  #lgWarnBtn[aria-expanded="true"] { background: #f7e2bd; }
-
-  .lg-statbar { display: flex; gap: 6px; flex-wrap: wrap; min-width: 0; }
+  .lg-subtabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .lg-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
   .lg-stat {
-    display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap;
-    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
-    padding: 5px 10px; text-align: left; cursor: pointer; font: inherit;
-    border-left: 3px solid var(--navy); transition: box-shadow .15s;
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 10px 12px; text-align: left; cursor: pointer; font: inherit;
+    border-left-width: 4px; transition: box-shadow .15s;
   }
   .lg-stat:hover { box-shadow: 0 4px 14px rgba(18,35,63,.08); }
-  .lg-stat[disabled] { cursor: default; }
-  .lg-stat.off { opacity: .45; text-decoration: line-through; }
-  .lg-stat b { font-size: 16px; line-height: 1.1; color: var(--ink); font-family: 'Space Grotesk', 'Inter', sans-serif; }
+  .lg-stat.off { opacity: .45; }
+  .lg-stat b { display: block; font-size: 22px; line-height: 1.1; color: var(--ink); font-family: 'Space Grotesk', 'Inter', sans-serif; }
   .lg-stat span { font-size: 11.5px; color: var(--muted); font-weight: 600; }
   .lg-stat.nc { border-left-color: var(--st-nc); }
   .lg-stat.ctdt { border-left-color: var(--st-ctdt); }
   .lg-stat.qd { border-left-color: var(--st-qd); }
-  @media (max-width: 520px) {
-    .lg-stat { padding: 4px 8px; gap: 4px; }
-    .lg-stat b { font-size: 14px; }
-    .lg-stat span { font-size: 10.5px; }
-  }
+  @media (max-width: 520px) { .lg-stat b { font-size: 18px; } .lg-stat span { font-size: 10.5px; } }
 
   .lg-note {
     font-size: 12.5px; color: #7a4a0a; background: #fff6e8; border: 1px solid #f3d9b0;
@@ -1267,28 +1244,18 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
   /* ---- Bản đồ Leaflet ---- */
   .mp-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
-  /* Ô lọc bản đồ: cùng khuôn với .chip (vuông bo nhẹ, chữ 12.5px), thêm mũi tên tự vẽ */
-  .mp-filt select {
-    -webkit-appearance: none; -moz-appearance: none; appearance: none;
-    font: inherit; font-size: 12.5px; font-weight: 500; line-height: 18px;
-    min-height: 30px; padding: 5px 26px 5px 10px; max-width: 100%;
-    border: 1px solid var(--line); border-radius: 4px;
-    background-color: var(--card); color: var(--muted);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236b7688' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    background-repeat: no-repeat; background-position: right 9px center;
-    cursor: pointer; transition: border-color .15s, background-color .15s, color .15s;
-  }
-  .mp-filt select:hover { border-color: var(--muted); color: var(--ink); }
-  .mp-filt select:focus-visible { outline: 2px solid var(--navy-2); outline-offset: 1px; }
-  /* đang lọc: tô đậm như .chip.active để anh thấy ngay là bộ lọc đang bật */
-  .mp-filt select.on {
-    background-color: var(--navy); border-color: var(--navy); color: #fff; font-weight: 600;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23ffffff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  }
-  .mp-filt select.on option { background: var(--card); color: var(--ink); }
-  @media (max-width: 640px) { .mp-filt select { min-height: 34px; padding: 6px 28px 6px 12px; } }
+  .mp-toolbar select { font: inherit; font-size: 13px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: inherit; max-width: 100%; }
   .mp-toolbar .sp { flex: 1; }
-  /* Ô thống kê của tab Bản đồ nay dùng chung .lg-stat trên thanh .lg-head (26/11/2026) */
+  .mp-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 4px; }
+  @media (max-width: 640px) { .mp-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .mp-stat { border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; background: var(--card); border-left: 4px solid var(--navy); display: flex; flex-direction: column; gap: 1px; }
+  .mp-stat[data-st] { cursor: pointer; }
+  .mp-stat.qd { border-left-color: var(--st-qd); } .mp-stat.ctdt { border-left-color: var(--st-ctdt); } .mp-stat.nc { border-left-color: var(--st-nc); }
+  .mp-stat.off { opacity: .45; text-decoration: line-through; }
+  .mp-stat b { font-size: 22px; line-height: 1.1; }
+  .mp-stat span { font-size: 12px; color: var(--muted); }
+  .mp-stat em { font-style: normal; font-size: 12px; font-weight: 600; color: #33415a; min-height: 15px; }
+  .mp-statnote { font-size: 11.5px; color: var(--muted); margin: 0 0 10px; }
   .mp-box { position: relative; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
   .ms-on, .ms-on .leaflet-interactive, .ms-on .leaflet-grab { cursor: crosshair !important; }
   .ms-on .leaflet-interactive, .ms-on .leaflet-marker-icon { pointer-events: none !important; }
@@ -1418,14 +1385,20 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .mp-tools .chip.active { background: var(--navy); color: #fff; }
 
   @media (min-width: 900px) {
-    /* bản đồ 3 cột, danh sách 1 cột */
+    .mp-toolbar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .mp-toolbar > .sp { display: none; }
+    .mp-filt { grid-column: span 3; }
+    .mp-tools { grid-column: 4; }
+    /* bản đồ 3 cột, danh sách 1 cột — thẳng hàng với 4 ô thống kê */
     .mp-layout { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; align-items: stretch; }
     .mp-box { grid-column: span 3; }
     .mp-side { height: calc(68vh + 2px); min-height: 382px; overflow: auto; display: flex; flex-direction: column; }
     .mp-side .mp-list { flex: 1 1 auto; max-height: none; min-height: 150px; }
   }
 
-  /* ===== Thu gọn phần ghi chú trong bảng bên phải (19/10) ===== */
+  /* ===== Bỏ tổng diện tích, ghi chú; thu gọn 2 dòng vàng (19/10) ===== */
+  .mp-stat em, .mp-statnote { display: none; }
+  .mp-stats { margin-bottom: 10px; }
   .mp-side > h3 + .hint { display: none; }
   .mp-side > details.lg-note { padding: 4px 10px; margin: 6px 0 0 !important; font-size: 12.5px; line-height: 1.4; border-radius: 6px; }
   .mp-side > details.lg-note[open] { padding-bottom: 8px; }
@@ -1483,7 +1456,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .mp-sdd .lv2 > summary input { margin: 0; }
   .mp-sdd .lv2.mp-dn { margin-top: 2px; }
   .mp-sdd .lv1 > .gp-note { margin: 2px 0 2px 12px; }
-  .mp-sdd .lv-ct, .mp-sdd .lv-tmb { margin-left: 8px; }
+  .mp-sdd .lv-ct { margin-left: 8px; }
   .mp-dn-go { margin-top: 6px; }
   .mp-dn-go button { width: 100%; font: inherit; font-size: 11px; font-weight: 600; padding: 3px 4px; border: 1px solid var(--line); border-radius: 4px; background: #fff; color: var(--navy-2); cursor: pointer; }
   .mp-sdd-in { max-height: calc(100vh - 170px); overflow: auto; }
@@ -2028,27 +2001,19 @@ nav.main-tabs { top: var(--hh, 0px) !important; z-index: 29; }
 
 <div id="viewLegal" style="display:none">
   <div class="lg-wrap">
-    <div class="lg-head">
-      <div class="lg-subtabs" id="lgSubtabs">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+      <div class="lg-subtabs" id="lgSubtabs" style="margin:0">
         <button class="chip active" data-sub="list">☰ Danh sách</button>
         <button class="chip" data-sub="timeline">🕒 Timeline</button>
         <button class="chip" data-sub="map">🗺 Bản đồ</button>
       </div>
-      <div class="mp-filt" id="mpFilt" style="display:none">
-        <select id="mpFProv" aria-label="Lọc theo tỉnh/thành"></select>
-        <select id="mpFType" aria-label="Lọc theo thể loại"></select>
-      </div>
-      <div class="lg-statbar" id="lgStats"></div>
-      <div class="lg-head-act">
-        <button class="ic-btn" id="lgWarnBtn" type="button" aria-expanded="false" aria-controls="lgWarn" style="display:none" title="Lưu ý về dữ liệu — bấm để xem">⚠<b id="lgWarnN"></b></button>
-        <span class="ic-btn ic-static" id="lgUpdated" title="Chưa tải dữ liệu">🕐</span>
-        <button class="ic-btn" id="lgSync" type="button" title="Quét thư mục Drive của các dự án để điền link văn bản mới">🔄</button>
-      </div>
+      <span style="display:inline-flex;align-items:center;gap:8px"><span id="lgUpdated" style="font-size:12px;color:var(--muted)"></span><button class="chip" id="lgSync" title="Quét thư mục Drive của các dự án để điền link văn bản mới">🔄 Quét Drive</button></span>
     </div>
     <div id="lgNotes"></div>
     <div class="lg-empty" id="lgLoading" style="display:none">Đang tải dữ liệu pháp lý từ Google Sheet…</div>
     <div id="lgBody" style="display:none">
-      <div id="lgWarn" hidden></div>
+      <div class="lg-stats" id="lgStats"></div>
+      <div id="lgWarn"></div>
 
       <section id="lgList">
         <div class="search-box" style="box-shadow:none">
@@ -2083,15 +2048,22 @@ nav.main-tabs { top: var(--hh, 0px) !important; z-index: 29; }
       </section>
 
       <section id="lgMap" style="display:none">
-        <!-- Bộ lọc đã chuyển lên .lg-head; khung này chỉ còn cụm nút chế độ xem,
-             và cụm đó được buildMap() chuyển hẳn vào trong khung bản đồ. -->
         <div class="mp-toolbar">
+          <div class="mp-filt">
+          <select id="mpFProv" aria-label="Lọc theo tỉnh/thành"></select>
+          <select id="mpFType" aria-label="Lọc theo thể loại"></select>
+          <select id="mpFNhom" aria-label="Lọc theo nhóm"></select>
+          <button class="chip" id="mpFClear" style="display:none">✕ Bỏ lọc</button>
+          </div>
+          <span class="sp"></span>
           <div class="mp-tools">
             <button class="chip active" id="mpProv" title="Bật/tắt đường địa giới 34 tỉnh/thành"><i class="e">▦</i><span class="t">Địa giới</span></button>
             <button class="chip" id="mpFit" title="Phóng vừa tất cả dự án"><i class="e">⤢</i><span class="t">Xem tất cả</span></button>
             <span id="mpBase"><button class="chip" data-base="osm" title="Streets — bản đồ giao thông"><i class="e">🗺</i><span class="t">Streets</span></button><button class="chip active" data-base="sat" title="Satellite — ảnh vệ tinh"><i class="e">🛰</i><span class="t">Satellite</span></button><button class="chip" data-base="hyb" title="Hybrid — ảnh vệ tinh kèm đường và tên địa danh"><i class="e">🛣</i><span class="t">Hybrid</span></button></span>
           </div>
         </div>
+        <div class="mp-stats" id="mpStats"></div>
+        <p class="mp-statnote" id="mpStatNote"></p>
         <div class="mp-layout">
           <div class="mp-box sat" id="mpBox"><div id="mpLeaf"></div><aside class="mp-left" id="mpLeft"></aside><button type="button" class="mp-ptg mp-ptg-l" id="mpLeftTg" title="Thu/mở danh mục lớp bản đồ">◀</button><button type="button" class="mp-ptg mp-ptg-r" id="mpSideTg" title="Thu/mở bảng thông tin dự án">▶</button><button type="button" class="mp-fsui mp-fsback" id="mpFsBack" title="Thoát toàn màn hình (Esc)">← Quay lại</button><button type="button" class="mp-fsui mp-fslist" id="mpFsList" aria-expanded="false" title="Mở/ẩn danh sách dự án">☰ <span>Dự án</span></button></div>
           <aside class="mp-side" id="mpSide"></aside>
@@ -2283,7 +2255,7 @@ function setPageMode() {
 }
 function renderGate() {
   const g = document.getElementById('gateView'); if (!g) return;
-  g.innerHTML = '<div class="gate-card"><div class="gate-ico">🔒</div><h2>Stellar Corporate Report</h2>' +
+  g.innerHTML = '<div class="gate-card"><div class="gate-ico">🔒</div><h2>Stellar Planning Team — Internal</h2>' +
     '<p>Enter the 6-digit code shown in your <b>Google Authenticator</b> app to sign in.</p>' +
     '<div class="gate-f"><input id="gateCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 digits"><button type="button" id="gateGo">Sign in</button></div><div id="gateMsg" class="gate-msg"></div>' +
     '<p class="gate-n">External users can only view projects through a share link sent by the team.</p></div>';
@@ -2641,55 +2613,16 @@ document.getElementById('viewTableBtn').addEventListener('click', function() {
   document.getElementById('tableWrap').style.display = '';
 });
 
-/* ===== L2 (27/11/2026): gộp 4 lần gọi Apps Script thành 1 (action=bundle) =====
-   Mỗi action tốn 1 lần 302 + 1 lần tải (~1,2-2,3 s), và Apps Script giới hạn số lệnh
-   chạy đồng thời của cùng một người, nên gọi song song vẫn phải xếp hàng bên Google.
-   Gộp lại: 1 lần gọi, 1 hàng đợi.
-   AN TOÀN: nếu backend chưa deploy bản có 'bundle' thì tự quay về gọi lẻ như cũ. */
-const BUNDLE = (function () {
-  /* Hai nhóm, KHÔNG gộp làm một:
-     - main: thứ phải có để vẽ xong màn hình đầu. Gộp chung với nhóm nền sẽ bắt người dùng
-       chờ cả Pháp lý + Chỉ tiêu + mapShapes (riêng mapShapes đo được 3,93 s) rồi mới thấy gì.
-     - bg: tải nền cho tab Pháp lý / Bản đồ, người dùng chưa nhìn tới. */
-  const GROUP = { main: ['listProjects', 'listWeekly'], bg: ['listLegal', 'listIndicators', 'mapShapes'] };
-  const of = (a) => (GROUP.main.indexOf(a) >= 0 ? 'main' : 'bg');
-  const p = { main: null, bg: null }, legacy = { main: false, bg: false }, fresh = { main: false, bg: false };
-  const one = (action) => fetch(WEB_APP_URL + '?action=' + action + AUTH.qs(), { cache: 'no-store' })
-    .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
-  function startG(g) {
-    legacy[g] = false; fresh[g] = true;
-    p[g] = fetch(WEB_APP_URL + '?action=bundle&want=' + GROUP[g].join(',') + AUTH.qs(), { cache: 'no-store' })
-      .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
-    p[g].catch(() => {});          // khỏi unhandled rejection nếu chưa ai dùng tới
-    return p[g];
-  }
-  return {
-    start() { startG('main'); },   // nhóm bg để lúc nào cần mới gọi
-    reset() { p.main = null; p.bg = null; legacy.main = false; legacy.bg = false; fresh.main = false; fresh.bg = false; },
-    renew() { if (!fresh.main) this.reset(); },   // giữ lần gọi sớm ở bootstrap, chỉ làm mới từ lần sau
-    async json(action) {
-      const g = of(action);
-      if (legacy[g]) return one(action);
-      if (!p[g]) startG(g);
-      fresh[g] = false;
-      let j;
-      try { j = await p[g]; } catch (e) { legacy[g] = true; return one(action); }   // lỗi mạng → cách cũ
-      if (j && j.needLogin) return j;                                               // chỗ gọi tự xử lý
-      if (!j || !(action in j)) { legacy[g] = true; return one(action); }           // backend chưa có 'bundle'
-      return j[action];
-    }
-  };
-})();
-
 async function loadData(isManual) {
-  BUNDLE.renew();
   const btn = document.getElementById('refreshBtn');
   const loadingEl = document.getElementById('loadingState');
   const errorEl = document.getElementById('errorState');
   if (isManual) { btn.disabled = true; btn.classList.add('spin'); }
   try {
-    const json = await BUNDLE.json('listProjects');
-    if (json && json.needLogin) { BUNDLE.reset(); AUTH.logout(); setPageMode(); renderGate(); renderAuthBox(); return; }   // L1: bỏ kết quả prefetch của token cũ, nếu không lần đăng nhập lại sẽ đọc phải nó
+    const res = await fetch(WEB_APP_URL + '?action=listProjects' + AUTH.qs(), { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    if (json && json.needLogin) { AUTH.logout(); setPageMode(); renderGate(); renderAuthBox(); return; }
     if (json.error) throw new Error(json.error);
     DATA = jsonToData(json);
     loadingEl.style.display = 'none';
@@ -2721,7 +2654,6 @@ if (SHARE_ID) { loadShare(); }
 else if (!AUTH.team()) { renderGate(); }
 else {
   (function () { try { const q = new URLSearchParams(location.search).get('p'); if (q) { const i = document.getElementById('searchInput'); i.value = q; } } catch (e) {} })();
-  BUNDLE.start();   // L2: khởi động 1 lần gọi gộp ngay từ đầu (thay cho prefetch riêng của L1)
   loadData(false).then(() => { const i = document.getElementById('searchInput'); if (i && i.value) i.dispatchEvent(new Event('input')); });
 }
 setInterval(() => { if (!SHARE_ID && AUTH.team()) loadData(false); }, 300000);
@@ -2794,7 +2726,9 @@ setInterval(() => { if (!SHARE_ID && AUTH.team()) loadData(false); }, 300000);
 
   WK.load = async function () {
     try {
-      const json = await BUNDLE.json('listWeekly');
+      const res = await fetch(WEB_APP_URL + '?action=listWeekly' + AUTH.qs(), { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const json = await res.json();
       if (json && json.error) throw new Error(json.error);
       if (!Array.isArray(json)) throw new Error('dữ liệu trả về không đúng dạng');
       const logs = new Map(), by = new Map();
@@ -3141,7 +3075,7 @@ function gpkProjStr(wkt) {
   }
   return wkt;
 }
-const GPK_KEEP = ['tenDoiTuong', 'tenLoDat', 'kyHieu', 'kyHieuLoDat', 'tangCaoXayDung', 'trangThaiQuyHoach', 'capDoQuyHoach', 'tenHienThi', 'mauHienThi', 'chucNang', 'dienTich', 'dienTichQH', 'tangCao', 'matDoXayDung', 'matDoXD', 'heSoSuDungDat', 'heSoSDD', 'soCanHo', 'danSo', 'phanLoai', 'ghiChu', 'lopCAD', 'Text', 'ten', 'tenCongTrinh', 'loai', 'Layer'];
+const GPK_KEEP = ['tenDoiTuong', 'tenLoDat', 'kyHieu', 'tenHienThi', 'mauHienThi', 'chucNang', 'dienTich', 'dienTichQH', 'tangCao', 'matDoXayDung', 'matDoXD', 'heSoSuDungDat', 'heSoSDD', 'soCanHo', 'danSo', 'phanLoai', 'ghiChu', 'lopCAD', 'Text', 'ten', 'tenCongTrinh', 'loai', 'Layer'];
 const r6 = (v) => Math.round(v * 1e6) / 1e6;
 /* SQL: sql.js đã khởi tạo; proj4: thư viện proj4; bytes: Uint8Array của file .gpkg */
 function gpkConvert(SQL, proj4, bytes) {
@@ -3173,8 +3107,6 @@ function gpkConvert(SQL, proj4, bytes) {
       const r = st.get(); let g; try { g = gpkGeom(r[0], tf); } catch (e) { g = null; }
       if (!g) continue; bb(g.coordinates || []);
       const pr = {}; keep.forEach((k, i) => { const v = r[i + 1]; if (v != null && v !== '' && v !== 'None') pr[k] = typeof v === 'number' ? Math.round(v * 100) / 100 : v; });
-      /* GPKG theo template TT16 (CAD2HoSoGIS 2.0): ten truong moi -> ten app dang dung */
-      [['kyHieuLoDat', 'kyHieu'], ['tangCaoXayDung', 'tangCao'], ['trangThaiQuyHoach', 'giaiDoan']].forEach(([a, b]) => { if (pr[a] != null && pr[b] == null) pr[b] = pr[a]; delete pr[a]; });
       feats.push({ type: 'Feature', properties: pr, geometry: g });
     }
     st.free();
@@ -3188,13 +3120,8 @@ const GPK = (() => {
   const E = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   const S = { list: [], err: '', cache: {}, pend: {}, shown: {}, more: {}, map: null, roots: [], loading: false, open: {} };
   /* Bo QHPK luu cung kho voi QHCT, phan biet bang tien to ten: "QHPK: ..." */
-  const isPk = (r) => /^QHPK(\s|[:\-–])/i.test(r.project || '');
-  /* Quy hoach tong mat bang luu chung kho, tien to ten "QHTMB - ..." */
-  const isTmb = (r) => /^QHTMB(\s|[:\-–])/i.test(r.project || '');
-  const kindOf = (r) => isPk(r) ? 'pk' : isTmb(r) ? 'tmb' : 'ct';
-  const TIEN_TO = { pk: 'QHPK - ', tmb: 'QHTMB - ', ct: '' };
-  const boTienTo = (s) => String(s || '').replace(/^((QHPK|QHTMB)[\s:\-–_]*)+/i, '');   // Apps Script đổi ':' thành khoảng trắng khi đặt tên tệp, nên chấp nhận cả "QHPK x"
-  const tenHT = (r) => boTienTo(r.project);
+  const isPk = (r) => /^QHPK(\s|[:\-–])/i.test(r.project || '');   // Apps Script đổi ':' thành khoảng trắng khi đặt tên tệp, nên chấp nhận cả "QHPK x"
+  const tenHT = (r) => String(r.project || '').replace(/^(QHPK[\s:\-–_]*)+/i, '');
   /* Kieu ve mac dinh theo ten lop PL II (ten bang trong GPKG cua CAD2HoSoGIS khong co tien to "QuyHoach — ").
      Moi lop deu bat san; ranh gioi chi ve vien, khong to, khong bat chuot (bam xuyen xuong lo dat). */
   const DEF = {
@@ -3234,8 +3161,6 @@ const GPK = (() => {
     const d = Object.assign({}, DEF[b] || {}), k = fromKieu(l.s, l.t);
     if (k) { Object.keys(k).forEach((x) => { if (k[x] != null) d[x] = k[x]; }); }
     if (/RanhGioiQuyHoach|PhanKhuQuyHoach|PhanOQuyHoach/.test(b)) { d.edge = 1; d.st = Object.assign({}, d.st, { fill: false }); }
-    /* Lo dat luon to theo chuc nang va bam xem thong tin, ke ca GPKG cu ghi kieu_hien_thi = 'vung' khong nen (CAD2HoSoGIS 2.0 truoc 23/11) */
-    if (b === 'ChucNangSuDungDat_A' && l.t === 'A') { d.fillBy = 1; d.edge = 0; delete d.st; d.z = 10; }
     if (!d.n || /^[A-Za-z]+_[ALP]$/.test(d.n)) d.n = /[^\x00-\x7f]/.test(b0) ? b0 : (DEF[b] && DEF[b].n) || nice(l.k);
     if (/^HienTrang/.test(l.k) && !/^Hiện trạng/.test(d.n)) d.n = 'Hiện trạng: ' + d.n;
     if (!d.st && !d.fillBy && !d.pt) d.st = l.t === 'A' ? { color: '#475569', weight: 1, fillColor: '#cbd5e1', fillOpacity: 0.5 } : { color: '#475569', weight: 1.2 };
@@ -3261,7 +3186,7 @@ const GPK = (() => {
   const fmt = (v) => typeof v === 'number' ? v.toLocaleString('vi-VN') : String(v);
   const popup = (p, ltitle) => {
     const t = p.kyHieu || p.tenDoiTuong || p.Text || '';
-    const rows = [['tenLoDat', 'Lô đất'], ['tenHienThi', 'Chức năng'], ['dienTichQH', 'Diện tích theo bảng (m²)'], ['dienTich', 'Diện tích (m²)'], ['matDoXD', 'Mật độ XD (%)'], ['matDoXayDung', 'Mật độ XD (%)'], ['tangCao', 'Tầng cao'], ['giaiDoan', 'Giai đoạn'], ['heSoSDD', 'Hệ số SDĐ'], ['heSoSuDungDat', 'Hệ số SDĐ'], ['soCanHo', 'Số căn hộ'], ['danSo', 'Dân số'], ['phanLoai', 'Phân loại'], ['ghiChu', 'Ghi chú']];
+    const rows = [['tenLoDat', 'Lô đất'], ['tenHienThi', 'Chức năng'], ['dienTichQH', 'Diện tích theo bảng (m²)'], ['dienTich', 'Diện tích (m²)'], ['matDoXD', 'Mật độ XD (%)'], ['matDoXayDung', 'Mật độ XD (%)'], ['tangCao', 'Tầng cao'], ['heSoSDD', 'Hệ số SDĐ'], ['heSoSuDungDat', 'Hệ số SDĐ'], ['soCanHo', 'Số căn hộ'], ['danSo', 'Dân số'], ['phanLoai', 'Phân loại'], ['ghiChu', 'Ghi chú']];
     const sw = p.mauHienThi || (p.phanLoai ? colorOf(p) : null);
     return '<b>' + (sw ? '<i style="background:' + E(sw) + '"></i>' : '') + E(t) + '</b>' + rows.filter(([k]) => p[k] != null && !(k === 'phanLoai' && p.tenHienThi === p.phanLoai)).map(([k, l]) => '<div>' + l + ': <b>' + E(fmt(p[k])) + '</b></div>').join('') + '<div class="k">' + E(ltitle) + '</div>';
   };
@@ -3309,8 +3234,8 @@ const GPK = (() => {
 
   function render() { S.roots.forEach(renderRoot); }
   function renderRoot(root) {
-    const kd = root.dataset.kind, pk = kd === 'pk', ds = S.list.filter((r) => kindOf(r) === kd);
-    const body = S.err ? '<div class="gp-note">' + E(S.err) + '</div>' : !ds.length ? '<div class="gp-note">' + (S.loading ? 'Loading…' : pk ? 'Chưa có QHPK nạp từ GPKG.' : kd === 'tmb' ? 'Chưa có QH tổng mặt bằng nạp từ GPKG.' : 'No project layers yet.') + '</div>' :
+    const pk = root.dataset.kind === 'pk', ds = S.list.filter((r) => isPk(r) === pk);
+    const body = S.err ? '<div class="gp-note">' + E(S.err) + '</div>' : !ds.length ? '<div class="gp-note">' + (S.loading ? 'Loading…' : pk ? 'Chưa có QHPK nạp từ GPKG.' : 'No project layers yet.') + '</div>' :
       ds.map((r) => {
         const c = S.cache[r.id], on = !!S.shown[r.id];
         const li = (x, i) => '<label><input type="checkbox" data-i="' + i + '"' + (x.on ? ' checked' : '') + '> ' + E(x.d.n) + ' <small>' + x.l.n + '</small></label>';
@@ -3333,16 +3258,16 @@ const GPK = (() => {
   }
   function mount(panel, map) {
     const first = !S.map; S.map = map;
-    const hct = panel.querySelector('.lv-ct') || panel.querySelector('.mp-sdd-in') || panel, hpk = panel.querySelector('.lv-pk-gp'), htmb = panel.querySelector('.lv-tmb');
+    const hct = panel.querySelector('.lv-ct') || panel.querySelector('.mp-sdd-in') || panel, hpk = panel.querySelector('.lv-pk-gp');
     let moi = false;
-    [[hct, 'ct'], [hpk, 'pk'], [htmb, 'tmb']].forEach(([h, k]) => { if (h && !h.querySelector('.mp-gpk')) { mountRoot(h, k); moi = true; } });
+    [[hct, 'ct'], [hpk, 'pk']].forEach(([h, k]) => { if (h && !h.querySelector('.mp-gpk')) { mountRoot(h, k); moi = true; } });
     if (first) { const zf = () => map.getZoom() >= 17; const lz = () => map.getContainer().classList.toggle('gpk-lbl-on', zf()); map.on('zoomend', lz); lz(); }
     if (moi) reload();
   }
   function mountRoot(host, kind) {
     const map = S.map, root = document.createElement('div'); root.className = 'mp-gpk'; root.dataset.kind = kind;
     S.roots.push(root);
-    root.innerHTML = '<div class="gp-t"><button type="button" class="gp-imp adm-only" title="' + (kind === 'pk' ? 'Nạp GPKG quy hoạch phân khu' : kind === 'tmb' ? 'Nạp GPKG quy hoạch tổng mặt bằng' : 'Import a GeoPackage (.gpkg) file') + '">⬆ Import GPKG' + (kind === 'pk' ? ' phân khu' : kind === 'tmb' ? ' TMB' : '') + '</button></div><div class="gp-list"></div><input type="file" class="gpk-file" accept=".gpkg" style="display:none">';
+    root.innerHTML = '<div class="gp-t"><button type="button" class="gp-imp adm-only" title="' + (kind === 'pk' ? 'Nạp GPKG quy hoạch phân khu' : 'Import a GeoPackage (.gpkg) file') + '">⬆ Import GPKG' + (kind === 'pk' ? ' phân khu' : '') + '</button></div><div class="gp-list"></div><input type="file" class="gpk-file" accept=".gpkg" style="display:none">';
     host.appendChild(root);
     const fi = root.querySelector('.gpk-file');
     root.addEventListener('click', (e) => {
@@ -3372,7 +3297,7 @@ const GPK = (() => {
     return { SQL: await SQLP, proj4: window.proj4 };
   }
   async function importFile(file, kind) {
-    const pk = kind === 'pk', co_tt = kind !== 'ct';
+    const pk = kind === 'pk';
     ADM.toast('Reading ' + file.name + '…');
     let res;
     try { const { SQL, proj4 } = await engine(); res = gpkConvert(SQL, proj4, new Uint8Array(await file.arrayBuffer())); }
@@ -3380,7 +3305,7 @@ const GPK = (() => {
     if (!res.layers.length) { ADM.toast('This GPKG has no data layers.', true); return; }
     const names = (typeof DATA !== 'undefined' ? DATA : []).map((d) => d.ten).filter(Boolean);
     const base = file.name.replace(/\.gpkg$/i, '').replace(/^\d+[-_ ]*/, '');
-    const guess = co_tt ? boTienTo(base) : names.find((n) => n.toLowerCase() === base.toLowerCase()) || names.find((n) => base && n.toLowerCase().includes(base.toLowerCase())) || base;
+    const guess = pk ? base.replace(/^(QHPK[\s:\-–_]*)+/i, '') : names.find((n) => n.toLowerCase() === base.toLowerCase()) || names.find((n) => base && n.toLowerCase().includes(base.toLowerCase())) || base;
     const json = JSON.stringify(res), mb = (json.length / 1048576).toFixed(2);
     ADM.openModal('<h3>Import GeoPackage</h3><div class="sub">' + E(file.name) + ' → ' + res.layers.length + ' layers, ' + res.n + ' features, ' + mb + ' MB (WGS84)</div>' +
       (pk ? '<label for="gpkProj">Tên phân khu (vd: A1-1, Phân khu đô thị GS)</label>' : '<label for="gpkProj">Project (must match the Dashboard name)</label>') + '<input id="gpkProj" list="gpkNames" value="' + E(guess) + '"><datalist id="gpkNames">' + names.map((n) => '<option value="' + E(n) + '">').join('') + '</datalist>' +
@@ -3388,9 +3313,9 @@ const GPK = (() => {
       '<div class="hint">Datum: VN-2000 → WGS84 (7-parameter). Skipped: terrain/contour layers' + (res.skipped.length ? ' (' + res.skipped.length + ')' : '') + '. Re-importing the same project overwrites its previous layers.</div>' +
       '<div class="err" id="mdErr" style="display:none"></div><div class="btns"><button id="gpkCancel">Cancel</button><button class="pri" id="gpkOk">Save to Drive</button></div>', (md) => {
         const inp = md.querySelector('#gpkProj'), warn = md.querySelector('#gpkWarn');
-        const nm = () => (co_tt ? boTienTo(inp.value.trim()) : inp.value.trim());
-        const ten = () => TIEN_TO[kind] + nm();
-        const same = (r) => co_tt ? kindOf(r) === kind && tenHT(r).toLowerCase() === nm().toLowerCase() : r.project.toLowerCase() === ten().toLowerCase();
+        const nm = () => (pk ? inp.value.trim().replace(/^(QHPK[\s:\-–_]*)+/i, '') : inp.value.trim());
+        const ten = () => (pk ? 'QHPK - ' : '') + nm();
+        const same = (r) => pk ? isPk(r) && tenHT(r).toLowerCase() === nm().toLowerCase() : r.project.toLowerCase() === ten().toLowerCase();
         const chk = () => { const v = ten().toLowerCase(); warn.textContent = S.list.some(same) ? '⚠ This project already has layers — they will be replaced.' : pk ? '' : (names.some((n) => n.toLowerCase() === v) ? '' : '⚠ Name does not match any Dashboard project.'); };
         inp.addEventListener('input', chk); chk();
         md.querySelector('#gpkCancel').onclick = () => ADM.closeModal();
@@ -3400,7 +3325,7 @@ const GPK = (() => {
           try {
             const o = await ADM.api({ action: 'saveLayer', project: pj, payload: json });
             ADM.closeModal(); ADM.toast('Saved map layers — ' + pj);
-            const olds = S.list.filter((r) => r.project === o.project || (co_tt && same(r) && r.id !== o.id)); olds.forEach((old) => { goHet(S.cache[old.id]); delete S.cache[old.id]; delete S.shown[old.id]; if (old.id !== o.id) ADM.api({ action: 'deleteLayer', id: old.id }).catch(() => {}); });
+            const olds = S.list.filter((r) => r.project === o.project || (pk && same(r) && r.id !== o.id)); olds.forEach((old) => { goHet(S.cache[old.id]); delete S.cache[old.id]; delete S.shown[old.id]; if (old.id !== o.id) ADM.api({ action: 'deleteLayer', id: old.id }).catch(() => {}); });
             await reload(); const rec = S.list.find((r) => r.id === o.id); if (rec) toggle(rec, true, true);
           } catch (er) { ADM.showErr(String(er.message || er)); ev.target.disabled = false; ev.target.textContent = 'Save to Drive'; }
         };
@@ -3776,7 +3701,9 @@ window.QHPK = QHPK;
     loading = true;
     if (!loaded) { $('lgLoading').style.display = ''; $('lgBody').style.display = 'none'; }
     try {
-      const json = await BUNDLE.json('listLegal');
+      const res = await fetch(WEB_APP_URL + '?action=listLegal' + AUTH.qs(), { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const json = await res.json();
       if (json && json.error) throw new Error(json.error);
       if (!Array.isArray(json)) throw new Error('dữ liệu trả về không đúng dạng');
       ALL = normalize(json);
@@ -3804,7 +3731,9 @@ window.QHPK = QHPK;
   async function loadShapes() {
     shapesState = 'loading';
     try {
-      const json = await BUNDLE.json('mapShapes');
+      const res = await fetch(WEB_APP_URL + '?action=mapShapes' + AUTH.qs(), { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const json = await res.json();
       if (json && json.error) throw new Error(json.error);
       if (!Array.isArray(json)) throw new Error('dữ liệu trả về không đúng dạng');
       SHAPES = new Map();
@@ -3823,7 +3752,9 @@ window.QHPK = QHPK;
     if (indLoading) return;
     indLoading = true; indState = indState === 'ok' ? 'ok' : 'loading';
     try {
-      const json = await BUNDLE.json('listIndicators');
+      const res = await fetch(WEB_APP_URL + '?action=listIndicators' + AUTH.qs(), { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const json = await res.json();
       if (json && json.error) throw new Error(json.error);
       if (!Array.isArray(json)) throw new Error('dữ liệu trả về không đúng dạng');
       const m = new Map();
@@ -3849,8 +3780,8 @@ window.QHPK = QHPK;
   async function syncDrive() {
     const b = $('lgSync');
     if (!b || b.disabled) return;
-    const old = b.textContent, oldTip = b.title;
-    b.disabled = true; b.textContent = '⏳'; b.title = 'Đang quét Drive…';
+    const old = b.textContent;
+    b.disabled = true; b.textContent = '⏳ Đang quét Drive…';
     let note = '';
     try {
       const res = await fetch(WEB_APP_URL + '?action=sync' + AUTH.qs(), { cache: 'no-store' });
@@ -3864,35 +3795,26 @@ window.QHPK = QHPK;
       const m = String(err.message || err);
       $('lgNotes').innerHTML = '<div class="lg-note err">Không quét được Drive: ' + esc(/unknown action/i.test(m) ? 'Apps Script chưa là bản Code_v3 (cần dán code mới và Deploy → New version).' : m) + '</div>';
     }
-    b.disabled = false; b.textContent = old; b.title = oldTip;
+    b.disabled = false; b.textContent = old;
   }
 
   /* ---------- hiển thị chung ---------- */
   function renderAll() {
     if (LS.main !== 'legal' || !loaded) return;
-    $('mpFilt').style.display = LS.sub === 'map' ? '' : 'none';
-    if (LS.sub !== 'map') renderStats();   // ở tab Bản đồ, renderMap() tự điền thống kê theo bộ lọc
-    stampUpdated();
+    renderStats();
+    $('lgStats').style.display = LS.sub === 'map' ? 'none' : '';
     renderWarnings();
     if (LS.sub === 'list') renderList();
     else if (LS.sub === 'timeline') renderTimeline();
     else renderMap();
   }
-  /* 1 ô thống kê dùng chung cho cả Danh sách/Timeline và Bản đồ (cùng nằm trên thanh .lg-head) */
-  function statPill(cls, num, label, tip, toggle) {
-    return '<button type="button" class="lg-stat ' + cls + (toggle && !LS.on[cls] ? ' off' : '') + '"'
-      + (toggle ? ' data-st="' + cls + '" aria-pressed="' + LS.on[cls] + '" title="' + esc(tip || 'Bấm để ẩn/hiện nhóm này') + '"'
-                : ' disabled title="' + esc(tip || '') + '"')
-      + '><b>' + num + '</b><span>' + esc(label) + '</span></button>';
-  }
-  function stampUpdated() {
-    const el = $('lgUpdated'); if (!el) return;
-    el.title = lastLoad ? 'Cập nhật lúc ' + lastLoad.toLocaleTimeString('vi-VN') : 'Chưa tải dữ liệu';
-  }
   function renderStats() {
     const cnt = { nc: 0, ctdt: 0, qd: 0 };
     LEGAL.forEach((o) => cnt[o.status]++);
-    $('lgStats').innerHTML = ORDER.map((k) => statPill(k, cnt[k], ST[k].label, '', true)).join('');
+    $('lgStats').innerHTML = ['qd', 'ctdt', 'nc'].map((k) =>
+      '<button class="lg-stat ' + k + (LS.on[k] ? '' : ' off') + '" data-st="' + k + '" aria-pressed="' + LS.on[k] + '" title="Bấm để ẩn/hiện nhóm này"><b>' + cnt[k] + '</b><span>' + ST[k].label + '</span></button>'
+    ).join('');
+    $('lgUpdated').textContent = lastLoad ? 'Cập nhật lúc ' + lastLoad.toLocaleTimeString('vi-VN') : '';
   }
   function renderWarnings() {
     const out = [];
@@ -3909,19 +3831,7 @@ window.QHPK = QHPK;
     if (noPos.length) out.push('<b>' + noPos.length + ' dự án chưa có ranh giới/vị trí</b> nên chưa hiện trên bản đồ (dán link My Maps vào cột "Maps (ranh giới dự án)" ở Dashboard): ' + esc(noPos.join('; ')));
     const hidden = ALL.filter((o) => !o.has && (o.tiendo || o.pct != null || o.note)).map((o) => o.name);
     if (hidden.length) out.push('<b>' + hidden.length + ' dòng đang ẩn</b> vì chưa có chủ trương, quyết định hay vị trí (dù đã ghi tiến độ/ghi chú): ' + esc(hidden.join('; ')));
-    /* Không chiếm một dòng ngang trang nữa: gom vào nút ⚠ trên thanh đầu, bấm mới mở (26/11/2026) */
-    const btn = $('lgWarnBtn'), box = $('lgWarn');
-    if (!btn || !box) return;
-    if (!out.length) {
-      btn.style.display = 'none'; btn.setAttribute('aria-expanded', 'false');
-      box.hidden = true; box.innerHTML = '';
-      return;
-    }
-    btn.style.display = '';
-    $('lgWarnN').textContent = out.length;
-    btn.title = out.length + ' lưu ý về dữ liệu — bấm để xem';
-    box.innerHTML = '<div class="lg-note">' + out.join('<br><br>') + '</div>';
-    box.hidden = btn.getAttribute('aria-expanded') !== 'true';
+    $('lgWarn').innerHTML = out.length ? '<details class="lg-note"><summary>⚠ ' + out.length + ' lưu ý về dữ liệu — bấm để xem</summary><div style="margin-top:6px">' + out.join('<br><br>') + '</div></details>' : '';
   }
   function btn(href, label) { return href ? '<a class="drawing-btn" href="' + esc(href) + '" target="_blank" rel="noopener">' + label + '</a>' : ''; }
   const indBtn = (o, i) => (o.ind && (o.ind.dx || o.ind.ct || o.ind.qd || o.ind.tkcs)) ? '<button class="drawing-btn" data-act="ind" data-i="' + i + '">📊 Chỉ tiêu</button>' : '';
@@ -4249,7 +4159,7 @@ window.QHPK = QHPK;
   }
 
   /* ---------- Bản đồ (Leaflet): ranh giới từng dự án ---------- */
-  const MF = { prov: '', type: '' };   // bộ lọc bản đồ (bỏ lọc theo nhóm 26/11/2026)
+  const MF = { prov: '', type: '', nhom: '' };
   const LM = { showProv: true, gProv: null, gProvLbl: null, map: null, built: false, tiles: {}, base: 'sat', gShapes: null, gMarks: null, items: [], sel: -1, needFit: true };
 
   // Diện tích lấy từ Dashboard: cột có tên chứa "diện tích"; nếu không có thì tìm "… ha/m2" trong Tóm tắt dự án, rồi trong tên dự án
@@ -4293,6 +4203,7 @@ window.QHPK = QHPK;
       if (!visible(o) || !(o.shapes || (o.pos && o.pos.ok))) return false;
       if (MF.prov && !(o.prov && o.prov.name === MF.prov)) return false;
       if (MF.type && !(o.dash && o.dash.theloai === MF.type)) return false;
+      if (MF.nhom && !(o.dash && o.dash.nhom === MF.nhom)) return false;
       return true;
     });
   }
@@ -4302,10 +4213,11 @@ window.QHPK = QHPK;
       const el = $(id); const list = [...new Set(vals.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi'));
       if (cur && list.indexOf(cur) < 0) list.push(cur);
       el.innerHTML = '<option value="">' + label + '</option>' + list.map((v) => '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + esc(v) + '</option>').join('');
-      el.classList.toggle('on', !!cur);   // đang lọc thì tô đậm như .chip.active
     };
     fill('mpFProv', 'Tất cả tỉnh/thành', base.map((o) => (o.prov ? o.prov.name : '')), MF.prov);
     fill('mpFType', 'Tất cả thể loại', base.map((o) => (o.dash ? o.dash.theloai : '')), MF.type);
+    fill('mpFNhom', 'Tất cả nhóm', base.map((o) => (o.dash ? o.dash.nhom : '')), MF.nhom);
+    $('mpFClear').style.display = MF.prov || MF.type || MF.nhom ? '' : 'none';
   }
 
   function buildMap() {
@@ -4473,8 +4385,7 @@ window.QHPK = QHPK;
         '<div class="mp-gt"><label class="mp-sdd-t"><input type="checkbox" id="gtDs"' + (onDS ? ' checked' : '') + '> <i class="ln ds"></i>Đường sắt đô thị</label>' +
         '<label class="mp-sdd-t"><input type="checkbox" id="gtGt"' + (onGT ? ' checked' : '') + '> <i class="ln gt"></i>Giao thông đô thị</label></div></details>' + dnHtml + '</details>' +
         '<details class="lv1" data-lv="qhpk"' + lvOpen('qhpk', 1) + '><summary>Quy hoạch phân khu (QHPK)</summary><div class="lv-pk"><div class="gp-note">Đang tải…</div></div><div class="lv-pk-gp"></div></details>' +
-        '<details class="lv1" data-lv="qhct"' + lvOpen('qhct', 1) + '><summary>Quy hoạch chi tiết (QHCT)</summary><div class="lv-ct"></div></details>' +
-        '<details class="lv1" data-lv="qhtmb"' + lvOpen('qhtmb', 1) + '><summary>Quy hoạch tổng mặt bằng (QHTMB)</summary><div class="lv-tmb"></div></details></div>';
+        '<details class="lv1" data-lv="qhct"' + lvOpen('qhct', 1) + '><summary>Quy hoạch chi tiết (QHCT)</summary><div class="lv-ct"></div></details></div>';
       d.addEventListener('toggle', (e) => { const t = e.target; if (t.dataset && t.dataset.lv) lsSet('lv_' + t.dataset.lv, t.open ? '1' : '0'); }, true);
       if (window.GPK) GPK.mount(d, map);
       if (window.QHPK) QHPK.mount(d.querySelector('.lv-pk'), map);
@@ -4755,11 +4666,9 @@ window.QHPK = QHPK;
     const st = { qd: [0, 0], ctdt: [0, 0], nc: [0, 0] };
     let tot = 0, noArea = 0;
     ids.forEach((i) => { const o = LEGAL[i]; st[o.status][0]++; st[o.status][1] += o.areaHa || 0; tot += o.areaHa || 0; if (!o.areaHa) noArea++; });
-    const ha = (v) => (v > 0 ? ' · ' + fmtHa(v) + ' ha' : '');
-    const tipAll = 'Tổng' + (tot > 0 ? ' ' + fmtHa(tot) + ' ha' : '') + ' — diện tích lấy từ dữ liệu nhập ở Dashboard'
-      + (noArea ? '; ' + noArea + ' dự án chưa có số liệu diện tích nên chưa cộng vào.' : '.');
-    $('lgStats').innerHTML = statPill('all', ids.length, 'Trên bản đồ', tipAll, false)
-      + ORDER.map((k) => statPill(k, st[k][0], ST[k].label, ST[k].label + ha(st[k][1]) + ' — bấm để ẩn/hiện', true)).join('');
+    const box = (cls, num, label, ha) => '<div class="mp-stat ' + cls + (cls !== 'all' && !LS.on[cls] ? ' off' : '') + '"' + (cls !== 'all' ? ' data-st="' + cls + '" role="button" tabindex="0" title="Bấm để ẩn/hiện"' : '') + '><b>' + num + '</b><span>' + label + '</span><em>' + (ha == null ? '' : fmtHa(ha) + ' ha') + '</em></div>';
+    $('mpStats').innerHTML = box('all', ids.length, 'Dự án trên bản đồ', tot) + box('qd', st.qd[0], 'Đã có QĐ phê duyệt', st.qd[1]) + box('ctdt', st.ctdt[0], 'Đã duyệt CTĐT', st.ctdt[1]) + box('nc', st.nc[0], 'Đang nghiên cứu', st.nc[1]);
+    $('mpStatNote').textContent = noArea ? 'Diện tích lấy từ dữ liệu nhập ở Dashboard; ' + noArea + ' dự án chưa có số liệu diện tích nên chưa cộng vào.' : 'Diện tích lấy từ dữ liệu nhập ở Dashboard.';
   }
   const firstUrl = (v) => { const m = String(v == null ? '' : v).match(/https?:\/\/[^\s<>"']+/i); return m ? m[0] : ''; };
   const dashBtns = (o) => !o.dash ? '' : btn(firstUrl(o.dash.banveDeXuat), '📐 Bản vẽ đề xuất') + btn(firstUrl(o.dash.video), '🎥 Video hiện trạng');
@@ -4821,12 +4730,6 @@ window.QHPK = QHPK;
     modal.addEventListener('click', (e) => { if (e.target === modal || e.target.closest('[data-ind-close]')) closeInd(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeInd(); });
     const sb = $('lgSync'); if (sb) sb.addEventListener('click', syncDrive);
-    const wb = $('lgWarnBtn');
-    if (wb) wb.addEventListener('click', () => {
-      const open = wb.getAttribute('aria-expanded') !== 'true';
-      wb.setAttribute('aria-expanded', open ? 'true' : 'false');
-      $('lgWarn').hidden = !open;
-    });
     document.querySelectorAll('.main-tab').forEach((b) => b.addEventListener('click', () => setMain(b.dataset.main)));
     document.querySelectorAll('#lgSubtabs .chip').forEach((b) => b.addEventListener('click', () => setSub(b.dataset.sub)));
     $('lgSearch').addEventListener('input', (e) => { LS.search = e.target.value.trim(); renderList(); });
@@ -4847,7 +4750,7 @@ window.QHPK = QHPK;
       const o = BYN.get(norm(b.dataset.n)); if (!o) return;
       if (b.dataset.stl === 'ind') { openInd(o); return; }
       if (b.dataset.stl === 'map' && (o.shapes || (o.pos && o.pos.ok))) {
-        LS.on[o.status] = true; MF.prov = ''; MF.type = '';
+        LS.on[o.status] = true; MF.prov = ''; MF.type = ''; MF.nhom = '';
         if (LS.main !== 'legal') setMain('legal');
         setSub('map'); selectProject(LEGAL.indexOf(o)); window.scrollTo({ top: 0 });
       }
@@ -4860,7 +4763,7 @@ window.QHPK = QHPK;
         const o = LEGAL[+act.dataset.i]; if (!o) return;
         if (act.dataset.act === 'tl') { LS.tlSel = new Set([o.name]); setSub('timeline'); window.scrollTo({ top: 0 }); }
         if (act.dataset.act === 'map' && (o.shapes || (o.pos && o.pos.ok))) {
-          LS.on[o.status] = true; MF.prov = ''; MF.type = '';
+          LS.on[o.status] = true; MF.prov = ''; MF.type = ''; MF.nhom = '';
           setSub('map'); selectProject(LEGAL.indexOf(o)); window.scrollTo({ top: 0 });
         }
         if (act.dataset.act === 'focus') selectProject(+act.dataset.i);
@@ -4871,6 +4774,8 @@ window.QHPK = QHPK;
       if (pick) { selectProject(+pick.dataset.pick); return; }
       if (e.target.closest('#mpBack')) { clearSel(); fitItems(LM.items, 15); return; }
       if (e.target.closest('#mpFit')) { clearSel(); fitItems(LM.items, 15); return; }
+      if (e.target.closest('#mpFClear')) { MF.prov = ''; MF.type = ''; MF.nhom = ''; mapFilterChanged(); return;
+      }
       const lab = e.target.closest('.tl-label[data-i]') || e.target.closest('.tl-mk');
       if (lab) {
         const o = LEGAL[+lab.dataset.i]; if (!o) return;
@@ -4891,7 +4796,7 @@ window.QHPK = QHPK;
       LS.tlSel = cur.size === all.length ? null : cur;
       renderTimeline();
     });
-    [['mpFProv', 'prov'], ['mpFType', 'type']].forEach((p) => $(p[0]).addEventListener('change', (e) => { MF[p[1]] = e.target.value; mapFilterChanged(); }));
+    [['mpFProv', 'prov'], ['mpFType', 'type'], ['mpFNhom', 'nhom']].forEach((p) => $(p[0]).addEventListener('change', (e) => { MF[p[1]] = e.target.value; mapFilterChanged(); }));
     document.querySelectorAll('#mpBase .chip').forEach((c) => c.addEventListener('click', () => setBase(c.dataset.base)));
     window.addEventListener('resize', () => { if (LM.map && LS.main === 'legal' && LS.sub === 'map') LM.map.invalidateSize(); });
     $('mpFsBack').addEventListener('click', () => setFs(false));
@@ -4917,7 +4822,7 @@ window.QHPK = QHPK;
     if (loaded) { joinWithDashboard(); renderAll(); refreshMain(); if (!loading && lastLoad && Date.now() - lastLoad.getTime() > 240000) loadLegal(false); }
     else if (!loading) loadLegal(false); // tải nền để các thẻ ở tab Tổng hợp có đủ link
   };
-  window.__legal = { SDD_GRP: SDD_GRP, IND: () => IND, indHtml: indHtml, LS: LS, get LEGAL() { return LEGAL; }, get ALL() { return ALL; }, resolveProv: resolveProv, ST: ST, parsePos: parsePos, provAt: provAt, LM: LM, MF: MF };
+  window.__legal = { IND: () => IND, indHtml: indHtml, LS: LS, get LEGAL() { return LEGAL; }, get ALL() { return ALL; }, resolveProv: resolveProv, ST: ST, parsePos: parsePos, provAt: provAt, LM: LM, MF: MF };
   wire();
 })();
 
@@ -4928,501 +4833,5 @@ window.QHPK = QHPK;
 function set(){document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')}
 set();window.addEventListener('resize',set);if(window.ResizeObserver)new ResizeObserver(set).observe(h);})();
 </script>
-<!--BV_MODULE-->
-<style>
-/* ================= XUẤT BẢN VẼ A3 (01/12/2026) =================
-   Nguyên tắc: tờ giấy sống ở ĐÚNG kích thước A3 thật (mm), màn hình chỉ thu nhỏ bằng
-   transform: scale() -> cái anh nhìn thấy đúng bằng cái in ra. Đã đo: Leaflet xử lý
-   đúng toạ độ chuột trong khung bị scale. */
-#bvOv { position: fixed; inset: 0; z-index: 4000; background: #0b1220; display: none; overflow: hidden; }
-body.bv-on #bvOv { display: block; }
-body.bv-on { overflow: hidden; }
-#bvOv .bv-dk { position: absolute; top: 0; left: 0; right: 0; height: 46px; z-index: 5;
-  background: #13233f; color: #fff; display: flex; align-items: center; gap: 8px; padding: 0 12px; font-size: 13px; }
-#bvOv .bv-dk button, #bvOv .bv-dk select, #bvOv .bv-dk input {
-  font: inherit; font-size: 13px; padding: 5px 9px; border-radius: 7px;
-  border: 1px solid #ffffff40; background: #ffffff1a; color: #fff; }
-#bvOv .bv-dk input { min-width: 300px; }
-#bvOv .bv-dk button { cursor: pointer; }
-#bvOv .bv-dk .go { background: #16a34a; border-color: #16a34a; font-weight: 700; }
-#bvOv .bv-dk .x { margin-left: auto; background: transparent; }
-#bvOv .bv-dk label { display: inline-flex; align-items: center; gap: 4px; opacity: .9; }
-#bvOv .bv-boc { position: absolute; top: 46px; left: 0; padding: 12px; transform-origin: top left; }
-
-.bv-to { background: #fff; box-shadow: 0 4px 24px #0006; color: #1a1a1a;
-  width: 419.5mm; height: 296.5mm; padding: 10mm; display: flex; flex-direction: column;
-  overflow: hidden; font-family: "Be Vietnam Pro", Arial, sans-serif; }
-.bv-to.doc { width: 296.5mm; height: 419.5mm; }
-.bv-khung { border: 0.5mm solid #1a1a1a; flex: 1; display: flex; flex-direction: column; overflow: hidden; }
-.bv-dau { display: flex; border-bottom: 0.3mm solid #1a1a1a; min-height: 20mm; }
-.bv-logo { width: 32mm; display: flex; align-items: center; justify-content: center;
-  padding: 2mm; border-right: 0.3mm solid #1a1a1a; }
-.bv-logo img { max-width: 100%; max-height: 14mm; }
-.bv-td { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2mm 4mm; text-align: center; }
-.bv-td h1 { margin: 0; font-size: 5.6mm; line-height: 1.15; text-transform: uppercase; letter-spacing: .3px; }
-.bv-td .dia { margin-top: 1.2mm; font-size: 3mm; color: #6b7280; }
-.bv-gio { width: 26mm; display: flex; align-items: center; justify-content: center; border-left: 0.3mm solid #1a1a1a; }
-.bv-than { flex: 1; display: flex; overflow: hidden; }
-.bv-bd { flex: 1; position: relative; overflow: hidden; background: #dde3ea; }
-.bv-bd > .leaflet-container {   /* CHỈ khung bản đồ; '> div' trước đây ép cả hộp tỷ lệ xích thành khối trắng */
-  position: absolute !important; inset: 0 !important;
-  width: 100% !important; height: 100% !important;
-  min-height: 0 !important; max-height: none !important;   /* app đặt min-height 520px ở màn hẹp, và position:fixed khi toàn màn hình */
-}
-.bv-bd .leaflet-control-container { display: none; }    /* nút zoom, thước của app: không in */
-.bv-ph { width: 64mm; border-left: 0.3mm solid #1a1a1a; padding: 2.5mm; overflow: hidden;
-  font-size: 2.9mm; display: flex; flex-direction: column; gap: 1.5mm; }
-.bv-to.doc .bv-ph { width: 56mm; }   /* khổ dọc cũng để ký hiệu bên phải: cao ~350mm, không bị cụt */
-.bv-ph h2 { margin: 0 0 1mm; font-size: 3.3mm; text-transform: uppercase; letter-spacing: .3px; }
-.bv-kh { flex: 1 1 auto; min-height: 0; overflow: hidden; column-gap: 3mm; }
-.bv-ct { flex: 0 0 auto; }
-.bv-nh { font-weight: 700; margin: 1.2mm 0 .6mm; break-inside: avoid; }
-.bv-d { display: flex; align-items: flex-start; gap: 1.5mm; margin-bottom: .5mm; line-height: 1.25; break-inside: avoid; }
-.bv-d svg { flex: 0 0 auto; margin-top: .3mm; }
-.bv-d em { font-style: normal; color: #6b7280; margin-left: auto; padding-left: 1.5mm; }
-.bv-ct table { border-collapse: collapse; width: 100%; font-size: 2.6mm; }
-.bv-ct th, .bv-ct td { border: 0.2mm solid #9ca3af; padding: .6mm 1mm; text-align: left; }
-.bv-ct th { background: #eef1f5; font-weight: 600; }
-.bv-ct td.s { text-align: right; white-space: nowrap; }
-.bv-xich { position: absolute; left: 3mm; bottom: 3mm; z-index: 500; background: #ffffffea;
-  border: 0.25mm solid #1a1a1a; padding: 1.5mm 2mm; font-size: 2.7mm; line-height: 1.3; }
-.bv-xich .so { font-weight: 700; font-size: 3.2mm; }
-.bv-xich .kiem { margin-top: .8mm; color: #6b7280; font-size: 2.2mm; }
-
-@media print {
-  body.bv-on > *:not(#bvOv) { display: none !important; }
-  body.bv-on, html { margin: 0 !important; padding: 0 !important; overflow: visible !important; background: #fff !important; }
-  #bvOv { position: static !important; background: #fff !important; overflow: visible !important; }
-  #bvOv .bv-dk { display: none !important; }
-  #bvOv .bv-boc { position: static !important; padding: 0 !important; transform: none !important; }
-  .bv-to { box-shadow: none !important; }
-  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-}
-</style>
-<script>
-/* ===================== XUẤT BẢN VẼ A3 — bản thử web2 (01/12/2026) =====================
-   Việc 0 đã đo và chốt: khổ A3 đúng 1 trang; tỷ lệ chuẩn sai số 0% khi zoomSnap=0 + maxZoom 21;
-   PHẢI tắt fadeAnimation lúc in (không thì bản in nhạt màu và lộ mạch nối giữa các ô ảnh);
-   lớp pmtiles để devicePixelRatio 2 in ~192dpi, ảnh nền xin ô z+1 cũng ~192dpi.
-   Ký hiệu đọc thẳng từ tile đã giải mã trong bộ nhớ: layer.views -> view.tileCache.cache,
-   khoá "x:y:z", mỗi đối tượng có bbox theo hệ 0–256 của ô + props {l,g,p,c,cad,ha}. */
-(function () {
-  'use strict';
-  const PX_MM = 25.4 / 96;                       /* 1 px CSS = 0,26458mm khi in */
-  const E = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const lg = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
-  const lgj = (k) => { try { return JSON.parse(lg(k, '[]') || '[]'); } catch (e) { return []; } };
-  const so = (v) => (typeof v === 'number' ? v : parseFloat(String(v).replace(/[^\d.,-]/g, '').replace(',', '.')));
-  const fmt = (v, n) => (isFinite(v) ? v.toLocaleString('vi-VN', { maximumFractionDigits: n == null ? 0 : n }) : '—');
-  const LG = () => window.__legal || null;
-  const MAP = () => { const g = LG(); return g && g.LM && g.LM.map; };
-
-  /* Hoa gió: đúng mẫu anh gửi 01/12 — vòng tròn, chữ thập mảnh, kim Bắc là thanh đậm, thêm chữ B */
-  const GIO = '<svg width="18mm" height="18mm" viewBox="0 0 100 100" aria-label="Hướng Bắc">' +
-    '<circle cx="50" cy="52" r="30" fill="none" stroke="#1a1a1a" stroke-width="2"/>' +
-    '<path d="M50 22v60M20 52h60" stroke="#1a1a1a" stroke-width="1.6"/>' +
-    '<rect x="46.5" y="22" width="7" height="30" fill="#1a1a1a"/>' +
-    '<text x="50" y="16" text-anchor="middle" font-size="18" font-weight="700" fill="#1a1a1a">B</text></svg>';
-
-  const TL = [0, 500, 1000, 2000, 5000, 10000, 25000, 50000];
-  /* Luật khổ giấy: CHỈ cắm vào trang khi đang mở bản vẽ, đóng là gỡ ra
-     (không thì mọi lệnh in khác của app cũng bị ép sang A3). */
-  function datKhoGiay(ngang) {
-    let st = document.getElementById('bvPg');
-    if (!st) { st = document.createElement('style'); st.id = 'bvPg'; document.head.appendChild(st); }
-    st.textContent = '@page { size: A3 ' + (ngang ? 'landscape' : 'portrait') + '; margin: 0; }';
-  }
-  function boKhoGiay() { const st = document.getElementById('bvPg'); if (st) st.remove(); }
-  let ov = null, cu = null;            /* cu = trạng thái cũ của bản đồ, để trả lại lúc đóng */
-
-  /* ---------------- dựng giao diện ---------------- */
-  function dung() {
-    if (ov) return ov;
-    ov = document.createElement('div');
-    ov.id = 'bvOv';
-    ov.innerHTML =
-      '<div class="bv-dk">' +
-        '<b>Xuất bản vẽ</b>' +
-        '<button id="bvKho">Khổ: A3 ngang</button>' +
-        '<input id="bvTen" placeholder="Tiêu đề bản vẽ (để trống = BẢN VẼ ĐÁNH GIÁ THÔNG TIN)">' +
-        '<select id="bvTl">' + TL.map((v) => '<option value="' + v + '">' + (v ? '1:' + v.toLocaleString('vi-VN') : 'Tỷ lệ: theo khung đang xem') + '</option>').join('') + '</select>' +
-        '<label><input type="checkbox" id="bvNet" checked> Ảnh nền nét gấp đôi</label>' +
-        '<button class="go" id="bvIn">In / Lưu PDF</button>' +
-        '<button class="x" id="bvDong">✕ Đóng</button>' +
-        '<span id="bvMsg" style="opacity:.75"></span>' +
-      '</div>' +
-      '<div class="bv-boc" id="bvBoc"><div class="bv-to" id="bvTo"><div class="bv-khung">' +
-        '<div class="bv-dau">' +
-          '<div class="bv-logo"><img id="bvLogo" alt=""></div>' +
-          '<div class="bv-td"><h1 id="bvH1">BẢN VẼ ĐÁNH GIÁ THÔNG TIN</h1><div class="dia" id="bvDia"></div></div>' +
-          '<div class="bv-gio">' + GIO + '</div>' +
-        '</div>' +
-        '<div class="bv-than">' +
-          '<div class="bv-bd" id="bvBd">' +
-            '<div class="bv-xich"><div class="so" id="bvSo">TỶ LỆ 1:—</div>' +
-            '<svg id="bvSvg" width="52mm" height="9mm" viewBox="0 0 52 9"></svg>' +
-            '</div>' +
-          '</div>' +
-          '<div class="bv-ph"><div class="bv-kh" id="bvKh"></div><div class="bv-ct" id="bvCt"></div></div>' +
-        '</div>' +
-      '</div></div></div>';
-    document.body.appendChild(ov);
-
-    const $ = (id) => document.getElementById(id);
-    $('bvLogo').src = 'icon-512.png';
-    $('bvDong').onclick = () => dong();
-    $('bvKho').onclick = () => {
-      const t = $('bvTo'), ngang = !t.classList.contains('doc');
-      t.classList.toggle('doc', ngang);
-      datKhoGiay(!ngang);
-      $('bvKho').textContent = 'Khổ: A3 ' + (ngang ? 'dọc' : 'ngang');
-      vua(); setTimeout(() => { const m = MAP(); if (m) m.invalidateSize({ animate: false }); capNhat(); }, 60);
-    };
-    $('bvTen').addEventListener('input', () => { $('bvH1').textContent = $('bvTen').value.trim() || 'BẢN VẼ ĐÁNH GIÁ THÔNG TIN'; });
-    $('bvTl').onchange = () => datTyLe(+$('bvTl').value);
-    $('bvNet').onchange = () => netNen($('bvNet').checked);
-    $('bvIn').onclick = () => inRa();
-    window.addEventListener('resize', () => { if (document.body.classList.contains('bv-on')) vua(); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('bv-on')) dong(); });
-    return ov;
-  }
-
-  /* ---------------- thu nhỏ tờ giấy cho vừa màn hình ---------------- */
-  function vua() {
-    const to = document.getElementById('bvTo'), boc = document.getElementById('bvBoc');
-    if (!to) return;
-    const w = to.offsetWidth, h = to.offsetHeight;
-    const vw = window.innerWidth || document.documentElement.clientWidth || w;
-    const vh = (window.innerHeight || document.documentElement.clientHeight || h) - 46;
-    const k = Math.max(0.15, Math.min(1, (vw - 24) / w, (vh - 24) / h));
-    boc.style.transform = 'scale(' + k + ')';
-    document.getElementById('bvMsg').textContent =
-      (w * PX_MM).toFixed(0) + '×' + (h * PX_MM).toFixed(0) + 'mm · xem ở ' + Math.round(k * 100) + '%';
-  }
-
-  /* ---------------- tỷ lệ ---------------- */
-  const mpp = (lat, z) => 156543.033928 * Math.cos(lat * Math.PI / 180) / Math.pow(2, z);
-  function tyLe() { const m = MAP(); return m ? mpp(m.getCenter().lat, m.getZoom()) / (PX_MM / 1000) : 0; }
-  function datTyLe(n) {
-    const m = MAP(); if (!m || !n) return;
-    const lat = m.getCenter().lat;
-    m.setZoom(Math.log2(156543.033928 * Math.cos(lat * Math.PI / 180) / (n * (PX_MM / 1000))), { animate: false });
-    setTimeout(capNhat, 150);
-  }
-  function veXich() {
-    const N = tyLe(), svg = document.getElementById('bvSvg');
-    document.getElementById('bvSo').textContent = 'TỶ LỆ 1:' + fmt(Math.round(N));
-    if (!N || !isFinite(N)) return;
-    /* Thước chia 4 đoạn bằng nhau, ghi mốc ở từng vạch: 0 · 50 · 100 · 150 · 200 m
-       (bước là số tròn 1–2–5 ×10^k, chọn sao cho cả thước dài khoảng 44mm trên giấy) */
-    const buocMax = 0.011 * N;                       /* 1 bước ~ 11mm giấy */
-    const p = Math.pow(10, Math.floor(Math.log10(buocMax)));
-    const b = [5, 2, 1].map((k) => k * p).find((v) => v <= buocMax) || p;
-    const mm = b / N * 1000;                         /* chiều dài 1 bước trên giấy, mm */
-    const km = b * 4 >= 1000;
-    const nhan = (v) => (km ? fmt(v / 1000, v % 1000 ? 1 : 0) : fmt(v));
-    let s = '';
-    for (let i = 0; i < 4; i++) s += '<rect x="' + (i * mm).toFixed(2) + '" y="2.4" width="' + mm.toFixed(2) + '" height="1.8" fill="' + (i % 2 ? '#fff' : '#1a1a1a') + '" stroke="#1a1a1a" stroke-width="0.15"/>';
-    for (let i = 0; i <= 4; i++) {
-      s += '<path d="M' + (i * mm).toFixed(2) + ' 1.6v0.8" stroke="#1a1a1a" stroke-width="0.15"/>';
-      s += '<text x="' + (i * mm).toFixed(2) + '" y="8" font-size="2.4" text-anchor="' + (i === 0 ? 'start' : 'middle') + '">' + nhan(b * i) + '</text>';
-    }
-    s += '<text x="' + (4 * mm + 1.5).toFixed(2) + '" y="8" font-size="2.4">' + (km ? 'km' : 'm') + '</text>';
-    svg.innerHTML = s;
-  }
-
-  /* ---------------- gom ký hiệu: đọc tile đã giải mã trong bộ nhớ ---------------- */
-  /* Trả về các đối tượng của lớp pmtiles thực sự nằm trong khung bản vẽ.
-     Khoá cache là "x:y:z" của ô DỮ LIỆU; bbox của đối tượng theo hệ 0–256 trong ô đó. */
-  function quetPmtiles(layer, tenLop, nhan) {
-    const m = MAP(); if (!m || !layer || !layer.views) return;
-    const b = m.getBounds();
-    layer.views.forEach((view) => {
-      const cache = view && view.tileCache && view.tileCache.cache;
-      if (!cache || !cache.forEach) return;
-      cache.forEach((tile, khoa) => {
-        if (!tile || tile.then || !tile.data) return;
-        const ph = String(khoa).split(':');
-        if (ph.length < 3) return;
-        const tx = +ph[0], ty = +ph[1], tz = +ph[2];
-        if (!isFinite(tx) || !isFinite(ty) || !isFinite(tz)) return;
-        const nw = m.project(b.getNorthWest(), tz), se = m.project(b.getSouthEast(), tz);
-        const kx0 = nw.x - tx * 256, kx1 = se.x - tx * 256, ky0 = nw.y - ty * 256, ky1 = se.y - ty * 256;
-        if (kx1 < 0 || ky1 < 0 || kx0 > 256 || ky0 > 256) return;       /* ô nằm ngoài khung */
-        const ds = tile.data.get(tenLop);
-        if (!ds) return;
-        ds.forEach((f) => {
-          const bb = f.bbox;
-          if (bb && (bb.maxX < kx0 || bb.minX > kx1 || bb.maxY < ky0 || bb.minY > ky1)) return;
-          nhan(f.props || {});
-        });
-      });
-    });
-  }
-
-  function gomKyHieu() {
-    const g = LG(), LM = g && g.LM, m = MAP();
-    const kh = { dat: new Map(), gt: new Map(), pk: new Map(), ct: new Map(), nguon: [] };
-    if (!m) return kh;
-
-    /* 1) QH sử dụng đất (Hà Nội + Đà Nẵng) — tôn trọng đúng các lớp anh đang bật/tắt */
-    [[LM.sdd, 'sddOn', 'sddOffL', 'sddOffP'], [LM.dn, 'dnOn', 'dnOffL', 'dnOffP']].forEach(([lp, kOn, kL, kP]) => {
-      if (!lp || lg(kOn, '1') !== '1' || !m.hasLayer(lp)) return;
-      const offL = new Set(lgj(kL)), offP = new Set(lgj(kP));
-      let dem = 0;
-      quetPmtiles(lp, 'sdd', (p) => {
-        if (offL.has(p.l) || offP.has(p.p)) return;
-        dem++;
-        const o = kh.dat.get(p.l) || { l: p.l, c: p.c, g: p.g, ha: 0 };
-        o.ha += (+p.ha || 0); kh.dat.set(p.l, o);
-      });
-      if (dem && lp.options && lp.options.attribution) kh.nguon.push(lp.options.attribution);
-    });
-
-    /* 2) Giao thông, đường sắt đô thị */
-    const onDS = lg('gtDs', '0') === '1', onGT = lg('gtGt', '0') === '1';
-    if (LM.gtl && (onDS || onGT) && m.hasLayer(LM.gtl)) {
-      quetPmtiles(LM.gtl, 'gt', (p) => {
-        if (p.k === 'ga') return;
-        if (p.k === 'ds' && !onDS) return;
-        if (p.k === 'gt' && !onGT) return;
-        const ten = p.k === 'ds' ? (p.m ? 'Tuyến ' + p.m + (p.l ? ' — ' + p.l : '') : (p.l || 'Đường sắt đô thị')) : (p.l || 'Giao thông đô thị');
-        if (!kh.gt.has(ten)) kh.gt.set(ten, { ten, c: p.c, k: p.k });
-      });
-      if (kh.gt.size && LM.gtl.options && LM.gtl.options.attribution) kh.nguon.push(LM.gtl.options.attribution);
-    }
-
-    /* 3) QHPK + 4) QHCT (GPKG): đọc từ chính các lớp đang vẽ trên bản đồ */
-    const b = m.getBounds();
-    m.eachLayer((l) => {
-      const f = l.feature;
-      if (!f || !f.properties || !l.getBounds) return;
-      let bb; try { bb = l.getBounds(); } catch (e) { return; }
-      if (!bb || !bb.isValid() || !b.intersects(bb)) return;
-      const p = f.properties;
-      if (l.options && l.options.pane === 'pkPane') {
-        const ten = [p.ma, p.ten].filter(Boolean).join(' — ') || p.ma || p.ten;
-        if (ten && !kh.pk.has(ten)) kh.pk.set(ten, { ten, c: p.mau || '#555', nhom: p.nhom || '' });
-        return;
-      }
-      const cn = p.tenHienThi || p.chucNang || p.phanLoai;
-      if (!cn) return;
-      const o = kh.ct.get(cn) || { cn, c: p.mauHienThi || '#cbd5e1', n: 0, dt: 0 };
-      o.n++; o.dt += (so(p.dienTichQH) || so(p.dienTich) || 0);
-      kh.ct.set(cn, o);
-    });
-    return kh;
-  }
-
-  const O = (c) => '<svg width="4mm" height="2.6mm" viewBox="0 0 10 7"><rect x="0.4" y="0.4" width="9.2" height="6.2" fill="' + E(c) + '" stroke="#1a1a1a" stroke-width="0.4"/></svg>';
-  const V = (c) => '<svg width="4mm" height="2.6mm" viewBox="0 0 10 7"><path d="M0.5 3.5h9" stroke="' + E(c) + '" stroke-width="2.2" stroke-linecap="round"/></svg>';
-
-  function veKyHieu(coDt, kh) {
-    const g = LG();
-    kh = kh || gomKyHieu();
-    const GRP = (g && g.SDD_GRP) || { DD: 'Đất dân dụng', NDD: 'Đất ngoài dân dụng', NNK: 'Đất nông nghiệp và khác', KH: 'Khác', KHAC: 'Khác' };
-    let h = '<h2>Ký hiệu</h2>';
-    if (kh.dat.size) {
-      const theo = {};
-      [...kh.dat.values()].sort((a, b) => a.l.localeCompare(b.l, 'vi')).forEach((o) => { (theo[o.g || 'KHAC'] = theo[o.g || 'KHAC'] || []).push(o); });
-      ['DD', 'NDD', 'NNK', 'KH', 'KHAC'].forEach((k) => {
-        if (!theo[k]) return;
-        h += '<div class="bv-nh">' + E(GRP[k] || 'Khác') + '</div>';
-        theo[k].forEach((o) => { h += '<div class="bv-d">' + O(o.c) + '<span>' + E(o.l) + '</span>' + (coDt && o.ha ? '<em>' + fmt(o.ha, 1) + ' ha</em>' : '') + '</div>'; });
-      });
-      if (coDt) h += '<div style="font-size:2.3mm;color:#6b7280;margin:.6mm 0 1mm">Diện tích: cộng cả lô có mặt trong khung, không cắt theo mép khung.</div>';
-    }
-    if (kh.gt.size) {
-      h += '<div class="bv-nh">Giao thông, đường sắt đô thị</div>';
-      [...kh.gt.values()].sort((a, b) => a.ten.localeCompare(b.ten, 'vi')).forEach((o) => { h += '<div class="bv-d">' + V(o.c) + '<span>' + E(o.ten) + '</span></div>'; });
-    }
-    if (kh.pk.size) {
-      h += '<div class="bv-nh">Phân khu quy hoạch</div>';
-      [...kh.pk.values()].slice(0, 14).forEach((o) => { h += '<div class="bv-d">' + O(o.c) + '<span>' + E(o.ten) + '</span></div>'; });
-    }
-    if (kh.ct.size) {
-      h += '<div class="bv-nh">Chức năng sử dụng đất (QHCT)</div>';
-      [...kh.ct.values()].sort((a, b) => b.dt - a.dt).forEach((o) => {
-        h += '<div class="bv-d">' + O(o.c) + '<span>' + E(o.cn) + '</span>' + (o.dt ? '<em>' + fmt(o.dt) + ' m²</em>' : '') + '</div>';
-      });
-    }
-    if (!kh.dat.size && !kh.gt.size && !kh.pk.size && !kh.ct.size) h += '<div class="bv-d">Khung hình chưa bật lớp quy hoạch nào.</div>';
-    const el = document.getElementById('bvKh');
-    el.innerHTML = h;
-    vuaKyHieu(el);
-  }
-
-  /* Dải ký hiệu cao có hạn: nhiều loại đất quá thì tự co chữ, hết cỡ thì chia 2 cột.
-     (Trước đây khổ dọc cắt cụt mất mấy dòng cuối.) */
-  function vuaKyHieu(el) {
-    const cot = [1, 2], co = [2.9, 2.7, 2.5, 2.3, 2.1, 1.9];
-    for (const c of cot) {
-      el.style.columnCount = c;
-      for (const f of co) {
-        el.style.fontSize = f + 'mm';
-        if (el.scrollHeight <= el.clientHeight + 1) return;
-      }
-    }
-  }
-
-  /* ---------------- bảng chỉ tiêu: CHỈ dự án có ranh giới trong khung (anh chốt 01/12) ---------------- */
-  function veChiTieu() {
-    const g = LG(), m = MAP(), el = document.getElementById('bvCt');
-    el.innerHTML = '';
-    if (!g || !m || !g.LM || !g.LM.items) return;
-    const b = m.getBounds();
-    const ds = g.LM.items.filter((it) => it.grp && it.bounds && it.bounds.isValid() && b.intersects(it.bounds));
-    if (!ds.length) return;
-    const IND = g.IND ? g.IND() : null;
-    const dong = ds.slice(0, 12).map((it) => {
-      const o = it.o;
-      const ind = o.ind || (IND && IND.get && IND.get((o.name || '').toLowerCase())) || null;
-      const r = (ind && (ind.qd || ind.ct || ind.dx)) || null;
-      const lay = (k) => (r && r[k] != null && r[k] !== '' ? r[k] : null);
-      return '<tr><td>' + E(o.name) + '</td>' +
-        '<td class="s">' + (o.areaHa ? fmt(o.areaHa, 2) : (lay('dt') ? fmt(so(lay('dt')) / 10000, 2) : '—')) + '</td>' +
-        '<td class="s">' + (lay('dan') ? fmt(so(lay('dan'))) : '—') + '</td>' +
-        '<td class="s">' + (lay('gfa') ? fmt(so(lay('gfa'))) : '—') + '</td></tr>';
-    }).join('');
-    el.innerHTML = '<h2>Chỉ tiêu dự án trong khung</h2><table>' +
-      '<tr><th>Dự án</th><th>DT (ha)</th><th>Dân số</th><th>Sàn (m²)</th></tr>' + dong + '</table>' +
-      (ds.length > 12 ? '<div style="font-size:2.3mm;color:#6b7280;margin-top:1mm">… và ' + (ds.length - 12) + ' dự án nữa</div>' : '');
-  }
-
-  /* ---------------- khung tên ---------------- */
-  function veKhungTen(kh) {
-    const g = LG(), m = MAP(), c = m.getCenter();
-    let dia = '';
-    try { const p = g && g.provAt && g.provAt(c); if (p && p.name) dia = p.name; } catch (e) { /* bỏ qua */ }
-    document.getElementById('bvDia').textContent =
-      (dia ? dia + ' · ' : '') + 'tâm khung ' + c.lat.toFixed(5) + '° B – ' + c.lng.toFixed(5) + '° Đ';
-  }
-
-  function capNhat() {
-    if (!document.body.classList.contains('bv-on')) return;
-    const kh = gomKyHieu();
-    veXich(); veKyHieu(true, kh); veChiTieu(); veKhungTen(kh);
-  }
-
-  /* ---------------- ảnh nền nét gấp đôi (xin ô z+1, vẽ trong ô 128px) ---------------- */
-  let nen2 = [];
-  function netNen(bat) {
-    const g = LG(), m = MAP(); if (!m || !g) return;
-    nen2.forEach((l) => m.removeLayer(l)); nen2 = [];
-    const goc = g.LM.tiles[g.LM.base];
-    const ds = goc && goc.getLayers ? goc.getLayers() : (goc ? [goc] : []);
-    /* Nền Hybrid có lớp tên đường để độ mờ 0,9 -> phải trả lại ĐÚNG số cũ, không đặt bừa về 1 */
-    ds.forEach((l) => {
-      if (!l.setOpacity) return;
-      if (l._bvOp == null) l._bvOp = (l.options.opacity == null ? 1 : l.options.opacity);
-      l.setOpacity(bat ? 0 : l._bvOp);
-    });
-    if (!bat) return;
-    ds.forEach((l) => {
-      if (!l._url) return;
-      const o = Object.assign({}, l.options, { tileSize: 128, zoomOffset: 1, maxNativeZoom: 19, maxZoom: 21, detectRetina: false });
-      const x = L.tileLayer(l._url, o).addTo(m);
-      if (x.bringToBack && (!l.options.pane || l.options.pane === 'tilePane')) x.bringToBack();
-      nen2.push(x);
-    });
-  }
-
-  /* Lớp quy hoạch (protomaps) mặc định vẽ theo độ nét màn hình (~96dpi khi in).
-     Đặt devicePixelRatio = 2 + tileSize = 512 rồi vẽ lại -> canvas 512 trong ô 256px CSS,
-     tức ~192dpi trên giấy. Đã kiểm: khung hiển thị không đổi, chỉ nét gấp đôi. */
-  function netLopQH(lps, bat) {
-    lps.forEach((o) => {
-      const l = o.l || o;
-      if (!l) return;
-      l.devicePixelRatio = bat ? 2 : (o.dpr || 1);
-      l.tileSize = 256 * l.devicePixelRatio;
-      if (l.rerenderTiles) l.rerenderTiles(); else if (l.redraw) l.redraw();
-    });
-  }
-
-  /* ---------------- mở / đóng ---------------- */
-  function mo() {
-    const g = LG(), m = MAP();
-    if (!m) { alert('Bản đồ chưa sẵn sàng.'); return; }
-    if (document.body.classList.contains('bv-on')) return;   /* đang mở rồi: bấm nữa sẽ ghi đè mất chỗ cũ của bản đồ */
-    dung();
-    const leaf = m.getContainer();
-    cu = {
-      cha: leaf.parentNode, truoc: leaf.nextSibling,
-      zoomSnap: m.options.zoomSnap, maxZoom: m.getMaxZoom(), fade: m._fadeAnimated,
-      w: leaf.style.width, h: leaf.style.height,
-      tile: (g.LM.tiles[g.LM.base].getLayers ? g.LM.tiles[g.LM.base].getLayers() : [g.LM.tiles[g.LM.base]]).map((l) => ({ l, mz: l.options.maxZoom, mn: l.options.maxNativeZoom })),
-      pm: [g.LM.sdd, g.LM.dn, g.LM.gtl].filter(Boolean).map((l) => ({ l, dpr: l.devicePixelRatio, ts: l.tileSize }))
-    };
-    document.body.classList.add('bv-on');
-    datKhoGiay(!document.getElementById('bvTo').classList.contains('doc'));
-    document.getElementById('bvBd').insertBefore(leaf, document.getElementById('bvBd').firstChild);
-    m.options.zoomSnap = 0;                                  /* không có dòng này thì zoom bị làm tròn về bội số 0,5 */
-    m._fadeAnimated = false;                                 /* in lúc ô ảnh đang mờ dần -> bản in nhạt + lộ mạch */
-    cu.tile.forEach(({ l }) => { l.options.maxNativeZoom = 19; l.options.maxZoom = 21; });
-    m.setMaxZoom(21);
-    netNen(document.getElementById('bvNet').checked);
-    netLopQH(cu.pm, true);
-    vua();
-    m.invalidateSize({ animate: false });
-    setTimeout(() => { m.invalidateSize({ animate: false }); capNhat(); }, 120);
-    m.on('moveend zoomend', capNhat);
-  }
-
-  function dong() {
-    const g = LG(), m = MAP();
-    if (!document.body.classList.contains('bv-on')) return;
-    document.body.classList.remove('bv-on');
-    boKhoGiay();
-    if (!m || !cu) return;
-    m.off('moveend zoomend', capNhat);
-    netNen(false);
-    netLopQH(cu.pm, false);
-    cu.tile.forEach(({ l, mz, mn }) => { l.options.maxZoom = mz; l.options.maxNativeZoom = mn; });
-    m.setMaxZoom(cu.maxZoom); m.options.zoomSnap = cu.zoomSnap; m._fadeAnimated = cu.fade;
-    const leaf = m.getContainer();
-    cu.cha.insertBefore(leaf, cu.truoc);
-    leaf.style.width = cu.w; leaf.style.height = cu.h;
-    cu = null;
-    setTimeout(() => m.invalidateSize({ animate: false }), 60);
-  }
-
-  /* ---------------- in ---------------- */
-  function cho(ms) { return new Promise((r) => setTimeout(r, ms)); }
-  async function inRa() {
-    const m = MAP(), msg = document.getElementById('bvMsg');
-    msg.textContent = 'Đang chờ bản đồ vẽ xong…';
-    capNhat();
-    /* chờ mọi lớp ô ảnh tải xong (quá 8 giây thì thôi, vẫn in) */
-    const lops = [];
-    m.eachLayer((l) => { if (l.getContainer && l._tiles) lops.push(l); });
-    await Promise.race([
-      Promise.all(lops.map((l) => (l.isLoading && !l.isLoading()) ? Promise.resolve() : new Promise((r) => l.once('load', r)))),
-      cho(8000)
-    ]);
-    await cho(500);
-    msg.textContent = '';
-    window.print();
-  }
-
-  /* ---------------- nút trên thanh công cụ ---------------- */
-  function ganNut() {
-    const t = document.querySelector('.mp-tools');
-    if (!t || document.getElementById('mpXuat')) return;
-    const b = document.createElement('button');
-    b.className = 'chip'; b.id = 'mpXuat'; b.type = 'button';
-    b.title = 'Xuất bản vẽ A3 từ khung hình đang xem';
-    b.innerHTML = '<i class="e">🖨</i><span class="t">Xuất bản vẽ</span>';
-    b.addEventListener('click', mo);
-    t.appendChild(b);
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ganNut);
-  else ganNut();
-  setTimeout(ganNut, 1500);
-
-  window.BV = { mo, dong, capNhat, gomKyHieu, tyLe, datTyLe };
-})();
-</script>
-<!--/BV_MODULE-->
 </body>
 </html>
