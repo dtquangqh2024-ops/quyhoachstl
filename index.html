@@ -2283,7 +2283,7 @@ function setPageMode() {
 }
 function renderGate() {
   const g = document.getElementById('gateView'); if (!g) return;
-  g.innerHTML = '<div class="gate-card"><div class="gate-ico">🔒</div><h2>Stellar Planning Team — Internal</h2>' +
+  g.innerHTML = '<div class="gate-card"><div class="gate-ico">🔒</div><h2>Stellar Corporate Report</h2>' +
     '<p>Enter the 6-digit code shown in your <b>Google Authenticator</b> app to sign in.</p>' +
     '<div class="gate-f"><input id="gateCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 digits"><button type="button" id="gateGo">Sign in</button></div><div id="gateMsg" class="gate-msg"></div>' +
     '<p class="gate-n">External users can only view projects through a share link sent by the team.</p></div>';
@@ -4917,7 +4917,7 @@ window.QHPK = QHPK;
     if (loaded) { joinWithDashboard(); renderAll(); refreshMain(); if (!loading && lastLoad && Date.now() - lastLoad.getTime() > 240000) loadLegal(false); }
     else if (!loading) loadLegal(false); // tải nền để các thẻ ở tab Tổng hợp có đủ link
   };
-  window.__legal = { SDD_LEG: SDD_LEG, SDD_GRP: SDD_GRP, SDD_PH: SDD_PH, DN_LEG: DN_LEG, DN_PH: DN_PH, IND: () => IND, indHtml: indHtml, LS: LS, get LEGAL() { return LEGAL; }, get ALL() { return ALL; }, resolveProv: resolveProv, ST: ST, parsePos: parsePos, provAt: provAt, LM: LM, MF: MF };
+  window.__legal = { SDD_GRP: SDD_GRP, IND: () => IND, indHtml: indHtml, LS: LS, get LEGAL() { return LEGAL; }, get ALL() { return ALL; }, resolveProv: resolveProv, ST: ST, parsePos: parsePos, provAt: provAt, LM: LM, MF: MF };
   wire();
 })();
 
@@ -4964,7 +4964,11 @@ body.bv-on { overflow: hidden; }
 .bv-gio { width: 26mm; display: flex; align-items: center; justify-content: center; border-left: 0.3mm solid #1a1a1a; }
 .bv-than { flex: 1; display: flex; overflow: hidden; }
 .bv-bd { flex: 1; position: relative; overflow: hidden; background: #dde3ea; }
-.bv-bd > .leaflet-container { width: 100% !important; height: 100% !important; }   /* CHỈ khung bản đồ; trước đây '> div' ép cả hộp tỷ lệ xích thành khối trắng phủ kín bản đồ */
+.bv-bd > .leaflet-container {   /* CHỈ khung bản đồ; '> div' trước đây ép cả hộp tỷ lệ xích thành khối trắng */
+  position: absolute !important; inset: 0 !important;
+  width: 100% !important; height: 100% !important;
+  min-height: 0 !important; max-height: none !important;   /* app đặt min-height 520px ở màn hẹp, và position:fixed khi toàn màn hình */
+}
 .bv-bd .leaflet-control-container { display: none; }    /* nút zoom, thước của app: không in */
 .bv-ph { width: 64mm; border-left: 0.3mm solid #1a1a1a; padding: 2.5mm; overflow: hidden;
   font-size: 2.9mm; display: flex; flex-direction: column; gap: 1.5mm; }
@@ -5065,8 +5069,7 @@ body.bv-on { overflow: hidden; }
     document.body.appendChild(ov);
 
     const $ = (id) => document.getElementById(id);
-    /* DATA_BASE là const khai báo ở script khác nên KHÔNG nằm trong window -> phải lấy bằng typeof */
-    $('bvLogo').src = (typeof DATA_BASE !== 'undefined' ? DATA_BASE : '') + 'icon-512.png';
+    $('bvLogo').src = 'icon-512.png';
     $('bvDong').onclick = () => dong();
     $('bvKho').onclick = () => {
       const t = $('bvTo'), ngang = !t.classList.contains('doc');
@@ -5308,7 +5311,12 @@ body.bv-on { overflow: hidden; }
     nen2.forEach((l) => m.removeLayer(l)); nen2 = [];
     const goc = g.LM.tiles[g.LM.base];
     const ds = goc && goc.getLayers ? goc.getLayers() : (goc ? [goc] : []);
-    ds.forEach((l) => { if (l.setOpacity) l.setOpacity(bat ? 0 : 1); });
+    /* Nền Hybrid có lớp tên đường để độ mờ 0,9 -> phải trả lại ĐÚNG số cũ, không đặt bừa về 1 */
+    ds.forEach((l) => {
+      if (!l.setOpacity) return;
+      if (l._bvOp == null) l._bvOp = (l.options.opacity == null ? 1 : l.options.opacity);
+      l.setOpacity(bat ? 0 : l._bvOp);
+    });
     if (!bat) return;
     ds.forEach((l) => {
       if (!l._url) return;
@@ -5336,6 +5344,7 @@ body.bv-on { overflow: hidden; }
   function mo() {
     const g = LG(), m = MAP();
     if (!m) { alert('Bản đồ chưa sẵn sàng.'); return; }
+    if (document.body.classList.contains('bv-on')) return;   /* đang mở rồi: bấm nữa sẽ ghi đè mất chỗ cũ của bản đồ */
     dung();
     const leaf = m.getContainer();
     cu = {
@@ -5362,6 +5371,7 @@ body.bv-on { overflow: hidden; }
 
   function dong() {
     const g = LG(), m = MAP();
+    if (!document.body.classList.contains('bv-on')) return;
     document.body.classList.remove('bv-on');
     boKhoGiay();
     if (!m || !cu) return;
