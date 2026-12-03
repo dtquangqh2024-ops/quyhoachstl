@@ -3424,11 +3424,11 @@ const GPK = (() => {
         /* danh sách phường/xã của đồ án: tắt/bật chức năng SDĐ theo từng phường */
         const tatPx = S.pxOff[r.id] || {};
         const pxHtml = !c ? '' : c.px && c.px.length
-          ? '<details class="gp-more"' + (S.pxMo[r.id] ? ' open' : '') + ' data-pxmo="1"><summary>Chức năng SDĐ theo phường/xã (' + c.px.filter((p) => !tatPx[p.ma]).length + '/' + c.px.length + ')</summary>' +
+          ? '<details class="gp-more"' + (S.pxMo[r.id] === false ? '' : ' open') + ' data-pxmo="1"><summary>Chức năng SDĐ theo phường/xã (' + c.px.filter((p) => !tatPx[p.ma]).length + '/' + c.px.length + ')</summary>' +
             '<div class="gp-note"><a href="#" data-pxall="1">Hiện hết</a> · <a href="#" data-pxall="0">Tắt hết</a></div>' +
             c.px.map((p) => '<label class="li"><input type="checkbox" data-px="' + E(p.ma) + '"' + (tatPx[p.ma] ? '' : ' checked') + '> ' + E(p.ten) + ' <small>' + p.n + ' lô</small></label>').join('') + '</details>'
-          : (c.layers.some((x) => x.d.fillBy && x.gj) ? '<div class="gp-note">Đang xếp lô đất theo phường/xã…</div>' : '');
-        const sub = on && c ? '<div class="gp-sub">' + chinh.map(([x, i]) => li(x, i)).join('') + (khac.length ? '<details class="gp-more"' + (S.more[r.id] ? ' open' : '') + '><summary>Lớp khác (' + khac.length + ')</summary>' + khac.map(([x, i]) => li(x, i)).join('') + '</details>' : '') + pxHtml + '</div>' : '';
+          : (c.layers.some((x) => x.d.fillBy && x.gj) ? '<div class="gp-note">Đang tải ranh giới phường/xã để xếp lô đất…</div>' : '');
+        const sub = on && c ? '<div class="gp-sub">' + chinh.map(([x, i]) => li(x, i)).join('') + pxHtml + (khac.length ? '<details class="gp-more"' + (S.more[r.id] ? ' open' : '') + '><summary>Lớp khác (' + khac.length + ')</summary>' + khac.map(([x, i]) => li(x, i)).join('') + '</details>' : '') + '</div>' : '';
         return '<div class="gp" data-id="' + E(r.id) + '"><div class="gp-h"><label><input type="checkbox" class="gp-all"' + (on ? ' checked' : '') + '> 📁 <b>' + E(tenHT(r)) + '</b></label><span><button type="button" class="gp-x" title="Show / hide layers">' + (S.open[r.id] ? '▾' : '▸') + '</button><button type="button" class="gp-zoom" title="Zoom to project">⌖</button><button type="button" class="gp-del adm-only" title="Delete this layer set">🗑</button></span></div>' + (S.open[r.id] ? '<div class="gp-meta">' + r.n + ' features · ' + ago(r.updated) + '</div>' + (on && c ? sub : '<div class="gp-note">' + (on ? 'Loading…' : 'Tick the project to show its layers.') + '</div>') : '') + '</div>';
       }).join('');
     root.querySelector('.gp-list').innerHTML = body;
