@@ -1854,6 +1854,15 @@ svg.leaflet-image-layer.leaflet-interactive path {
   /* QHPK Hà Nội */
   .mp-pk-lbl { white-space: nowrap; width: auto !important; height: auto !important; transform-origin: center; background: rgba(255,255,255,.85); border: 0; box-shadow: none; padding: 1px 4px; font: 700 11px/1.2 sans-serif; color: #1d2b44; border-radius: 3px; }
   .mp-pk-lbl::before { display: none; }
+  .mp-px-lbl { white-space: nowrap; width: auto !important; height: auto !important; background: rgba(255,255,255,.72); border: 0; box-shadow: none; padding: 0 3px; font: 600 10px/1.25 sans-serif; color: #3b2a1a; border-radius: 2px; }
+  .mp-px-lbl::before { display: none; }
+  .px-tinh { width: 100%; margin: 4px 0 0; padding: 3px 4px; font: 12px sans-serif; border: 1px solid #d7dce5; border-radius: 4px; background: #fff; }
+  .px-kq { display: flex; flex-direction: column; gap: 2px; }
+  .px-row { display: flex; align-items: center; gap: 5px; width: 100%; padding: 2px 4px; border: 0; border-radius: 4px; background: #f3f5f9; font: 12px sans-serif; text-align: left; cursor: pointer; }
+  .px-row:hover { background: #e6ebf4; }
+  .px-row i { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+  .px-row span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .px-row em { color: #8892a4; font-style: normal; font-size: 11px; }
   .lv-pk .pk-find { width: 100%; margin: 5px 0 2px; padding: 4px 6px; font: inherit; font-size: 11.5px; border: 1px solid var(--line); border-radius: 4px; }
   .lv-pk .li small { margin-left: auto; color: var(--muted); }
 
@@ -3239,7 +3248,7 @@ function gpkConvert(SQL, proj4, bytes) {
 const GPK = (() => {
   const CDN_SQL = 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/', CDN_PROJ = 'https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.2/proj4.js';
   const E = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-  const S = { list: [], err: '', cache: {}, pend: {}, shown: {}, more: {}, map: null, roots: [], loading: false, open: {}, hooks: [] };
+  const S = { list: [], err: '', cache: {}, pend: {}, shown: {}, more: {}, map: null, roots: [], loading: false, open: {}, hooks: [], pxOff: {}, pxMo: {} };
   /* Bo QHPK luu cung kho voi QHCT, phan biet bang tien to ten: "QHPK: ..." */
   const isPk = (r) => /^QHPK(\s|[:\-–])/i.test(r.project || '');
   /* Quy hoach tong mat bang luu chung kho, tien to ten "QHTMB - ..." */
@@ -3353,6 +3362,44 @@ const GPK = (() => {
     return (S.cache[rec.id] = { data, layers });
   }
   function goHet(c) { if (c) c.layers.forEach((x) => { if (x.gj && S.map.hasLayer(x.gj)) S.map.removeLayer(x.gj); }); }
+  /* ---- lọc chức năng sử dụng đất theo phường/xã ----
+     Một đồ án (vd QHPK E4) thường nằm trên nhiều phường. Xếp từng lô đất vào phường chứa
+     tâm hộp bao của nó (lô nằm vắt qua ranh thì tính theo tâm), rồi cho tắt/bật từng phường.
+     Chỉ áp cho lớp tô theo chức năng (fillBy) — ranh giới, giao thông, chỉ giới vẫn vẽ đủ. */
+  async function nhomPhuong(rec, c) {
+    if (!window.PXA || !PXA.nap) return;
+    const ls = c.layers.filter((x) => x.d.fillBy && x.gj && !x.px);
+    if (!ls.length) return;
+    await PXA.nap();
+    ls.forEach((x) => {
+      const theo = new Map();
+      x.gj.getLayers().forEach((sub) => {
+        let ll = null;
+        try { ll = sub.getBounds ? sub.getBounds().getCenter() : (sub.getLatLng ? sub.getLatLng() : null); } catch (e) { /* bỏ qua */ }
+        const o = ll ? PXA.timDV(ll.lng, ll.lat) : null, ma = o ? o.ma : '';
+        if (!theo.has(ma)) theo.set(ma, { ten: o ? PXA.tenDV(o) : 'Ngoài ranh phường/xã', tinh: o ? o.tinh : -1, subs: [] });
+        theo.get(ma).subs.push(sub);
+      });
+      x.px = theo;
+    });
+    c.px = tongHopPhuong(c);
+  }
+  function tongHopPhuong(c) {
+    const g = new Map();
+    c.layers.forEach((x) => { if (!x.px) return; x.px.forEach((v, ma) => { const o = g.get(ma) || { ten: v.ten, n: 0 }; o.n += v.subs.length; g.set(ma, o); }); });
+    return [...g.entries()].map(([ma, o]) => ({ ma, ten: o.ten, n: o.n }))
+      .sort((a, b) => (a.ma ? 0 : 1) - (b.ma ? 0 : 1) || b.n - a.n);
+  }
+  function apPhuong(rec, c) {
+    const tat = S.pxOff[rec.id];
+    c.layers.forEach((x) => {
+      if (!x.px || !x.gj) return;
+      x.px.forEach((v, ma) => {
+        const an = tat && tat[ma];
+        v.subs.forEach((sub) => { const co = x.gj.hasLayer(sub); if (an && co) x.gj.removeLayer(sub); else if (!an && !co) x.gj.addLayer(sub); });
+      });
+    });
+  }
   function draw(rec, c) {
     c.layers.forEach((x) => {
       const want = S.shown[rec.id] && x.on;
@@ -3374,7 +3421,14 @@ const GPK = (() => {
         const li = (x, i) => '<label><input type="checkbox" data-i="' + i + '"' + (x.on ? ' checked' : '') + '> ' + E(x.d.n) + ' <small>' + x.l.n + '</small></label>';
         /* danh sach lop: lop tren cung (ranh) dau tien, giong thu tu nhin tren ban do */
         const ds = c ? c.layers.map((x, i) => [x, i]).reverse() : [], chinh = ds.filter(([x]) => x.d.on), khac = ds.filter(([x]) => !x.d.on);
-        const sub = on && c ? '<div class="gp-sub">' + chinh.map(([x, i]) => li(x, i)).join('') + (khac.length ? '<details class="gp-more"' + (S.more[r.id] ? ' open' : '') + '><summary>Lớp khác (' + khac.length + ')</summary>' + khac.map(([x, i]) => li(x, i)).join('') + '</details>' : '') + '</div>' : '';
+        /* danh sách phường/xã của đồ án: tắt/bật chức năng SDĐ theo từng phường */
+        const tatPx = S.pxOff[r.id] || {};
+        const pxHtml = !c ? '' : c.px && c.px.length
+          ? '<details class="gp-more"' + (S.pxMo[r.id] ? ' open' : '') + ' data-pxmo="1"><summary>Chức năng SDĐ theo phường/xã (' + c.px.filter((p) => !tatPx[p.ma]).length + '/' + c.px.length + ')</summary>' +
+            '<div class="gp-note"><a href="#" data-pxall="1">Hiện hết</a> · <a href="#" data-pxall="0">Tắt hết</a></div>' +
+            c.px.map((p) => '<label class="li"><input type="checkbox" data-px="' + E(p.ma) + '"' + (tatPx[p.ma] ? '' : ' checked') + '> ' + E(p.ten) + ' <small>' + p.n + ' lô</small></label>').join('') + '</details>'
+          : (c.layers.some((x) => x.d.fillBy && x.gj) ? '<div class="gp-note">Đang xếp lô đất theo phường/xã…</div>' : '');
+        const sub = on && c ? '<div class="gp-sub">' + chinh.map(([x, i]) => li(x, i)).join('') + (khac.length ? '<details class="gp-more"' + (S.more[r.id] ? ' open' : '') + '><summary>Lớp khác (' + khac.length + ')</summary>' + khac.map(([x, i]) => li(x, i)).join('') + '</details>' : '') + pxHtml + '</div>' : '';
         return '<div class="gp" data-id="' + E(r.id) + '"><div class="gp-h"><label><input type="checkbox" class="gp-all"' + (on ? ' checked' : '') + '> 📁 <b>' + E(tenHT(r)) + '</b></label><span><button type="button" class="gp-x" title="Show / hide layers">' + (S.open[r.id] ? '▾' : '▸') + '</button><button type="button" class="gp-zoom" title="Zoom to project">⌖</button><button type="button" class="gp-del adm-only" title="Delete this layer set">🗑</button></span></div>' + (S.open[r.id] ? '<div class="gp-meta">' + r.n + ' features · ' + ago(r.updated) + '</div>' + (on && c ? sub : '<div class="gp-note">' + (on ? 'Loading…' : 'Tick the project to show its layers.') + '</div>') : '') + '</div>';
       }).join('');
     root.querySelector('.gp-list').innerHTML = body;
@@ -3389,6 +3443,15 @@ const GPK = (() => {
     S.shown[rec.id] = on; if (on) S.open[rec.id] = true;
     try { const c = await ensure(rec); draw(rec, c); if (on && zoom) fit(c); } catch (e) { S.shown[rec.id] = false; ADM.toast('Could not load layers: ' + e.message, true); }
     render();
+    if (on) xepPhuong(rec);
+  }
+  /* xếp lô đất theo phường/xã ở nền: cần tải ranh giới phường/xã (6,5 MB) nên không chặn việc vẽ */
+  function xepPhuong(rec) {
+    const c = S.cache[rec.id]; if (!c || !S.shown[rec.id]) return;
+    if (!c.layers.some((x) => x.d.fillBy && x.gj)) return;
+    if (c.pxDang) return; c.pxDang = 1;
+    nhomPhuong(rec, c).then(() => { apPhuong(rec, c); render(); }).catch(() => { /* không có dữ liệu phường/xã thì bỏ qua */ })
+      .then(() => { c.pxDang = 0; });
   }
   function mount(panel, map) {
     const first = !S.map; S.map = map;
@@ -3410,13 +3473,25 @@ const GPK = (() => {
       if (!rec) return;
       if (e.target.closest('.gp-x')) { S.open[rec.id] = !S.open[rec.id]; render(); return; }
       if (e.target.closest('.gp-zoom')) { ensure(rec).then((c) => { if (!S.shown[rec.id]) toggle(rec, true, true); else fit(c); }).catch((er) => ADM.toast(er.message, true)); return; }
+      const pxa = e.target.closest('a[data-pxall]');
+      if (pxa) { e.preventDefault(); const c = S.cache[rec.id]; if (!c || !c.px) return;
+        const tat = S.pxOff[rec.id] = {};
+        if (pxa.dataset.pxall === '0') c.px.forEach((p) => { tat[p.ma] = 1; });
+        apPhuong(rec, c); render(); return; }
       if (e.target.closest('.gp-del')) { if (confirm('Delete the map layers of "' + rec.project + '" from Drive?')) ADM.api({ action: 'deleteLayer', id: rec.id }).then(() => { goHet(S.cache[rec.id]); delete S.cache[rec.id]; delete S.shown[rec.id]; ADM.toast('Deleted'); reload(); }).catch((er) => ADM.toast(er.message, true)); }
     });
-    root.addEventListener('toggle', (e) => { const g = e.target.closest && e.target.closest('.gp'); if (g && e.target.classList.contains('gp-more')) S.more[g.dataset.id] = e.target.open; }, true);
+    root.addEventListener('toggle', (e) => { const g = e.target.closest && e.target.closest('.gp'); if (!g || !e.target.classList.contains('gp-more')) return;
+      if (e.target.dataset.pxmo) S.pxMo[g.dataset.id] = e.target.open; else S.more[g.dataset.id] = e.target.open; }, true);
     root.addEventListener('change', (e) => {
       const gp = e.target.closest('.gp'), rec = gp && S.list.find((r) => r.id === gp.dataset.id); if (!rec) return;
       if (e.target.classList.contains('gp-all')) { toggle(rec, e.target.checked, true); return; }
-      if (e.target.dataset.i != null) { const c = S.cache[rec.id]; c.layers[+e.target.dataset.i].on = e.target.checked; draw(rec, c); }
+      if (e.target.dataset.i != null) { const c = S.cache[rec.id]; c.layers[+e.target.dataset.i].on = e.target.checked; draw(rec, c); apPhuong(rec, c); xepPhuong(rec); return; }
+      if (e.target.dataset.px != null) {
+        const c = S.cache[rec.id], ma = e.target.dataset.px;
+        const tat = S.pxOff[rec.id] || (S.pxOff[rec.id] = {});
+        if (e.target.checked) delete tat[ma]; else tat[ma] = 1;
+        apPhuong(rec, c); render();
+      }
     });
     fi.addEventListener('change', (e) => { const f = e.target.files[0]; if (f) importFile(f, kind); });
   }
@@ -3564,6 +3639,161 @@ const QHPK = (() => {
   return { mount, popup, dong };
 })();
 window.QHPK = QHPK;
+/* ===== Ranh giới + thông tin phường/xã toàn quốc (sau sáp nhập 2026) — file phuongxa.json cạnh index.html =====
+   Nguồn: "Du lieu\Việt Nam (phường xã) - 34.dwg"; dựng lại bằng cong_cu\phuongxa (VN-2000 KTT 105°00' → WGS84).
+   Vẽ bằng canvas và chỉ vẽ phần đang nằm trong khung nhìn — cả nước có ~6.000 đơn vị, vẽ hết bằng SVG thì treo. */
+const PXA = (() => {
+  const URL_DL = 'phuongxa.json', Z_MIN = 8, Z_NHAN = 12, MAX_NHAN = 220;
+  const E = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const lg = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+  const ls = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* bo qua */ } };
+  const S = { data: null, map: null, el: null, ren: null, grp: null, lbl: null, loi: '',
+    on: lg('pxOn', false), op: lg('pxOp', 0.08), nhan: lg('pxNhan', true), tinh: lg('pxTinh', ''), hien: [] };
+  const MAU = { 'Phường': '#c2410c', 'Xã': '#15803d', 'Đặc khu': '#1d4ed8' };
+  const mau = (o) => MAU[o.loai] || '#6b7280';
+  const so = (n) => n == null ? '' : Number(n).toLocaleString('vi-VN');
+  const khongDau = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+  /* chuẩn bị: bbox + mảng [lat,lng] cho từng đơn vị, kèm chỉ mục lưới 0,05° để tra nhanh
+     (lớp quy hoạch có hàng nghìn lô đất, quét thẳng 3.321 đơn vị cho mỗi lô thì chậm) */
+  const O_LUOI = 0.05;
+  const oKhoa = (x, y) => Math.floor(x / O_LUOI) + ':' + Math.floor(y / O_LUOI);
+  function chuanBi(d) {
+    S.data = d; S.luoi = new Map();
+    d.dv.forEach((o, i) => {
+      let x0 = 181, y0 = 91, x1 = -181, y1 = -91;
+      o._v = o.r.map((f) => { const r = []; for (let j = 0; j + 1 < f.length; j += 2) { const x = f[j], y = f[j + 1]; r.push([y, x]); if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } return r; });
+      o._b = [x0, y0, x1, y1]; o._k = khongDau(o.ten);
+      for (let gx = Math.floor(x0 / O_LUOI); gx <= Math.floor(x1 / O_LUOI); gx++) {
+        for (let gy = Math.floor(y0 / O_LUOI); gy <= Math.floor(y1 / O_LUOI); gy++) {
+          const k = gx + ':' + gy; if (!S.luoi.has(k)) S.luoi.set(k, []); S.luoi.get(k).push(i);
+        }
+      }
+    });
+  }
+  /* Nạp theo yêu cầu: tệp 6,5 MB, không tải lúc mở app nếu không ai dùng tới lớp này */
+  let dangNap = null;
+  function nap() {
+    if (S.data) return Promise.resolve(S.data);
+    if (!dangNap) dangNap = fetch(URL_DL, { cache: 'no-cache' })
+      .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then((d) => { chuanBi(d); S.loi = ''; return S.data; })
+      .catch((e) => { dangNap = null; S.loi = 'Chưa có dữ liệu — đặt file phuongxa.json cùng thư mục với index.html (dựng bằng cong_cu\\phuongxa).'; throw e; });
+    return dangNap;
+  }
+  /* Tra đơn vị hành chính chứa 1 điểm (kinh độ, vĩ độ) — dùng cho lớp quy hoạch lọc theo phường/xã */
+  function timDV(x, y) {
+    if (!S.data) return null;
+    const ds = S.luoi.get(oKhoa(x, y)); if (!ds) return null;
+    for (let i = 0; i < ds.length; i++) { const o = S.data.dv[ds[i]]; if (trong(o, x, y)) return o; }
+    return null;
+  }
+  const trongVong = (x, y, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const a = r[i], b = r[j]; if ((a[0] > y) !== (b[0] > y) && x < (b[1] - a[1]) * (y - a[0]) / (b[0] - a[0]) + a[1]) c = !c; } return c; };
+  const trong = (o, x, y) => o._b[0] <= x && x <= o._b[2] && o._b[1] <= y && y <= o._b[3] && o._v.some((r) => trongVong(x, y, r));
+  const loc = (o) => !S.tinh || S.data.tinh[o.tinh] === S.tinh;
+  const timTai = (ll) => { if (!S.data || !S.on) return null; const x = ll.lng, y = ll.lat;
+    return (S.hien.length ? S.hien : S.data.dv.filter(loc)).find((o) => trong(o, x, y)) || null; };
+  function style(o) { return { color: mau(o), weight: 0.9, opacity: 0.9, fillColor: mau(o), fillOpacity: S.op }; }
+  /* chỉ vẽ đơn vị có bbox giao khung nhìn (nới 20%) */
+  function ve() {
+    const m = S.map; if (!m) return;
+    if (S.grp) { m.removeLayer(S.grp); S.grp = null; }
+    if (S.lbl) { m.removeLayer(S.lbl); S.lbl = null; }
+    S.hien = [];
+    if (!S.data || !S.on || m.getZoom() < Z_MIN) { ghiSo(); return; }
+    const b = m.getBounds().pad(0.2), x0 = b.getWest(), y0 = b.getSouth(), x1 = b.getEast(), y1 = b.getNorth();
+    S.hien = S.data.dv.filter((o) => loc(o) && o._b[0] <= x1 && o._b[2] >= x0 && o._b[1] <= y1 && o._b[3] >= y0);
+    S.grp = L.layerGroup(S.hien.map((o) => L.polygon(o._v, Object.assign({ pane: 'pxPane', renderer: S.ren, interactive: false }, style(o))))).addTo(m);
+    if (S.nhan && m.getZoom() >= Z_NHAN) {
+      const ds = S.hien.filter((o) => b.contains(L.latLng(o.c[1], o.c[0]))).slice(0, MAX_NHAN);
+      S.lbl = L.layerGroup(ds.map((o) => L.marker([o.c[1], o.c[0]], { pane: 'pxPane', interactive: false, keyboard: false,
+        icon: L.divIcon({ className: 'mp-px-lbl', html: E(o.ten), iconSize: null, iconAnchor: [0, 7] }) }))).addTo(m);
+    }
+    ghiSo();
+  }
+  function ghiSo() { const el = S.el && S.el.querySelector('.px-dem'); if (!el) return;
+    const m = S.map; if (!S.on) { el.textContent = ''; return; }
+    el.textContent = m && m.getZoom() < Z_MIN ? 'Phóng gần hơn để hiện ranh giới' : 'Đang hiện ' + so(S.hien.length) + ' đơn vị trong khung nhìn'; }
+  function render() {
+    const el = S.el; if (!el) return;
+    if (S.loi) { el.innerHTML = '<div class="gp-note">' + E(S.loi) + '</div>'; return; }
+    /* chưa nạp dữ liệu (6,5 MB chỉ tải khi cần): vẫn phải hiện ô bật lớp để anh bấm */
+    if (!S.data) {
+      el.innerHTML = '<label class="li"><input type="checkbox" data-px="on"' + (S.on ? ' checked' : '') + '><i style="background:#c2410c"></i><b>Phường / Xã</b></label>' +
+        '<div class="gp-note">' + (S.on ? 'Đang tải ranh giới phường/xã…' : 'Bật để tải ranh giới + thông tin phường/xã toàn quốc.') + '</div>';
+      return;
+    }
+    const d = S.data, đếm = {};
+    d.dv.forEach((o) => { if (loc(o)) đếm[o.loai] = (đếm[o.loai] || 0) + 1; });
+    el.innerHTML =
+      '<label class="li"><input type="checkbox" data-px="on"' + (S.on ? ' checked' : '') + '><i style="background:#c2410c"></i><b>Phường / Xã</b><small>' + so(d.dv.length) + '</small></label>' +
+      (S.on ? '<div class="gp-sub">' +
+        '<div class="gp-note" style="display:flex;gap:6px;align-items:center">Độ đậm <input type="range" min="0" max="0.5" step="0.02" value="' + S.op + '" data-px="op" style="flex:1"></div>' +
+        '<label class="li"><input type="checkbox" data-px="nhan"' + (S.nhan ? ' checked' : '') + '>Ghi tên (từ mức phóng ' + Z_NHAN + ')</label>' +
+        '<select data-px="tinh" class="px-tinh"><option value="">Tất cả 34 tỉnh/thành</option>' + d.tinh.slice().sort((a, b) => a.localeCompare(b, 'vi')).map((t) => '<option value="' + E(t) + '"' + (S.tinh === t ? ' selected' : '') + '>' + E(t) + '</option>').join('') + '</select>' +
+        '<input class="pk-find" placeholder="Tìm phường/xã (vd: Vĩnh Trạch)" data-px="find">' +
+        '<div class="px-kq"></div>' +
+        '<div class="gp-note">' + Object.keys(đếm).sort().map((k) => '<i style="background:' + MAU[k] + ';display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:3px"></i>' + E(k) + ' ' + so(đếm[k])).join(' · ') + '</div>' +
+        '<div class="gp-note px-dem"></div>' +
+        '</div>' : '') +
+      '<div class="gp-note">Nguồn: bản đồ ranh giới hành chính sau sáp nhập (' + E(d.meta.ngayDung) + '), sai số làm mượt ~' + so(d.meta.dungSaiM) + ' m. Bấm vào bản đồ để xem thông tin.</div>';
+  }
+  function tim(q) {
+    const k = khongDau(q).trim(); if (!k || !S.data) return [];
+    const ds = S.data.dv.filter(loc);
+    return ds.filter((o) => o._k === k).concat(ds.filter((o) => o._k !== k && o._k.indexOf(k) === 0)).concat(ds.filter((o) => o._k.indexOf(k) > 0)).slice(0, 8);
+  }
+  function den(o) {
+    if (!S.map) return;
+    const b = L.latLngBounds([[o._b[1], o._b[0]], [o._b[3], o._b[2]]]);
+    S.map.fitBounds(b, (window.mpPad || ((x) => x))({ padding: [40, 40] }));
+    setTimeout(() => { ve(); L.popup({ className: 'mp-sdd-pop', maxWidth: 330 }).setLatLng([o.c[1], o.c[0]]).setContent(noiDung(o)).openOn(S.map); }, 420);
+  }
+  function bind() {
+    const el = S.el;
+    el.addEventListener('change', (ev) => { const t = ev.target, k = t.dataset.px;
+      if (k === 'on') { S.on = t.checked; ls('pxOn', S.on);
+        if (S.on && !S.data) { nap().then(() => { render(); ve(); }).catch(() => render()); } }
+      else if (k === 'nhan') { S.nhan = t.checked; ls('pxNhan', S.nhan); }
+      else if (k === 'tinh') { S.tinh = t.value; ls('pxTinh', S.tinh); }
+      else return;
+      render(); ve(); });
+    el.addEventListener('input', (ev) => { const t = ev.target;
+      if (t.dataset.px === 'op') { S.op = +t.value; ls('pxOp', S.op); if (S.grp) S.grp.eachLayer((l, i) => l.setStyle({ fillOpacity: S.op })); }
+      else if (t.dataset.px === 'find') {
+        const kq = el.querySelector('.px-kq'); if (!kq) return;
+        const ds = tim(t.value);
+        kq.innerHTML = !t.value.trim() ? '' : (ds.length ? ds.map((o, i) => '<button type="button" class="px-row" data-i="' + S.data.dv.indexOf(o) + '"><i style="background:' + mau(o) + '"></i><span>' + E(o.loai + ' ' + o.ten) + '</span><em>' + E(S.data.tinh[o.tinh]) + '</em></button>').join('') : '<div class="gp-note">Không tìm thấy.</div>');
+      } });
+    el.addEventListener('click', (ev) => { const b = ev.target.closest && ev.target.closest('.px-row'); if (!b) return;
+      ev.preventDefault(); const o = S.data.dv[+b.dataset.i]; if (o) den(o); });
+  }
+  function noiDung(o) {
+    const d = (k, v) => v == null || v === '' ? '' : '<div><span style="color:#888">' + k + ':</span> ' + E(v) + '</div>';
+    return '<b><i style="background:' + mau(o) + '"></i>' + E(o.loai + ' ' + o.ten) + '</b>' +
+      '<div style="color:#888;font-size:11px;margin:1px 0 3px">' + E(S.data.tinh[o.tinh]) + (o.ma ? ' · mã ' + E(o.ma) : '') + '</div>' +
+      (o.dtKm2 != null ? d('Diện tích', so(o.dtKm2) + ' km²') : '') +
+      (o.danSo != null ? d('Dân số', so(o.danSo) + ' người') : '') +
+      (o.matDo != null ? d('Mật độ', so(o.matDo) + ' người/km²') : '') +
+      d('Trụ sở', o.truSo) +
+      (o.sapNhap && o.sapNhap.length ? '<div style="margin-top:3px"><span style="color:#888">Sáp nhập từ:</span> ' + E(o.sapNhap.join(', ')) + '</div>' : '') +
+      '<div style="color:#888;font-size:11px;margin-top:3px">Ranh giới hành chính sau sáp nhập — chỉ để tham khảo tương quan, không dùng thay hồ sơ địa chính.</div>';
+  }
+  function popup(ll) { const o = timTai(ll); if (!o || !S.map) return false;
+    L.popup({ className: 'mp-sdd-pop', maxWidth: 330 }).setLatLng(ll).setContent(noiDung(o)).openOn(S.map); return true; }
+  function dong(ll) { const o = timTai(ll); return o ? '<div>' + E(o.loai) + ': <b>' + E(o.ten) + '</b> (' + E(S.data.tinh[o.tinh]) + ')</div>' : ''; }
+  function mount(el, map) {
+    if (!el || !map) return; S.el = el; S.map = map;
+    if (!map.getPane('pxPane')) { map.createPane('pxPane'); map.getPane('pxPane').style.zIndex = 250; S.ren = L.canvas({ pane: 'pxPane', padding: 0.2 });
+      map.on('moveend zoomend', () => { if (S.on) ve(); }); }
+    const moi = !el._pxB; el._pxB = 1;
+    render(); if (moi) bind();
+    if (S.data) { ve(); return; }
+    if (S.on) nap().then(() => { render(); ve(); }).catch(() => render());
+  }
+  return { mount, popup, dong, isOn: () => S.on, nap, timDV, coDuLieu: () => !!S.data,
+    tenDV: (o) => (o ? o.loai + ' ' + o.ten : '') };
+})();
+window.PXA = PXA;
 /* ===== Hướng tuyến ĐSĐT Hà Nội (5 tuyến 1, 2, 8, 10, 14) — file metro_hn.json đặt cạnh index.html =====
    Hình học + vị trí ga: trích từ bản vẽ CAD (VN-2000 KTT 105°00' → WGS84, cùng 7 tham số với GPKG).
    Thông tin nhập tay ở chế độ Edit (thông tin chung QHC Hà Nội, thông tin tuyến, tên ga) lưu lên Drive
@@ -4832,7 +5062,7 @@ window.METRO = METRO;
     map.on('click', (e) => {
       if (map._mpMeasuring) return;   // đang đo khoảng cách/diện tích
       if (Date.now() - (LM.lastPick || 0) < 400) return;
-      if (map.getZoom() < 11) { if (window.QHPK) QHPK.popup(e.latlng); return; }
+      if (map.getZoom() < 11) { if (window.QHPK && QHPK.popup(e.latlng)) return; if (window.PXA) PXA.popup(e.latlng); return; }
       if ((onDS || onGT) && map.hasLayer(LM.gtl)) {
         let gh = null;
         try {
@@ -4860,16 +5090,16 @@ window.METRO = METRO;
           return;
         }
       }
-      if (!on || !map.hasLayer(LM.sdd)) { if (window.QHPK) QHPK.popup(e.latlng); return; }
+      if (!on || !map.hasLayer(LM.sdd)) { if (window.QHPK && QHPK.popup(e.latlng)) return; if (window.PXA) PXA.popup(e.latlng); return; }
       let hit = null;
       try {
         const res = LM.sdd.queryTileFeaturesDebug(e.latlng.lng, e.latlng.lat);
         res.forEach((arr) => { arr.forEach((x) => { if (x.layerName === 'sdd' && show(x.feature.props)) hit = x.feature.props; }); });
       } catch (err) { hit = null; }
-      if (!hit) { if (window.QHPK) QHPK.popup(e.latlng); return; }
+      if (!hit) { if (window.QHPK && QHPK.popup(e.latlng)) return; if (window.PXA) PXA.popup(e.latlng); return; }
       L.popup({ className: 'mp-sdd-pop', maxWidth: 260 }).setLatLng(e.latlng).setContent(
         '<b><i style="background:' + esc(hit.c) + '"></i>' + esc(hit.l) + '</b>' +
-        '<div>' + esc(SDD_GRP[hit.g] || '') + ' · ' + esc(SDD_PH[hit.p] || 'Khác') + '</div>' + (window.QHPK ? QHPK.dong(e.latlng) : '') +
+        '<div>' + esc(SDD_GRP[hit.g] || '') + ' · ' + esc(SDD_PH[hit.p] || 'Khác') + '</div>' + (window.QHPK ? QHPK.dong(e.latlng) : '') + (window.PXA ? PXA.dong(e.latlng) : '') +
         (hit.ha ? '<div>Diện tích ô vẽ: ' + String(hit.ha).replace('.', ',') + ' ha</div>' : '') +
         '<div class="k">Layer CAD: ' + esc(hit.cad) + '</div>').openOn(map);
     });
@@ -4900,6 +5130,7 @@ window.METRO = METRO;
         '<div class="mp-gt"></div>' +
         '<div class="qhc-info"></div><div class="mt-box"></div><div class="mt-adm adm-only"><button type="button" data-ed="chung" title="Nhập thông tin chung QHC Hà Nội, thông tin tuyến và tên ga">✏ Nhập thông tin QHC Hà Nội</button></div><div class="lv-qhc-gp"></div></details>' + dnHtml + '</details>' +
         '<details class="lv1 lv-g" data-lv="qhpk"' + lvOpen('qhpk', 1) + '><summary>Quy hoạch phân khu (QHPK)</summary><div class="lv-pk"><div class="gp-note">Đang tải…</div></div><div class="lv-pk-gp"></div></details>' +
+        '<details class="lv1 lv-g" data-lv="pxa"' + lvOpen('pxa', 0) + '><summary>Ranh giới hành chính</summary><div class="lv-pxa"><div class="gp-note">Đang tải…</div></div></details>' +
         '<details class="lv1 lv-g" data-lv="qhctmb"' + lvOpen('qhctmb', 1) + '><summary>QHCT – QHTMB</summary>' +
         '<details class="lv2 lv2s" data-lv="qhct"' + lvOpen('qhct', 1) + '><summary><span>Quy hoạch chi tiết (QHCT)</span></summary><div class="lv-ct"></div></details>' +
         '<details class="lv2 lv2s" data-lv="qhtmb"' + lvOpen('qhtmb', 1) + '><summary><span>Quy hoạch tổng mặt bằng (QHTMB)</span></summary><div class="lv-tmb"></div></details></details></div>';
@@ -4907,6 +5138,7 @@ window.METRO = METRO;
       if (window.METRO) METRO.mount(d, map, () => { if (LM.sddOpen) LM.sddOpen(false, false); });
       if (window.GPK) GPK.mount(d, map);
       if (window.QHPK) QHPK.mount(d.querySelector('.lv-pk'), map);
+      if (window.PXA) PXA.mount(d.querySelector('.lv-pxa'), map);
       L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d);
       /* thu/mở: điện thoại mặc định thu gọn, máy tính mặc định mở; nhớ lựa chọn trên từng máy */
       d.querySelectorAll('.mp-sdd-bs button').forEach((b) => { b.classList.toggle('on', b.dataset.fb === LM.base); b.addEventListener('click', () => setBase(b.dataset.fb)); });
@@ -5410,19 +5642,22 @@ body.bv-on { overflow: hidden; }
 #bvOv .bv-cp label.ck.tat { opacity: .45; }
 .bv-off { display: none !important; }
 
-.bv-to { background: #fff; box-shadow: 0 4px 24px #0006; color: #1a1a1a;
-  width: 419.5mm; height: 296.5mm; padding: 10mm; display: flex; flex-direction: column;
+/* Khổ giấy: tờ A3…A0 đặt bằng --bvw/--bvh, mọi thứ của khung tên nhân theo --bvk (√2 mỗi bậc)
+   để khổ to thì chữ và chú giải to theo. KHÔNG scale khung bản đồ: bản đồ phải giữ pixel thật
+   thì tỷ lệ in mới đúng và ảnh mới nét. */
+.bv-to { background: #fff; box-shadow: 0 4px 24px #0006; color: #1a1a1a; --bvk: 1;
+  width: var(--bvw, 419.5mm); height: var(--bvh, 296.5mm); padding: calc(10mm * var(--bvk)); display: flex; flex-direction: column;
   overflow: hidden; font-family: "Be Vietnam Pro", Arial, sans-serif; }
-.bv-to.doc { width: 296.5mm; height: 419.5mm; }
-.bv-khung { border: 0.5mm solid #1a1a1a; flex: 1; display: flex; flex-direction: column; overflow: hidden; }
-.bv-dau { display: flex; border-bottom: 0.3mm solid #1a1a1a; min-height: 20mm; }
-.bv-logo { width: 46mm; display: flex; align-items: center; justify-content: center;
-  padding: 2mm 3mm; border-right: 0.3mm solid #1a1a1a; background: #fff; }
-.bv-logo img { max-width: 100%; max-height: 15mm; }   /* logo màu, nền trắng */
-.bv-td { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2mm 4mm; text-align: center; }
-.bv-td h1 { margin: 0; font-size: 5.6mm; line-height: 1.15; text-transform: uppercase; letter-spacing: .3px; }
-.bv-td .dia { margin-top: 1.2mm; font-size: 3mm; color: #6b7280; }
-.bv-gio { width: 26mm; display: flex; align-items: center; justify-content: center; border-left: 0.3mm solid #1a1a1a; }
+.bv-khung { border: calc(0.5mm * var(--bvk)) solid #1a1a1a; flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.bv-dau { display: flex; border-bottom: calc(0.3mm * var(--bvk)) solid #1a1a1a; min-height: calc(20mm * var(--bvk)); }
+.bv-logo { width: calc(46mm * var(--bvk)); display: flex; align-items: center; justify-content: center;
+  padding: calc(2mm * var(--bvk)) calc(3mm * var(--bvk)); border-right: calc(0.3mm * var(--bvk)) solid #1a1a1a; background: #fff; }
+.bv-logo img { max-width: 100%; max-height: calc(15mm * var(--bvk)); }   /* logo màu, nền trắng */
+.bv-td { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: calc(2mm * var(--bvk)) calc(4mm * var(--bvk)); text-align: center; }
+.bv-td h1 { margin: 0; font-size: calc(5.6mm * var(--bvk)); line-height: 1.15; text-transform: uppercase; letter-spacing: .3px; }
+.bv-td .dia { margin-top: calc(1.2mm * var(--bvk)); font-size: calc(3mm * var(--bvk)); color: #6b7280; }
+.bv-gio { width: calc(26mm * var(--bvk)); display: flex; align-items: center; justify-content: center; border-left: calc(0.3mm * var(--bvk)) solid #1a1a1a; }
+.bv-gio svg { width: calc(18mm * var(--bvk)); height: calc(18mm * var(--bvk)); }
 .bv-than { flex: 1; display: flex; overflow: hidden; }
 .bv-bd { flex: 1; position: relative; overflow: hidden; background: #dde3ea; }
 .bv-bd > .leaflet-container {   /* CHỈ khung bản đồ; '> div' trước đây ép cả hộp tỷ lệ xích thành khối trắng */
@@ -5431,21 +5666,21 @@ body.bv-on { overflow: hidden; }
   min-height: 0 !important; max-height: none !important;   /* app đặt min-height 520px ở màn hẹp, và position:fixed khi toàn màn hình */
 }
 .bv-bd .leaflet-control-container { display: none; }    /* nút zoom, thước của app: không in */
-.bv-ph { width: 64mm; border-left: 0.3mm solid #1a1a1a; padding: 2.5mm; overflow: hidden;
-  font-size: 2.9mm; display: flex; flex-direction: column; gap: 1.5mm; }
-.bv-to.doc .bv-ph { width: 56mm; }   /* khổ dọc cũng để ký hiệu bên phải: cao ~350mm, không bị cụt */
-.bv-ph h2 { margin: 0 0 1mm; font-size: 3.3mm; text-transform: uppercase; letter-spacing: .3px; }
+.bv-ph { width: calc(64mm * var(--bvk)); border-left: calc(0.3mm * var(--bvk)) solid #1a1a1a; padding: calc(2.5mm * var(--bvk)); overflow: hidden;
+  font-size: calc(2.9mm * var(--bvk)); display: flex; flex-direction: column; gap: calc(1.5mm * var(--bvk)); }
+.bv-to.doc .bv-ph { width: calc(56mm * var(--bvk)); }   /* khổ dọc cũng để ký hiệu bên phải: cao ~350mm, không bị cụt */
+.bv-ph h2 { margin: 0 0 calc(1mm * var(--bvk)); font-size: calc(3.3mm * var(--bvk)); text-transform: uppercase; letter-spacing: .3px; }
 .bv-kh { flex: 1 1 auto; min-height: 0; overflow: hidden; column-gap: 3mm; }
 .bv-ct { flex: 0 1 auto; max-height: 62%; overflow: hidden; }   /* chừa ≥38% cho ký hiệu; tắt ký hiệu thì cho tràn hết */
 .bv-ph.no-kh .bv-ct { max-height: none; flex: 1 1 auto; }
-.bv-tb { border-collapse: collapse; width: 100%; font-size: 2.3mm; }
+.bv-tb { border-collapse: collapse; width: 100%; font-size: calc(2.3mm * var(--bvk)); }
 .bv-tb th, .bv-tb td { padding: .35mm .9mm; border-top: 0.15mm solid #d1d5db; line-height: 1.2; text-align: right; white-space: nowrap; }
 .bv-tb th { background: #f8fafc; font-weight: 600; color: #374151; border-top: 0; }
 .bv-tb td:first-child, .bv-tb th:first-child { text-align: left; color: #6b7280; white-space: normal; }
-.bv-tb td b { font-size: 2.4mm; }
+.bv-tb td b { font-size: calc(2.4mm * var(--bvk)); }
 .bv-tb td.sum, .bv-tb td.sum ~ td { font-weight: 700; color: #1a1a1a; }
 .bv-tb i.o { display: inline-block; width: 2.4mm; height: 1.8mm; border: 0.15mm solid #1a1a1a; vertical-align: middle; margin-right: .6mm; }
-.bv-qd { font-size: 2.4mm; padding: .6mm 1.2mm; line-height: 1.3; }
+.bv-qd { font-size: calc(2.4mm * var(--bvk)); padding: calc(.6mm * var(--bvk)) calc(1.2mm * var(--bvk)); line-height: 1.3; }
 .bv-qd b { color: #12805c; }
 .bv-nh { font-weight: 700; margin: 1.2mm 0 .6mm; break-inside: avoid; }
 .bv-mc { font-weight: 700; text-transform: uppercase; letter-spacing: .2px; font-size: 1.05em; margin: 2mm 0 .8mm;
@@ -5455,21 +5690,22 @@ body.bv-on { overflow: hidden; }
 .bv-d { display: flex; align-items: flex-start; gap: 1.5mm; margin-bottom: .5mm; line-height: 1.25; break-inside: avoid; }
 .bv-d svg { flex: 0 0 auto; margin-top: .3mm; }
 .bv-d em { font-style: normal; color: #6b7280; margin-left: auto; padding-left: 1.5mm; }
-.bv-ct table { border-collapse: collapse; width: 100%; font-size: 2.6mm; }
+.bv-ct table { border-collapse: collapse; width: 100%; font-size: calc(2.6mm * var(--bvk)); }
 .bv-pj { border: 0.2mm solid #9ca3af; margin-bottom: 1.4mm; break-inside: avoid; }
 .bv-pj .t { background: #eef1f5; padding: .7mm 1.2mm; font-weight: 700; line-height: 1.2; display: flex; gap: 1.5mm; align-items: baseline; }
 .bv-pj .t span { flex: 1; }
-.bv-pj .t em { font-style: normal; font-weight: 600; font-size: 2.3mm; color: #374151; white-space: nowrap; }
+.bv-pj .t em { font-style: normal; font-weight: 600; font-size: calc(2.3mm * var(--bvk)); color: #374151; white-space: nowrap; }
 .bv-pj .g { display: grid; grid-template-columns: 1fr 1fr; }
 .bv-pj .g div { padding: .45mm 1.2mm; border-top: 0.15mm solid #d1d5db; line-height: 1.2; }
 .bv-pj .g div:nth-child(even) { border-left: 0.15mm solid #d1d5db; }
-.bv-pj .g small { display: block; color: #6b7280; font-size: 2.1mm; }
-.bv-pj .g b { font-size: 2.8mm; }
-.bv-pj .tr { padding: .8mm 1.2mm; color: #6b7280; font-size: 2.4mm; }
-.bv-xich { position: absolute; left: 3mm; bottom: 3mm; z-index: 500; background: #ffffffea;
-  border: 0.25mm solid #1a1a1a; padding: 1.5mm 2mm; font-size: 2.7mm; line-height: 1.3; }
-.bv-xich .so { font-weight: 700; font-size: 3.2mm; }
-.bv-xich .kiem { margin-top: .8mm; color: #6b7280; font-size: 2.2mm; }
+.bv-pj .g small { display: block; color: #6b7280; font-size: calc(2.1mm * var(--bvk)); }
+.bv-pj .g b { font-size: calc(2.8mm * var(--bvk)); }
+.bv-pj .tr { padding: calc(.8mm * var(--bvk)) calc(1.2mm * var(--bvk)); color: #6b7280; font-size: calc(2.4mm * var(--bvk)); }
+.bv-xich { position: absolute; left: calc(3mm * var(--bvk)); bottom: calc(3mm * var(--bvk)); z-index: 500; background: #ffffffea;
+  border: calc(0.25mm * var(--bvk)) solid #1a1a1a; padding: calc(1.5mm * var(--bvk)) calc(2mm * var(--bvk)); font-size: calc(2.7mm * var(--bvk)); line-height: 1.3; }
+.bv-xich svg { width: calc(52mm * var(--bvk)); height: calc(9mm * var(--bvk)); }
+.bv-xich .so { font-weight: 700; font-size: calc(3.2mm * var(--bvk)); }
+.bv-xich .kiem { margin-top: calc(.8mm * var(--bvk)); color: #6b7280; font-size: calc(2.2mm * var(--bvk)); }
 
 @media print {
   body.bv-on > *:not(#bvOv) { display: none !important; }
@@ -5510,12 +5746,21 @@ body.bv-on { overflow: hidden; }
      tô lại từ logo trắng; có file logo màu gốc thì thay chuỗi này. */
   const BV_LOGO = 'data:image/png;base64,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';
   const TL = [0, 500, 1000, 2000, 5000, 10000, 20000, 25000, 50000];   /* mức có sẵn trên bảng điều khiển; 0 = theo khung (không còn dùng) */
+  /* Khổ giấy: [rộng, cao] cạnh dài × cạnh ngắn (mm) và hệ số phóng khung tên (√2 mỗi bậc).
+     Tờ vẽ bớt 0,5mm mỗi chiều cho khỏi tràn sang trang thứ hai. Bản đồ KHÔNG bị phóng theo
+     hệ số này — khổ to thì khung bản đồ rộng thêm, tỷ lệ in vẫn đúng và ảnh vẫn nét. */
+  const KHO = { A3: [420, 297, 1], A2: [594, 420, 1.414], A1: [841, 594, 2], A0: [1189, 841, 2.828] };
+  const KG = { kho: lg('bvKho', 'A3'), doc: lg('bvDoc', '0') === '1' };
+  if (!KHO[KG.kho]) KG.kho = 'A3';
+  const heSo = () => KHO[KG.kho][2];
   /* Luật khổ giấy: CHỈ cắm vào trang khi đang mở bản vẽ, đóng là gỡ ra
-     (không thì mọi lệnh in khác của app cũng bị ép sang A3). */
-  function datKhoGiay(ngang) {
+     (không thì mọi lệnh in khác của app cũng bị ép theo). Ghi thẳng kích thước mm chứ không
+     dùng tên khổ: CSS chỉ biết tới A5/A4/A3, không có A2/A1/A0. */
+  function datKhoGiay() {
     let st = document.getElementById('bvPg');
     if (!st) { st = document.createElement('style'); st.id = 'bvPg'; document.head.appendChild(st); }
-    st.textContent = '@page { size: A3 ' + (ngang ? 'landscape' : 'portrait') + '; margin: 0; }';
+    const [d, n] = KHO[KG.kho];
+    st.textContent = '@page { size: ' + (KG.doc ? n + 'mm ' + d + 'mm' : d + 'mm ' + n + 'mm') + '; margin: 0; }';
   }
   function boKhoGiay() { const st = document.getElementById('bvPg'); if (st) st.remove(); }
   let ov = null, cu = null;            /* cu = trạng thái cũ của bản đồ, để trả lại lúc đóng */
@@ -5544,7 +5789,9 @@ body.bv-on { overflow: hidden; }
         '<button class="x" id="bvDong" style="margin-left:0">✕ Đóng</button>' +
       '</div>' +
       '<div class="bv-cp" id="bvCp">' +
-        '<section><h3>Khổ giấy</h3><div class="bv-seg"><button type="button" id="bvKhoN" class="on">A3 ngang</button><button type="button" id="bvKhoD">A3 dọc</button></div></section>' +
+        '<section><h3>Khổ giấy</h3><div class="bv-seg" id="bvKhoL">' + Object.keys(KHO).map((k) => '<button type="button" data-kho="' + k + '"' + (KG.kho === k ? ' class="on"' : '') + '>' + k + '</button>').join('') + '</div>' +
+          '<div class="bv-seg" style="margin-top:4px"><button type="button" id="bvKhoN"' + (KG.doc ? '' : ' class="on"') + '>Ngang</button><button type="button" id="bvKhoD"' + (KG.doc ? ' class="on"' : '') + '>Dọc</button></div>' +
+          '<small id="bvKhoMo"></small></section>' +
         '<section><h3>Tiêu đề bản vẽ</h3><input id="bvTen" placeholder="BẢN VẼ ĐÁNH GIÁ THÔNG TIN"></section>' +
         '<section><h3>Tỷ lệ</h3>' +
           '<div class="bv-tl-now"><span>Khung đang xem</span><b id="bvTlNow">1:—</b></div>' +
@@ -5579,14 +5826,24 @@ body.bv-on { overflow: hidden; }
     const $ = (id) => document.getElementById(id);
     $('bvLogo').src = BV_LOGO;
     $('bvDong').onclick = () => dong();
-    const datKho = (doc) => {
-      $('bvTo').classList.toggle('doc', doc);
-      $('bvKhoN').classList.toggle('on', !doc); $('bvKhoD').classList.toggle('on', doc);
-      datKhoGiay(!doc);
+    const datKho = (khoiTao) => {
+      const to = $('bvTo'), [d, n, k] = KHO[KG.kho];
+      to.classList.toggle('doc', KG.doc);
+      to.style.setProperty('--bvk', k);
+      to.style.setProperty('--bvw', (KG.doc ? n : d) - 0.5 + 'mm');
+      to.style.setProperty('--bvh', (KG.doc ? d : n) - 0.5 + 'mm');
+      $('bvKhoN').classList.toggle('on', !KG.doc); $('bvKhoD').classList.toggle('on', KG.doc);
+      ov.querySelectorAll('#bvKhoL button').forEach((b) => b.classList.toggle('on', b.dataset.kho === KG.kho));
+      const mo = $('bvKhoMo'); if (mo) mo.textContent = (KG.doc ? n + ' × ' + d : d + ' × ' + n) + ' mm' + (k === 1 ? '' : ' · khung tên, chú giải phóng ' + k.toFixed(2).replace('.', ',') + '×');
+      try { localStorage.setItem('bvKho', KG.kho); localStorage.setItem('bvDoc', KG.doc ? '1' : '0'); } catch (e) { /* bỏ qua */ }
+      datKhoGiay();
+      if (khoiTao) return;
       vua(); setTimeout(() => { const m = MAP(); if (m) m.invalidateSize({ animate: false }); capNhat(); }, 60);
     };
-    $('bvKhoN').onclick = () => datKho(false);
-    $('bvKhoD').onclick = () => datKho(true);
+    $('bvKhoN').onclick = () => { KG.doc = false; datKho(); };
+    $('bvKhoD').onclick = () => { KG.doc = true; datKho(); };
+    $('bvKhoL').addEventListener('click', (e) => { const b = e.target.closest('button[data-kho]'); if (!b) return; KG.kho = b.dataset.kho; datKho(); });
+    datKho(true);                       /* áp khổ đã nhớ ngay lúc dựng, chưa cần vẽ lại bản đồ */
     $('bvTen').addEventListener('input', () => { $('bvH1').textContent = $('bvTen').value.trim() || 'BẢN VẼ ĐÁNH GIÁ THÔNG TIN'; });
     const apNhap = () => { const n = +$('bvTlNhap').value; if (n >= 100) datTyLe(n); };
     $('bvTlAp').onclick = apNhap;
@@ -5670,10 +5927,11 @@ body.bv-on { overflow: hidden; }
     if (!N || !isFinite(N)) return;
     /* Thước chia 4 đoạn bằng nhau, ghi mốc ở từng vạch: 0 · 50 · 100 · 150 · 200 m
        (bước là số tròn 1–2–5 ×10^k, chọn sao cho cả thước dài khoảng 44mm trên giấy) */
-    const buocMax = 0.011 * N;                       /* 1 bước ~ 11mm giấy */
+    const k = heSo();
+    const buocMax = 0.011 * N * k;                   /* 1 bước ~ 11mm giấy (khổ to thì thước dài theo) */
     const p = Math.pow(10, Math.floor(Math.log10(buocMax)));
     const b = [5, 2, 1].map((k) => k * p).find((v) => v <= buocMax) || p;
-    const mm = b / N * 1000;                         /* chiều dài 1 bước trên giấy, mm */
+    const mm = b / N * 1000 / k;                     /* 1 đơn vị trong SVG = k mm trên giấy, nên chia lại cho k */
     const km = b * 4 >= 1000;
     const nhan = (v) => (km ? fmt(v / 1000, v % 1000 ? 1 : 0) : fmt(v));
     let s = '';
@@ -5866,7 +6124,9 @@ body.bv-on { overflow: hidden; }
        Mục nào không có gì trong khung thì không in. */
     const MUC = { qhc: 'Quy hoạch chung', pk: 'Quy hoạch phân khu', ct: 'Quy hoạch chi tiết', tmb: 'Quy hoạch tổng mặt bằng' };
     const phan = { qhc: '', pk: '', ct: '', tmb: '' };
-    const dong = (ico, ten, em) => '<div class="bv-d">' + ico + '<span>' + E(ten) + '</span>' + (em ? '<em>' + em + '</em>' : '') + '</div>';
+    /* ký hiệu vẽ sẵn ở cỡ mm của khổ A3 -> nhân theo hệ số khổ giấy cho khớp cỡ chữ */
+  const scSvg = (s) => String(s).replace(/(width|height)="([\d.]+)mm"/g, (m, a, v) => a + '="' + (+v * heSo()).toFixed(2) + 'mm"');
+  const dong = (ico, ten, em) => '<div class="bv-d">' + scSvg(ico) + '<span>' + E(ten) + '</span>' + (em ? '<em>' + em + '</em>' : '') + '</div>';
     /* --- QHC: lớp sử dụng đất (pmtiles) --- */
     if (kh.dat.size) {
       const theo = {};
@@ -6152,7 +6412,7 @@ body.bv-on { overflow: hidden; }
       pm: [g.LM.sdd, g.LM.dn, g.LM.gtl].filter(Boolean).map((l) => ({ l, dpr: l.devicePixelRatio, ts: l.tileSize }))
     };
     document.body.classList.add('bv-on');
-    datKhoGiay(!document.getElementById('bvTo').classList.contains('doc'));
+    datKhoGiay();
     document.getElementById('bvBd').insertBefore(leaf, document.getElementById('bvBd').firstChild);
     m.options.zoomSnap = 0;                                  /* không có dòng này thì zoom bị làm tròn về bội số 0,5 */
     m._fadeAnimated = false;                                 /* in lúc ô ảnh đang mờ dần -> bản in nhạt + lộ mạch */
