@@ -1520,6 +1520,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .mt-lbl { display: none; background: rgba(255,255,255,.88) !important; border: 0 !important; box-shadow: none !important; padding: 0 3px !important; font: 700 10.5px 'Inter', sans-serif; color: #13233f; border-radius: 3px; }
   .mt-lbl::before { display: none !important; }
   .mt-lbl-on .mt-lbl { display: block; }
+  /* nhãn tên Depot: vùng to nên hiện sớm hơn nhãn ga (zoom ≥ 12) — anh yêu cầu 03/12 */
+  .dp-lbl { display: none; background: rgba(255,255,255,.82) !important; border: 0 !important; box-shadow: none !important; padding: 0 3px !important; font: 700 10px 'Inter', sans-serif; color: #1f2937; border-radius: 3px; white-space: nowrap; }
+  .dp-lbl::before { display: none !important; }
+  .dp-lbl-on .dp-lbl { display: block; }
   .mt-md { max-width: 640px; }
   .mt-md textarea.mt-ta { min-height: 56px; }
   .mt-md input[type=color] { height: 40px; padding: 3px; }
@@ -3620,6 +3624,7 @@ const METRO = (() => {
     Object.values(S.grp).forEach((x) => { x.vien.setStyle({ weight: wOf(z) + 2.5 }); x.tim.setStyle({ weight: wOf(z) }); x.gas.forEach((m) => m.setRadius(rOf(z))); });
     (S.mlLines || []).forEach((l) => l.setStyle({ weight: mlW(z), opacity: mlOpOf() }));
     S.map.getContainer().classList.toggle('mt-lbl-on', S.lbl && z >= 14);
+    S.map.getContainer().classList.toggle('dp-lbl-on', S.dpOn && z >= 12);
   }
   function ve() {
     if (!S.map || !S.data) return;
@@ -3663,6 +3668,11 @@ const METRO = (() => {
       pg.bindTooltip(E(d.ten), { sticky: true, className: 'mp-tip' });
       pg.bindPopup('<b>' + E(d.ten) + '</b><div class="k">Depot đường sắt đô thị — vùng theo bản vẽ MLDS 11.8' + (d.khoangCachNhan != null ? ' (nhãn cách tâm vùng ' + so(d.khoangCachNhan, 0) + ' m)' : '') + '</div>', { className: 'mp-sdd-pop', maxWidth: 280 });
       ds.push(pg);
+      if (d.ten && d.ll) {   /* nhãn tên đặt ở điểm nhãn của bản vẽ, hiện từ zoom 12 (CSS .dp-lbl) */
+        const lb = L.marker([d.ll[1], d.ll[0]], Object.assign({ icon: L.divIcon({ className: 'dp-pin', html: '', iconSize: [0, 0] }), interactive: false, keyboard: false }, o));
+        lb.bindTooltip(E(d.ten), { permanent: true, direction: 'center', className: 'dp-lbl', interactive: false });
+        ds.push(lb);
+      }
     });
     if (ds.length) S.mlGrp = L.layerGroup(ds).addTo(S.map);
   }
@@ -3697,6 +3707,7 @@ const METRO = (() => {
     todVung().forEach((v) => {
       const pg = L.polygon((v.g || []).map((c) => [c[1], c[0]]), Object.assign({ color: '#b45309', weight: 1.4, fillColor: '#f59e0b', fillOpacity: 0.12, dashArray: '5 3' }, o));
       pg.bindTooltip(E(v.ten || 'Phạm vi TOD'), { sticky: true, className: 'mp-tip' });
+      pg._bvTodV = true;   /* bảng ký hiệu bản vẽ A3 */
       ds.push(pg);
     });
     todList().forEach((t0) => {
@@ -3709,6 +3720,7 @@ const METRO = (() => {
       m.bindTooltip(E(t.ten || t.id) + (t.cap ? ' · ' + E(t.cap) : ''), { sticky: true, className: 'mp-tip' });
       m.on('click', () => moTod(t0.id));
       m._todId = t0.id;
+      m._bvTod = { cap: t.cap || '', mau: c, bk: +t.bk || 0, bkTrong: +t.bkTrong || 0 };   /* bảng ký hiệu bản vẽ A3: cấp TOD + bán kính */
       ds.push(m);
     });
     if (ds.length) { S.todGrp = L.layerGroup(ds).addTo(S.map); }
@@ -3782,7 +3794,7 @@ const METRO = (() => {
       else if (x.id === 'mtLbl') { S.lbl = x.checked; ls('mtLbl', S.lbl); zoomStyle(); }
       else if (x.id === 'todOn') { S.todOn = x.checked; ls('todOn', S.todOn); veTod(); }
       else if (x.id === 'mlOn') { S.mlOn = x.checked; ls('mlOn', S.mlOn); veMl(); }
-      else if (x.id === 'dpOn') { S.dpOn = x.checked; ls('dpOn', S.dpOn); veMl(); }
+      else if (x.id === 'dpOn') { S.dpOn = x.checked; ls('dpOn', S.dpOn); veMl(); zoomStyle(); }
       else if (x.id === 'todOp') { S.todOp = +x.value; ls('todOp', S.todOp); const v = P.querySelector('#todOpV'); if (v) v.textContent = S.todOp + '%'; veTod(); }
       else if (x.id === 'mlOp') { S.mlOp = +x.value; ls('mlOp', S.mlOp); const v = P.querySelector('#mlOpV'); if (v) v.textContent = S.mlOp + '%'; zoomStyle(); }
       else if (x.dataset && x.dataset.mt) { if (x.checked) delete S.off[x.dataset.mt]; else S.off[x.dataset.mt] = 1; ls('mtOff', S.off); ve(); }
@@ -5758,7 +5770,7 @@ body.bv-on { overflow: hidden; }
 
   function gomKyHieu() {
     const g = LG(), LM = g && g.LM, m = MAP();
-    const kh = { dat: new Map(), gt: new Map(), pk: new Map(), ct: new Map(), mt: new Map(), nguon: [], ga: false, mtGa: false, dp: false, pj: null };
+    const kh = { dat: new Map(), gt: new Map(), pk: new Map(), ct: new Map(), mt: new Map(), tod: new Map(), nguon: [], ga: false, mtGa: false, dp: false, todV: false, pj: null };
     if (!m) return kh;
 
     /* 1) QH sử dụng đất (Hà Nội + Đà Nẵng) — tôn trọng đúng các lớp anh đang bật/tắt */
@@ -5795,6 +5807,16 @@ body.bv-on { overflow: hidden; }
       if (l._bvMt) { if (trongKhung(l, b) && !kh.mt.has(l._bvMt.ten)) kh.mt.set(l._bvMt.ten, { ten: l._bvMt.ten, c: l._bvMt.mau }); return; }
       if (l._mtG) { if (!kh.mtGa && trongKhung(l, b)) kh.mtGa = true; return; }
       if (l._bvDp) { if (!kh.dp && trongKhung(l, b)) kh.dp = true; return; }
+      /* 6) Hệ thống TOD: gom theo cấp, giữ dải bán kính thực tế của các nút nằm trong khung */
+      if (l._bvTod) {
+        if (!trongKhung(l, b)) return;
+        const t = l._bvTod, k = t.cap || 'TOD';
+        const o = kh.tod.get(k) || { cap: k, c: t.mau, n: 0, bk: new Set(), bkTrong: new Set() };
+        o.n++; if (t.bk > 0) o.bk.add(t.bk); if (t.bkTrong > 0) o.bkTrong.add(t.bkTrong);
+        kh.tod.set(k, o);
+        return;
+      }
+      if (l._bvTodV) { if (!kh.todV && trongKhung(l, b)) kh.todV = true; return; }
       const f = l.feature;
       if (!f || !f.properties) return;
       if (!trongKhung(l, b)) return;
@@ -5829,6 +5851,9 @@ body.bv-on { overflow: hidden; }
   const RG = (c, dash) => '<svg width="5mm" height="2.6mm" viewBox="0 0 10 7"><rect x="0.6" y="0.6" width="8.8" height="5.8" fill="' + E(c) + '" fill-opacity="0.14" stroke="' + E(c) + '" stroke-width="1.1"' + (dash ? ' stroke-dasharray="2.4 1.4"' : '') + '/></svg>';
   const GA = '<svg width="5mm" height="2.6mm" viewBox="0 0 10 7"><circle cx="5" cy="3.5" r="2.4" fill="#fff" stroke="#13233f" stroke-width="1"/></svg>';
   const DP = '<svg width="5mm" height="2.6mm" viewBox="0 0 10 7"><rect x="0.6" y="0.6" width="8.8" height="5.8" fill="#fff" stroke="#1f2937" stroke-width="0.9" stroke-dasharray="1.6 1"/></svg>';
+  /* TOD: vòng dải bán kính + chấm tâm, đúng cách vẽ trên bản đồ (vòng ngoài nét liền, vòng trong nét đứt) */
+  const TOD = (c) => '<svg width="5mm" height="2.6mm" viewBox="0 0 10 7"><circle cx="5" cy="3.5" r="3.1" fill="' + E(c) + '" fill-opacity="0.16" stroke="' + E(c) + '" stroke-width="0.7"/><circle cx="5" cy="3.5" r="2" fill="none" stroke="' + E(c) + '" stroke-width="0.5" stroke-dasharray="1.2 0.9"/><circle cx="5" cy="3.5" r="1.1" fill="' + E(c) + '" stroke="#fff" stroke-width="0.6"/></svg>';
+  const TODV = '<svg width="5mm" height="2.6mm" viewBox="0 0 10 7"><rect x="0.6" y="0.6" width="8.8" height="5.8" fill="#f59e0b" fill-opacity="0.14" stroke="#b45309" stroke-width="0.9" stroke-dasharray="1.8 1.1"/></svg>';
   const THUTU_GT = ['cao tốc', 'trục chính', 'liên khu vực', 'đường tỉnh'];
   const soTuyen = (t) => { const x = String(t).match(/\d+/); return x ? +x[0] : 999; };
   const thuTuGt = (t) => { const i = THUTU_GT.findIndex((k) => t.toLowerCase().indexOf(k) >= 0); return i < 0 ? 9 : i; };
@@ -5875,6 +5900,19 @@ body.bv-on { overflow: hidden; }
         .forEach((o) => { phan.qhc += dong(V(o.c), o.ten); });
       if (kh.mtGa) phan.qhc += dong(GA, 'Ga');
       if (kh.dp) phan.qhc += dong(DP, 'Depot');
+    }
+    /* --- QHC: hệ thống TOD — mỗi cấp một dòng, ghi rõ bán kính dải đang vẽ (anh yêu cầu 03/12) --- */
+    if (kh.tod.size || kh.todV) {
+      phan.qhc += '<div class="bv-nh">Hệ thống TOD</div>';
+      const bkTxt = (s) => [...s].sort((a, b) => a - b).map((v) => fmt(v, 0)).join(' / ');
+      [...kh.tod.values()]
+        .sort((a, c) => (Math.max(0, ...c.bk) - Math.max(0, ...a.bk)) || a.cap.localeCompare(c.cap, 'vi'))
+        .forEach((o) => {
+          const r = o.bk.size ? bkTxt(o.bk) + ' m' : '';
+          const rt = o.bkTrong.size ? ' (vòng trong ' + bkTxt(o.bkTrong) + ' m)' : '';
+          phan.qhc += dong(TOD(o.c), o.cap + (r ? ' — bán kính ' + r + rt : ''), o.n + ' nút');
+        });
+      if (kh.todV) phan.qhc += dong(TODV, 'Phạm vi TOD theo bản vẽ');
     }
     /* --- QHC: ranh phân khu (lớp pkPane) --- */
     if (kh.pk.size) {
