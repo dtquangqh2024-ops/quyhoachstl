@@ -3269,9 +3269,9 @@ const GPK = (() => {
     'ChucNangSuDungDat_A': { n: 'Chức năng sử dụng đất', z: 10, fillBy: 1 },
     'MangLuoiGiaoThongDuongBo_A': { n: 'Giao thông (mặt)', z: 12, st: { color: '#9ca3af', weight: 0.6, fillColor: '#e5e2db', fillOpacity: 0.85 } },
     'MangLuoiGiaoThongDuongBo_L': { n: 'Tim đường', z: 60, st: { color: '#c80000', weight: 1, dashArray: '10 3 2 3' } },
-    'BoViaDaiPhanCach_L': { n: 'Bó vỉa, dải phân cách', z: 55, st: { color: '#505050', weight: 1 } },
-    'ChiGioiXayDung_L': { n: 'Chỉ giới xây dựng', z: 62, st: { color: '#2060c0', weight: 1.4, dashArray: '4 3' } },
-    'ChiGioiDuongDo_L': { n: 'Chỉ giới đường đỏ', z: 63, st: { color: '#e60000', weight: 1.6 } },
+    'BoViaDaiPhanCach_L': { n: 'Bó vỉa, dải phân cách', z: 55, zMin: 15, st: { color: '#505050', weight: 1 } },
+    'ChiGioiXayDung_L': { n: 'Chỉ giới xây dựng', z: 62, zMin: 15, st: { color: '#2060c0', weight: 1.4, dashArray: '4 3' } },
+    'ChiGioiDuongDo_L': { n: 'Chỉ giới đường đỏ', z: 63, zMin: 15, st: { color: '#e60000', weight: 1.6 } },
     'RanhGioiHanhChinh_L': { n: 'Ranh giới hành chính', z: 80, st: { color: '#7f3fbf', weight: 2, dashArray: '10 4 2 4' } },
     'CongTrinh_A': { n: 'Công trình', z: 30, st: { color: '#808080', weight: 0.8, fillColor: '#d9d9d9', fillOpacity: 0.9 } },
     'CayXanh_P': { n: 'Cây xanh', z: 70, pt: '#16a34a', r: 2.5 },
@@ -3298,6 +3298,7 @@ const GPK = (() => {
     const b0 = goc(l.k), b = DEF[b0] ? b0 : /ranhgioi(lap)?quyhoach|ranhquyhoach|rglapqh/.test(kd) ? 'RanhGioiQuyHoach_A' : /phankhu/.test(kd) && /ranh/.test(kd) ? 'PhanKhuQuyHoach_A' : /chucnangsudungdat|sudungdat/.test(kd) && l.t !== 'L' && l.t !== 'P' ? 'ChucNangSuDungDat_A' : /chigioiduongdo/.test(kd) ? 'ChiGioiDuongDo_L' : /chigioixaydung/.test(kd) ? 'ChiGioiXayDung_L' : /bovia/.test(kd) ? 'BoViaDaiPhanCach_L' : /timduong/.test(kd) ? 'MangLuoiGiaoThongDuongBo_L' : b0;
     const d = Object.assign({}, DEF[b] || {}), k = fromKieu(l.s, l.t);
     if (k) { Object.keys(k).forEach((x) => { if (k[x] != null) d[x] = k[x]; }); }
+    if (DEF[b] && DEF[b].zMin) d.zMin = DEF[b].zMin;   /* bảng kiểu trong GPKG không có mức phóng, giữ lại của DEF */
     if (/RanhGioiQuyHoach|PhanKhuQuyHoach|PhanOQuyHoach/.test(b)) { d.edge = 1; d.st = Object.assign({}, d.st, { fill: false }); }
     /* Lo dat luon to theo chuc nang va bam xem thong tin, ke ca GPKG cu ghi kieu_hien_thi = 'vung' khong nen (CAD2HoSoGIS 2.0 truoc 23/11) */
     if (b === 'ChucNangSuDungDat_A' && l.t === 'A') { d.fillBy = 1; d.edge = 0; delete d.st; d.z = 10; }
@@ -3401,8 +3402,11 @@ const GPK = (() => {
     });
   }
   function draw(rec, c) {
+    const z = S.map ? S.map.getZoom() : 99;
     c.layers.forEach((x) => {
-      const want = S.shown[rec.id] && x.on;
+      /* lớp nét chi tiết (chỉ giới, bó vỉa) chỉ vẽ khi phóng đủ gần: đồ án nhiều nghìn nét
+         (E4: 1.337 chỉ giới + 2.919 bó vỉa) vẽ ở mức tổng thể sẽ phủ kín, che hết màu lô đất */
+      const want = S.shown[rec.id] && x.on && (!x.d.zMin || z >= x.d.zMin);
       if (want && !x.gj) x.gj = build(rec, x.l);
       if (x.gj) { if (want && !S.map.hasLayer(x.gj)) x.gj.addTo(S.map); if (!want && S.map.hasLayer(x.gj)) S.map.removeLayer(x.gj); }
     });
@@ -3418,7 +3422,8 @@ const GPK = (() => {
     const body = S.err ? '<div class="gp-note">' + E(S.err) + '</div>' : !ds.length ? '<div class="gp-note">' + (S.loading ? 'Loading…' : pk ? 'Chưa có QHPK nạp từ GPKG.' : kd === 'tmb' ? 'Chưa có QH tổng mặt bằng nạp từ GPKG.' : 'No project layers yet.') + '</div>' :
       ds.map((r) => {
         const c = S.cache[r.id], on = !!S.shown[r.id];
-        const li = (x, i) => '<label><input type="checkbox" data-i="' + i + '"' + (x.on ? ' checked' : '') + '> ' + E(x.d.n) + ' <small>' + x.l.n + '</small></label>';
+        const zNay = S.map ? S.map.getZoom() : 99;
+        const li = (x, i) => '<label' + (x.d.zMin && zNay < x.d.zMin ? ' style="opacity:.55"' : '') + '><input type="checkbox" data-i="' + i + '"' + (x.on ? ' checked' : '') + '> ' + E(x.d.n) + ' <small>' + x.l.n + (x.d.zMin ? ' · từ mức ' + x.d.zMin : '') + '</small></label>';
         /* danh sach lop: lop tren cung (ranh) dau tien, giong thu tu nhin tren ban do */
         const ds = c ? c.layers.map((x, i) => [x, i]).reverse() : [], chinh = ds.filter(([x]) => x.d.on), khac = ds.filter(([x]) => !x.d.on);
         /* danh sách phường/xã của đồ án: tắt/bật chức năng SDĐ theo từng phường */
@@ -3458,7 +3463,11 @@ const GPK = (() => {
     const hct = panel.querySelector('.lv-ct') || panel.querySelector('.mp-sdd-in') || panel, hpk = panel.querySelector('.lv-pk-gp'), htmb = panel.querySelector('.lv-tmb'), hqhc = panel.querySelector('.lv-qhc-gp');
     let moi = false;
     [[hct, 'ct'], [hpk, 'pk'], [htmb, 'tmb'], [hqhc, 'qhc']].forEach(([h, k]) => { if (h && !h.querySelector('.mp-gpk')) { mountRoot(h, k); moi = true; } });
-    if (first) { const zf = () => map.getZoom() >= 17; const lz = () => map.getContainer().classList.toggle('gpk-lbl-on', zf()); map.on('zoomend', lz); lz(); }
+    if (first) { const zf = () => map.getZoom() >= 17; const lz = () => map.getContainer().classList.toggle('gpk-lbl-on', zf()); map.on('zoomend', lz); lz();
+      map.on('zoomend', () => { let doi = false;
+        S.list.forEach((r) => { const c = S.cache[r.id]; if (!c || !S.shown[r.id]) return;
+          if (c.layers.some((x) => x.d.zMin)) { draw(r, c); apPhuong(r, c); doi = true; } });
+        if (doi) render(); }); }
     if (moi) reload();
   }
   function mountRoot(host, kind) {
