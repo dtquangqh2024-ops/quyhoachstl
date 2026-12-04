@@ -3401,14 +3401,26 @@ const GPK = (() => {
       });
     });
   }
+  /* Lớp nét dày (tim đường, chỉ giới…) ở mức phóng xa thì các nét sát nhau nhoè thành một mảng
+     đặc, che hết màu lô đất — E4 có 1.027 tim đường đỏ #C80000 nên cả bản vẽ "đỏ quạch".
+     Không đổi màu của anh, chỉ cho nhạt bớt khi phóng xa rồi đậm lại khi phóng gần. */
+  const DAY = 300;
+  function moNet(x, z) {
+    if (!x.gj || !x.st0) return;
+    const day = x.l.t === 'L' && x.l.f.length >= DAY;
+    const op = !day ? 1 : z >= 15 ? 1 : z >= 13 ? 0.55 : 0.32;
+    if (x.opNay === op) return;
+    x.opNay = op;
+    try { x.gj.setStyle({ opacity: op * (x.st0.opacity == null ? 1 : x.st0.opacity) }); } catch (e) { /* bỏ qua */ }
+  }
   function draw(rec, c) {
     const z = S.map ? S.map.getZoom() : 99;
     c.layers.forEach((x) => {
       /* lớp nét chi tiết (chỉ giới, bó vỉa) chỉ vẽ khi phóng đủ gần: đồ án nhiều nghìn nét
          (E4: 1.337 chỉ giới + 2.919 bó vỉa) vẽ ở mức tổng thể sẽ phủ kín, che hết màu lô đất */
       const want = S.shown[rec.id] && x.on && (!x.d.zMin || z >= x.d.zMin);
-      if (want && !x.gj) x.gj = build(rec, x.l);
-      if (x.gj) { if (want && !S.map.hasLayer(x.gj)) x.gj.addTo(S.map); if (!want && S.map.hasLayer(x.gj)) S.map.removeLayer(x.gj); }
+      if (want && !x.gj) { x.gj = build(rec, x.l); x.st0 = x.d.st || {}; }
+      if (x.gj) { if (want && !S.map.hasLayer(x.gj)) x.gj.addTo(S.map); if (!want && S.map.hasLayer(x.gj)) S.map.removeLayer(x.gj); moNet(x, z); }
     });
     c.layers.forEach((x) => { if (x.gj && S.map.hasLayer(x.gj)) x.gj.bringToFront(); });
   }
@@ -3466,7 +3478,7 @@ const GPK = (() => {
     if (first) { const zf = () => map.getZoom() >= 17; const lz = () => map.getContainer().classList.toggle('gpk-lbl-on', zf()); map.on('zoomend', lz); lz();
       map.on('zoomend', () => { let doi = false;
         S.list.forEach((r) => { const c = S.cache[r.id]; if (!c || !S.shown[r.id]) return;
-          if (c.layers.some((x) => x.d.zMin)) { draw(r, c); apPhuong(r, c); doi = true; } });
+          draw(r, c); apPhuong(r, c); if (c.layers.some((x) => x.d.zMin)) doi = true; });
         if (doi) render(); }); }
     if (moi) reload();
   }
