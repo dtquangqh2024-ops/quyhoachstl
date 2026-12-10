@@ -1307,6 +1307,88 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .leaflet-bottom.leaflet-left .leaflet-control-scale { margin-bottom: 4px; }
   .leaflet-control-scale-line { background: rgba(255,255,255,.88); color: #1d2b44; font-weight: 600; border-color: #1d2b44; }
   #mpLeaf { height: 68vh; min-height: 380px; background: #dfe7f1; z-index: 0; }
+  /* ---- Tổng kết tháng (10/12/2026) ---- */
+  .tk-overlay { display: none; position: fixed; inset: 0; z-index: 4000; background: rgba(18, 22, 30, .45); overflow: auto; padding: 18px 12px; }
+  body.tk-open { overflow: hidden; }
+  .tk-khung { max-width: 1120px; margin: 0 auto; background: var(--card, #fff); border-radius: 12px; box-shadow: 0 18px 48px rgba(0, 0, 0, .28); overflow: hidden; }
+  .tk-thanh { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 10px 14px; border-bottom: 1px solid var(--line, #e3e7ee); position: sticky; top: 0; background: var(--card, #fff); z-index: 2; }
+  .tk-thanh b { font-size: 14px; margin-right: 4px; }
+  .tk-thanh label { font-size: 12.5px; color: var(--muted, #6b7688); display: inline-flex; gap: 4px; align-items: center; }
+  .tk-thanh select, .tk-thanh button { font: inherit; font-size: 12.5px; padding: 4px 9px; border: 1px solid var(--line, #e3e7ee); border-radius: 7px; background: var(--card, #fff); color: inherit; cursor: pointer; }
+  .tk-thanh button:hover { background: rgba(26, 115, 232, .07); }
+  .tk-thanh button.on { background: rgba(26, 115, 232, .12); border-color: rgba(26, 115, 232, .45); }
+  .tk-thanh .tk-dong { margin-left: auto; }
+  .tk-than { padding: 16px 18px 22px; }
+  .tk-giay { color: #16191f; }
+  .tk-dau { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 2.5px solid #16191f; padding-bottom: 10px; flex-wrap: wrap; }
+  .tk-dau h2 { margin: 0; font-size: 26px; letter-spacing: -.01em; }
+  .tk-phu { font-size: 12.5px; color: var(--muted, #6b7688); margin-top: 4px; }
+  .tk-dem { display: flex; gap: 26px; }
+  .tk-dem div { text-align: right; }
+  .tk-dem b { display: block; font-size: 26px; line-height: 1.1; }
+  .tk-dem span { font-size: 10px; letter-spacing: .08em; color: var(--muted, #6b7688); }
+  .tk-bang { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  .tk-bang thead th { text-align: left; font-size: 10.5px; letter-spacing: .08em; color: var(--muted, #6b7688); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--line, #e3e7ee); }
+  .tk-bang td, .tk-bang th { vertical-align: top; padding: 11px 10px; font-size: 13px; line-height: 1.5; }
+  .tk-bang tbody tr + tr td, .tk-bang tbody tr + tr th { border-top: 1px solid var(--line, #e3e7ee); }
+  .tk-tinh { width: 128px; text-align: left; border-right: 1px solid var(--line, #e3e7ee); }
+  .tk-tinh b { display: block; font-size: 15px; }
+  .tk-tinh span { font-size: 10.5px; letter-spacing: .05em; color: var(--muted, #6b7688); }
+  .tk-stt { width: 24px; color: var(--muted, #6b7688); font-size: 11px; }
+  .tk-nhom { width: 190px; font-weight: 600; }
+  .tk-dacol { width: 190px; font-weight: 600; }
+  .tk-da { display: flex; gap: 4px; align-items: baseline; }
+  .tk-doi { border: 0; background: transparent; cursor: pointer; color: var(--muted, #6b7688); font-size: 11px; padding: 0 2px; }
+  .tk-doi:hover { color: #1a73e8; }
+  .tk-nd { color: #333a45; }
+  .tk-chan { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 14px; padding-top: 8px; border-top: 1px solid var(--line, #e3e7ee); font-size: 11px; color: var(--muted, #6b7688); }
+  .tk-loi { padding: 20px; color: #b3261e; }
+  .tk-kho { display: flex; flex-direction: column; gap: 6px; }
+  .tk-khoi { display: flex; gap: 6px; }
+  .tk-xem { flex: 1; text-align: left; font: inherit; font-size: 13px; padding: 8px 10px; border: 1px solid var(--line, #e3e7ee); border-radius: 8px; background: var(--card, #fff); color: inherit; cursor: pointer; }
+  .tk-xem:hover { background: rgba(26, 115, 232, .07); }
+  .tk-xoa { border: 1px solid var(--line, #e3e7ee); border-radius: 8px; background: var(--card, #fff); color: var(--muted, #6b7688); cursor: pointer; padding: 0 10px; }
+  .tk-trong { color: var(--muted, #6b7688); font-size: 13px; padding: 8px 2px; }
+  .tk-dangxem { background: #fff8e6; border: 1px solid #f0dca8; color: #7a5a12; border-radius: 8px; padding: 7px 10px; font-size: 12.5px; margin-bottom: 10px; }
+  @media (max-width: 760px) {
+    .tk-dem { gap: 16px; }
+    .tk-dau h2 { font-size: 20px; }
+    .tk-bang td, .tk-bang th { padding: 8px 6px; font-size: 12.5px; }
+    .tk-tinh { width: 86px; }
+    .tk-nhom, .tk-dacol { width: auto; }
+  }
+  @media print {
+    body.tk-open > *:not(.tk-overlay) { display: none !important; }
+    .tk-overlay { position: static; background: #fff; padding: 0; overflow: visible; }
+    .tk-khung { box-shadow: none; max-width: none; }
+    .tk-thanh, .tk-doi { display: none !important; }
+    .tk-than { padding: 0; }
+    .tk-bang tbody tr { break-inside: avoid; }
+  }
+  /* ---- hết khối tổng kết tháng ---- */
+  /* ---- Định vị · Chỉ đường · Tìm tên đường (10/12/2026) ---- */
+  .mp-locdot i { display: block; width: 14px; height: 14px; margin: 2px; border-radius: 50%; background: #1a73e8; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .25); }
+  .mp-locctl a.on { color: #1a73e8; }
+  .mp-locctl a.lock { color: #1a73e8; opacity: .62; }
+  .mp-locwrap { position: relative; }
+  .mp-loctip { position: absolute; right: 38px; bottom: 0; width: 230px; background: var(--card, #fff); color: var(--muted, #6b7688); border: 1px solid var(--line, #e3e7ee); border-radius: 8px; padding: 6px 9px; font-size: 12px; line-height: 1.45; box-shadow: 0 2px 10px rgba(0, 0, 0, .12); }
+  .mp-findwrap { position: relative; }
+  .mp-findbox { display: none; position: absolute; left: 0; top: 0; width: min(76vw, 330px); background: var(--card, #fff); border: 1px solid var(--line, #e3e7ee); border-radius: 8px; box-shadow: 0 4px 16px rgba(0, 0, 0, .16); overflow: hidden; }
+  .mp-findwrap.open .mp-findbox { display: block; }
+  .mp-findwrap.open .mp-findbtn { display: none; }
+  .mp-findbox input { width: 100%; box-sizing: border-box; border: 0; border-bottom: 1px solid var(--line, #e3e7ee); padding: 9px 10px; font: inherit; font-size: 14px; outline: 0; background: transparent; color: inherit; }
+  .mp-findres { max-height: 46vh; overflow: auto; -webkit-overflow-scrolling: touch; }
+  .mp-findgrp { padding: 6px 10px 2px; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted, #6b7688); }
+  .mp-findrow { display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 7px 10px; font: inherit; cursor: pointer; color: inherit; }
+  .mp-findrow:hover, .mp-findrow:focus { background: rgba(26, 115, 232, .08); }
+  .mp-findrow b { display: block; font-size: 13.5px; font-weight: 600; }
+  .mp-findrow span { display: block; font-size: 12px; color: var(--muted, #6b7688); }
+  .mp-findhint { padding: 7px 10px; font-size: 12px; line-height: 1.5; color: var(--muted, #6b7688); }
+  .mp-findhint.err { color: #b3261e; }
+  .mp-findsrc { padding: 6px 10px 8px; font-size: 11px; color: var(--muted, #6b7688); border-top: 1px solid var(--line, #e3e7ee); }
+  .mp-findpin i { display: block; width: 12px; height: 12px; margin: 2px; border-radius: 50%; background: #d93025; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .3); }
+  a.drawing-btn { text-decoration: none; display: inline-flex; align-items: center; }
+  /* ---- hết khối định vị/tìm đường ---- */
   .mp-tip.leaflet-tooltip { font-size: 11.5px; font-weight: 700; color: #1f2a3d; background: rgba(255,255,255,.92); border: 0; box-shadow: 0 1px 3px rgba(0,0,0,.3); padding: 2px 6px; }
   .mp-lblonly span { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-size: 11.5px; font-weight: 700; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; pointer-events: none; }
   .mp-pinwrap, .mp-clwrap { background: none; border: 0; }
@@ -2067,6 +2149,7 @@ nav.main-tabs { top: var(--hh, 0px) !important; z-index: 29; }
 <div class="view-toggle" style="max-width: var(--page-w);margin:0 auto 10px;padding:0 16px;display:flex;gap:6px;">
   <button class="chip active" id="viewCardBtn">▦ Card</button>
   <button class="chip" id="viewTableBtn">☰ Table</button>
+  <button class="chip" id="tkBtn" style="margin-left:auto">📋 Tổng kết tháng</button>
 </div>
 
 <div class="loading-state" id="loadingState">Loading data from Google Sheets...</div>
@@ -3148,6 +3231,274 @@ setInterval(() => { if (!SHARE_ID && AUTH.team()) loadData(false); }, 300000);
   });
   refreshAdminUi();
   ADM.check();
+})();
+</script>
+<script>
+/* ===== TỔNG KẾT THÁNG (10/12/2026) — gom nhật ký nhiều tuần thành 1 bảng: địa phương → nhóm việc → dự án.
+   Bấm nút "Tổng kết tháng" mới chạy. Báo cáo lập xong lưu lại được để mở lại sau.
+   Sửa 10/12 sau review Gemini: chống báo cáo cũ hỏng, báo thật khi localStorage đầy, khoá nút ✎ khi
+   xem bản đã lưu, khớp từ khoá theo cả từ (tránh "yêu cầu"/"cơ cấu" rơi vào nhóm Hạ tầng BT). ===== */
+(function () {
+  'use strict';
+  const LS_LUU = 'tkBaoCao';      // các báo cáo đã lưu
+  const LS_TAY = 'tkNhomTay';     // nhóm việc anh tự xếp cho từng dự án (nhớ cho lần sau)
+  const MAX_LUU = 24;
+
+  /* Bảng từ khoá xếp nhóm việc — dựng theo bảng mẫu 09/11–13/12/2026.
+     Khớp theo CẢ TỪ (không khớp giữa từ) nên "bt" không dính "btct", "cau" không dính "yêu cầu".
+     Luật nào khớp trước thì lấy; không khớp luật nào thì vào "Việc khác". Sửa bảng này là đổi cách gom. */
+  const LUAT = [
+    { ten: 'Triển khai QH 1/500 theo QHPK mới', kw: ['1/500', 'qhpk moi', 'chuan hoa ho so', 'ranh gioi moi'] },
+    { ten: 'Nghiên cứu theo hướng NOCT', kw: ['noct'] },
+    { ten: 'ĐCCB QHC – nghiên cứu concept', kw: ['dccb', 'concept'] },
+    { ten: 'NOXH / NOTM', kw: ['noxh', 'notm'] },
+    { ten: 'Nghiên cứu KĐT đa mục tiêu / quy mô lớn', kw: ['da muc tieu', 'quy mo lon'] },
+    { ten: 'Điều chỉnh SDĐ – cân lại chỉ tiêu', kw: ['dieu chinh sdd', 'can lai chi tieu', 'dieu chinh phuong an sdd', 'chi tieu moi'] },
+    { ten: 'Hạ tầng BT', kw: ['bt', 'mat cat tuyen'] },
+    { ten: 'QHTMB – xin ý kiến, phát hành hồ sơ', kw: ['qhtmb', 'xin y kien', 'phat hanh', 'xuat ban'] },
+    { ten: 'QHCT – hoàn thiện, giải trình', kw: ['giai trinh', 'hoan thien ho so', 'qhct'] },
+    { ten: 'Khu đô thị', kw: ['kdt', 'khu do thi'] },
+    { ten: 'Mới nhận – nghiên cứu phương án', kw: ['nhan ranh gioi', 'moi nhan', 'bat dau nghien cuu'] }
+  ];
+  const KHAC = 'Việc khác';
+  const kd = (s) => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z0-9/]+/g, ' ').trim();
+  /* khớp theo cả từ: " yeu cau " không chứa cụm " bt " */
+  const khop = (hay, kw) => (' ' + hay + ' ').indexOf(' ' + kw + ' ') >= 0 || hay.indexOf(kw + ' ') === 0 || hay.indexOf(kw) === 0;
+  const E = (s) => (typeof escapeHtml === 'function' ? escapeHtml(s)
+    : String(s == null ? '' : s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])));
+  const SO = (v) => (typeof v === 'number' && isFinite(v) ? v : 0);
+  const thuHai = (d) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+  const dmy = (d) => (d instanceof Date && !isNaN(d)) ? String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear() : '—';
+  const dm = (d) => dmy(d).slice(0, 5);
+  const lsGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return (v && typeof v === 'object') ? v : d; } catch (e) { return d; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };   // trả về false khi hết chỗ / bị chặn
+  const dsLuu = () => { const v = lsGet(LS_LUU, []); return Array.isArray(v) ? v.filter(hopLe) : []; };
+  /* báo cáo lưu từ bản mã cũ có thể thiếu trường: lọc bỏ để không vỡ giao diện */
+  const hopLe = (b) => !!(b && b.dem && Array.isArray(b.tinhs) && b.den);
+
+  function tinhCua(d) {
+    const p = (typeof window.resolveProv === 'function') ? window.resolveProv(d.diadiem) : null;
+    return (p && p.name) || String(d.diadiem || '').trim() || 'Chưa rõ địa phương';
+  }
+  function nhomCua(d, noidung, tay) {
+    const t = tay[kd(d.ten)];
+    if (t) return t;
+    const hay = kd(d.ten + ' ' + (d.theloai || '') + ' ' + noidung);
+    for (const l of LUAT) { for (const k of l.kw) { if (khop(hay, k)) return l.ten; } }
+    return KHAC;
+  }
+  /* gộp các dòng nhật ký trong kỳ của 1 dự án thành 1 đoạn, bỏ dòng trùng */
+  function gopNoiDung(items) {
+    const ra = [], da = {};
+    items.slice().sort((a, b) => a.d - b.d).forEach((e) => {
+      const t = String(e.nd || '').trim().replace(/\s+/g, ' ');
+      if (!t) return;
+      const k = kd(t);
+      if (da[k]) return;
+      da[k] = 1; ra.push(t);
+    });
+    return ra.join('; ');
+  }
+
+  /* ---- dựng dữ liệu báo cáo ---- */
+  function lapBaoCao(soTuan) {
+    soTuan = Math.max(1, Math.min(52, +soTuan || 5));
+    if (!window.WK || !WK.ready) return { loi: 'Chưa tải xong nhật ký theo tuần — thử lại sau vài giây.' };
+    const den = new Date(); den.setHours(23, 59, 59, 999);          // lấy trọn ngày hôm nay
+    const tu = thuHai(den); tu.setDate(tu.getDate() - 7 * (soTuan - 1));
+    const tay = lsGet(LS_TAY, {});
+    const nguon = (typeof DATA !== 'undefined' && Array.isArray(DATA)) ? DATA : [];   // DATA khai báo bằng let ở khối script trước, không nằm trên window
+    const duAn = [], daCo = {};
+    nguon.forEach((d) => {
+      if (!d || !d.ten) return;
+      const key = kd(d.ten);
+      if (daCo[key]) return;                                        // Sheet có 2 dòng trùng tên: chỉ lấy 1
+      if (typeof matches === 'function' && !matches(d, true)) return;   // tôn trọng bộ lọc đang chọn
+      const items = (WK.logsOf(d.ten) || []).filter((e) => e && e.d >= tu && e.d <= den);
+      if (!items.length) return;
+      daCo[key] = 1;
+      const nd = gopNoiDung(items);
+      duAn.push({ ten: d.ten, tinh: tinhCua(d), nhom: nhomCua(d, nd, tay), nd: nd });
+    });
+    const theoTinh = new Map();
+    duAn.forEach((x) => {
+      if (!theoTinh.has(x.tinh)) theoTinh.set(x.tinh, new Map());
+      const m = theoTinh.get(x.tinh);
+      if (!m.has(x.nhom)) m.set(x.nhom, []);
+      m.get(x.nhom).push(x);
+    });
+    const tinhs = [...theoTinh.entries()].map(([ten, m]) => ({
+      ten: ten,
+      nhoms: [...m.entries()].map(([n, ds]) => ({ ten: n, ds: ds }))
+        .sort((a, b) => (a.ten === KHAC) - (b.ten === KHAC) || b.ds.length - a.ds.length || a.ten.localeCompare(b.ten, 'vi')),
+      soDA: [...m.values()].reduce((s, a) => s + a.length, 0)
+    })).sort((a, b) => b.soDA - a.soDA || a.ten.localeCompare(b.ten, 'vi'));
+    return {
+      lap: new Date().toISOString(), soTuan: soTuan, tu: dm(tu), den: dmy(den), loc: moTaLoc(), tinhs: tinhs,
+      dem: { nhom: tinhs.reduce((s, t) => s + t.nhoms.length, 0), da: duAn.length, tinh: tinhs.length }
+    };
+  }
+  function moTaLoc() {
+    const a = [];
+    if (typeof state !== 'undefined' && state) {
+      const nhan = (typeof CDT_LABELS !== 'undefined') ? CDT_LABELS : null;
+      if (state.cdt && state.cdt !== 'Tất cả') a.push('chủ đầu tư ' + ((nhan && nhan[state.cdt]) || state.cdt));
+      if (state.diadiem && state.diadiem !== 'Tất cả') a.push('địa điểm ' + state.diadiem);
+      if (state.search) a.push('từ khoá "' + state.search + '"');
+    }
+    return a.length ? 'Chỉ gồm: ' + a.join(' · ') : 'Gồm toàn bộ dự án có nhật ký trong kỳ';
+  }
+
+  /* ---- vẽ báo cáo ---- */
+  function veBaoCao(bc, choSua) {
+    if (!bc || bc.loi) return '<div class="tk-loi">' + E((bc && bc.loi) || 'Chưa có báo cáo.') + '</div>';
+    if (!hopLe(bc)) return '<div class="tk-loi">Bản lưu này thiếu dữ liệu (lưu từ phiên bản cũ). Bấm "↻ Lập lại" để làm báo cáo mới.</div>';
+    if (!bc.tinhs.length) return '<div class="tk-loi">Không có dự án nào có nhật ký trong ' + SO(bc.soTuan) + ' tuần gần đây (theo bộ lọc đang chọn).</div>';
+    let stt = 0;
+    const hang = bc.tinhs.map((t) => (t.nhoms || []).map((n, j) => {
+      stt++;
+      const ds = n.ds || [];
+      const duAn = ds.map((x) => '<div class="tk-da">' + E(x.ten)
+        + (choSua ? '<button type="button" class="tk-doi" data-da="' + E(x.ten) + '" title="Xếp dự án này sang nhóm việc khác">✎</button>' : '') + '</div>').join('');
+      const nd = ds.length === 1 ? E(ds[0].nd)
+        : ds.map((x) => '<b>' + E(String(x.ten || '').split('—')[0].trim()) + ':</b> ' + E(x.nd)).join('<br>');
+      return '<tr>' + (j === 0 ? '<th class="tk-tinh" rowspan="' + (t.nhoms || []).length + '"><b>' + E(t.ten) + '</b><span>' + SO(t.soDA) + ' dự án</span></th>' : '')
+        + '<td class="tk-stt">' + stt + '</td><td class="tk-nhom">' + E(n.ten) + '</td>'
+        + '<td class="tk-dacol">' + duAn + '</td><td class="tk-nd">' + nd + '</td></tr>';
+    }).join('')).join('');
+    return '<div class="tk-giay">'
+      + '<div class="tk-dau"><div><h2>Tổng kết công việc team Quy hoạch</h2>'
+      + '<div class="tk-phu">' + SO(bc.soTuan) + ' tuần · ' + E(bc.tu) + ' – ' + E(bc.den) + ' · Nguồn: QH TEAM_STELLAR / NhatKy</div></div>'
+      + '<div class="tk-dem"><div><b>' + SO(bc.dem.nhom) + '</b><span>NHÓM VIỆC</span></div><div><b>' + SO(bc.dem.da) + '</b><span>DỰ ÁN</span></div>'
+      + '<div><b>' + SO(bc.dem.tinh) + '</b><span>ĐỊA PHƯƠNG</span></div></div></div>'
+      + '<table class="tk-bang"><thead><tr><th>ĐỊA PHƯƠNG</th><th></th><th>NHÓM VIỆC</th><th>DỰ ÁN</th><th>NỘI DUNG CHÍNH</th></tr></thead><tbody>' + hang + '</tbody></table>'
+      + '<div class="tk-chan"><span>' + E(bc.loc) + '</span><span>Lập ngày ' + dmy(new Date(bc.lap)) + '</span></div></div>';
+  }
+
+  /* ---- khung làm việc ---- */
+  let BC = null;          // báo cáo đang xem
+  let daLuu = false;      // đang xem một bản đã lưu (không cho sửa nhóm, sửa là sai lịch sử)
+  let xemKho = false;
+
+  function mo() {
+    let box = document.getElementById('tkBox');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'tkBox'; box.className = 'tk-overlay'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+      document.body.appendChild(box);
+      box.addEventListener('click', bam);
+      box.addEventListener('change', (e) => { if (e.target.matches('[data-tk=tuan]')) lapLai(+e.target.value); });
+    }
+    box.style.display = 'block';
+    document.body.classList.add('tk-open');
+    if (!daLuu) lapLai(BC && BC.soTuan);     // mỗi lần mở lập lại theo bộ lọc hiện tại; trừ khi đang xem bản lưu
+    else ve();
+  }
+  function dong() {
+    const box = document.getElementById('tkBox');
+    if (box) box.style.display = 'none';
+    document.body.classList.remove('tk-open');
+  }
+  function lapLai(soTuan) { BC = lapBaoCao(soTuan || (BC && BC.soTuan) || 5); daLuu = false; xemKho = false; ve(); }
+  function ve() {
+    const box = document.getElementById('tkBox');
+    if (!box) return;
+    const kho = dsLuu();
+    const than = xemKho
+      ? '<div class="tk-kho">' + (kho.length ? kho.map((b, i) =>
+          '<div class="tk-khoi"><button type="button" class="tk-xem" data-i="' + i + '">' + E(dmy(new Date(b.lap))) + ' — ' + SO(b.soTuan) + ' tuần (' + E(b.tu) + '–' + E(b.den) + ') · ' + SO(b.dem.da) + ' dự án</button>'
+          + '<button type="button" class="tk-xoa" data-i="' + i + '" title="Xoá báo cáo này">✕</button></div>').join('')
+          : '<div class="tk-trong">Chưa lưu báo cáo nào.</div>') + '</div>'
+      : (daLuu ? '<div class="tk-dangxem">Đang xem bản đã lưu — bấm "↻ Lập lại" để quay về báo cáo mới.</div>' : '') + veBaoCao(BC, !daLuu);
+    box.innerHTML = '<div class="tk-khung"><div class="tk-thanh">'
+      + '<b>Tổng kết tháng</b>'
+      + '<label>Số tuần <select data-tk="tuan">' + [4, 5, 6, 8, 12].map((n) => '<option value="' + n + '"' + (BC && BC.soTuan === n ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label>'
+      + '<button type="button" data-tk="lap">↻ Lập lại</button>'
+      + '<button type="button" data-tk="luu"' + (daLuu ? ' disabled' : '') + '>💾 Lưu lại</button>'
+      + '<button type="button" data-tk="tai">⬇ Tải file</button>'
+      + '<button type="button" data-tk="in">🖨 In</button>'
+      + '<button type="button" data-tk="kho"' + (xemKho ? ' class="on"' : '') + '>🗂 Đã lưu (' + kho.length + ')</button>'
+      + '<button type="button" data-tk="dong" class="tk-dong" title="Đóng (Esc)">✕</button>'
+      + '</div><div class="tk-than">' + than + '</div></div>';
+  }
+  function bam(e) {
+    if (e.target === document.getElementById('tkBox')) return dong();
+    const b = e.target.closest('[data-tk]');
+    if (b) {
+      const k = b.getAttribute('data-tk');
+      if (k === 'dong') return dong();
+      if (k === 'lap') { const s = document.querySelector('#tkBox [data-tk=tuan]'); return lapLai(s ? +s.value : 0); }
+      if (k === 'kho') { xemKho = !xemKho; return ve(); }
+      if (k === 'luu') return luuLai();
+      if (k === 'tai') return taiFile();
+      if (k === 'in') return inRa();
+      return;
+    }
+    const doi = e.target.closest('.tk-doi');
+    if (doi) return doiNhom(doi.getAttribute('data-da'));
+    const xem = e.target.closest('.tk-xem');
+    if (xem) { const b0 = dsLuu()[+xem.getAttribute('data-i')]; if (b0) { BC = b0; daLuu = true; xemKho = false; ve(); } return; }
+    const xoa = e.target.closest('.tk-xoa');
+    if (xoa) {
+      const ds = dsLuu(), i = +xoa.getAttribute('data-i'), b0 = ds[i];
+      if (b0 && window.confirm('Xoá báo cáo lập ngày ' + dmy(new Date(b0.lap)) + ' ?')) {
+        ds.splice(i, 1);
+        if (!lsSet(LS_LUU, ds)) window.alert('Không xoá được: trình duyệt đang chặn bộ nhớ của trang.');
+        ve();
+      }
+    }
+  }
+  function doiNhom(ten) {
+    if (!BC || !BC.tinhs || daLuu) return;
+    const co = new Set();
+    BC.tinhs.forEach((t) => (t.nhoms || []).forEach((n) => co.add(n.ten)));
+    LUAT.forEach((l) => co.add(l.ten));
+    let cu = '';
+    BC.tinhs.forEach((t) => (t.nhoms || []).forEach((n) => (n.ds || []).forEach((x) => { if (x.ten === ten) cu = n.ten; })));
+    const moi = window.prompt('Xếp "' + ten + '" vào nhóm việc nào?\n\nCác nhóm đang có:\n- ' + [...co].join('\n- ') + '\n\n(gõ tên nhóm, có thể gõ tên mới)', cu);
+    if (moi == null) return;
+    const t = String(moi).trim();
+    if (!t) return;
+    const tay = lsGet(LS_TAY, {});
+    tay[kd(ten)] = t;
+    if (!lsSet(LS_TAY, tay)) window.alert('Đã đổi cho lần này, nhưng KHÔNG nhớ được cho lần sau: trình duyệt đang chặn bộ nhớ của trang.');
+    lapLai(BC.soTuan);
+  }
+  function luuLai() {
+    if (!BC || BC.loi || daLuu) return;
+    const ds = dsLuu();
+    ds.unshift(BC);
+    if (!lsSet(LS_LUU, ds.slice(0, MAX_LUU))) { window.alert('Chưa lưu được — bộ nhớ của trang đã đầy hoặc bị trình duyệt chặn. Anh bấm "⬇ Tải file" để giữ một bản ngoài máy.'); return; }
+    ve();
+    window.alert('Đã lưu, xem ở mục "🗂 Đã lưu".\n\nLưu ý: bản lưu nằm trong trình duyệt của máy này — đổi máy hoặc xoá dữ liệu duyệt web là mất. Việc quan trọng anh bấm thêm "⬇ Tải file".');
+  }
+  /* CSS riêng cho file tải về: KHÔNG gom <style> của trang (dễ hút nhầm CSS của tiện ích trình duyệt
+     và kéo theo cả luật @media print của app). */
+  const CSS_TAI = 'body{margin:0;padding:22px;background:#fff;color:#16191f;font:14px/1.55 system-ui,"Segoe UI",sans-serif}'
+    + 'h2{margin:0;font-size:26px}.tk-dau{display:flex;justify-content:space-between;gap:16px;border-bottom:2.5px solid #16191f;padding-bottom:10px;flex-wrap:wrap}'
+    + '.tk-phu{font-size:12.5px;color:#6b7688;margin-top:4px}.tk-dem{display:flex;gap:26px}.tk-dem div{text-align:right}'
+    + '.tk-dem b{display:block;font-size:26px;line-height:1.1}.tk-dem span{font-size:10px;letter-spacing:.08em;color:#6b7688}'
+    + 'table{width:100%;border-collapse:collapse;margin-top:10px}thead th{text-align:left;font-size:10.5px;letter-spacing:.08em;color:#6b7688;padding:8px 10px;border-bottom:1px solid #e3e7ee}'
+    + 'td,th{vertical-align:top;padding:11px 10px;font-size:13px}tbody tr+tr td,tbody tr+tr th{border-top:1px solid #e3e7ee}'
+    + '.tk-tinh{width:128px;text-align:left;border-right:1px solid #e3e7ee}.tk-tinh b{display:block;font-size:15px}.tk-tinh span{font-size:10.5px;color:#6b7688}'
+    + '.tk-stt{width:24px;color:#6b7688;font-size:11px}.tk-nhom,.tk-dacol{width:190px;font-weight:600}'
+    + '.tk-chan{display:flex;justify-content:space-between;margin-top:14px;padding-top:8px;border-top:1px solid #e3e7ee;font-size:11px;color:#6b7688}'
+    + '@media print{tbody tr{break-inside:avoid}}';
+  function taiFile() {
+    if (!BC || BC.loi || !hopLe(BC)) return;
+    const html = '<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Tổng kết công việc team Quy hoạch</title>'
+      + '<style>' + CSS_TAI + '</style></head><body>' + veBaoCao(BC, false) + '</body></html>';
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+    a.download = 'TongKet_' + String(BC.den).replace(/\//g, '-') + '_' + SO(BC.soTuan) + 'tuan.html';
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  }
+  function inRa() { if (BC && !BC.loi && !xemKho) window.print(); }
+
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('tk-open')) dong(); });
+  document.addEventListener('click', (e) => { if (e.target.closest('#tkBtn')) { e.preventDefault(); mo(); } });
+  window.TK = { mo: mo, lap: lapBaoCao, ve: veBaoCao, LUAT: LUAT };
 })();
 </script>
 <script>
@@ -4264,6 +4615,7 @@ window.METRO = METRO;
     ['hcm', 'tphcm', 'sai gon', 'tp hcm', 'ho chi minh city'].forEach((k) => add(k, hcm));
     ['thua thien hue', 'thua thien'].forEach((k) => add(k, hue));
   })();
+  window.resolveProv = function (t) { return resolveProv(t); };   // muc "Tong ket thang" dung lai
   function resolveProv(text) {
     if (!text) return null;
     const whole = PIDX.get(normProv(text));
@@ -4550,6 +4902,7 @@ window.METRO = METRO;
 
   /* ---------- hiển thị chung ---------- */
   function renderAll() {
+    if (LS.main !== 'legal' || LS.sub !== 'map') locSet(0);   // roi tab Ban do: tat dinh vi cho do hao pin
     if (LS.main !== 'legal' || !loaded) return;
     $('mpFilt').style.display = LS.sub === 'map' ? '' : 'none';
     if (LS.sub !== 'map') renderStats();   // ở tab Bản đồ, renderMap() tự điền thống kê theo bộ lọc
@@ -5014,6 +5367,8 @@ window.METRO = METRO;
     LM.gMarks = L.layerGroup().addTo(map);
     map.on('zoomend', layoutMarks);
     addFsCtl(map);
+    addLocCtl(map);
+    addFindCtl(map);
     map.on('click', () => { if (LM.fs) setFsList(false); if (LM.sddOpen && window.matchMedia('(max-width: 899px)').matches) LM.sddOpen(false, false); });
     LM.built = true;
     provLabels();
@@ -5366,6 +5721,300 @@ window.METRO = METRO;
     on: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
     off: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>'
   };
+  /* ====== Định vị · Chỉ đường · Tìm tên đường (10/12/2026) ======
+     Định vị: Leaflet map.locate, 3 trạng thái — 0 tắt · 1 bám theo · 2 khoá (hiện chấm, không bám).
+     Chỉ đường: mở Google Maps / app bản đồ của máy, app chỉ đưa toạ độ đích.
+     Tìm: dự án trong app trước, rồi tên đường / địa chỉ từ Photon (dữ liệu OpenStreetMap). */
+  const LOC = { st: 0, ll: null, acc: 0, mk: null, cir: null, a: null, tip: null, watch: false, msg: '' };
+  const HUONG = ['Bắc', 'Đông Bắc', 'Đông', 'Đông Nam', 'Nam', 'Tây Nam', 'Tây', 'Tây Bắc'];
+  const LOC_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>';
+
+  function locPane() {
+    const map = LM.map;
+    if (!map || map.getPane('locPane')) return;
+    map.createPane('locPane');
+    const p = map.getPane('locPane');
+    p.style.zIndex = 655;
+    p.style.pointerEvents = 'none';   /* vòng sai số KHÔNG được chặn bấm vào dự án nằm bên trong */
+  }
+  function locDraw() {
+    const map = LM.map;
+    if (!map || !LOC.ll) return;
+    locPane();
+    const r = LOC.acc > 0 ? LOC.acc : 0;
+    if (!LOC.mk) {
+      LOC.mk = L.marker(LOC.ll, { pane: 'locPane', interactive: false, keyboard: false,
+        icon: L.divIcon({ className: 'mp-locdot', html: '<i></i>', iconSize: [18, 18], iconAnchor: [9, 9] }) }).addTo(map);
+      LOC.cir = L.circle(LOC.ll, { pane: 'locPane', interactive: false, radius: r,
+        color: '#1a73e8', weight: 1, opacity: 0.5, fillColor: '#1a73e8', fillOpacity: 0.1 }).addTo(map);
+    } else {
+      LOC.mk.setLatLng(LOC.ll);
+      LOC.cir.setLatLng(LOC.ll).setRadius(r);
+    }
+  }
+  function locClear() {
+    if (LM.map) { if (LOC.mk) LM.map.removeLayer(LOC.mk); if (LOC.cir) LM.map.removeLayer(LOC.cir); }
+    LOC.mk = LOC.cir = null;
+  }
+  function locWatch(on) {
+    if (!LM.map) return;
+    if (on && !LOC.watch) { LOC.watch = true; LM.map.locate({ watch: true, enableHighAccuracy: true, setView: false, timeout: 20000, maximumAge: 5000 }); }
+    if (!on && LOC.watch) { LOC.watch = false; LM.map.stopLocate(); }
+  }
+  function locSet(st) {
+    if (!LM.map || !LM.built) { LOC.st = 0; return; }
+    if (st === LOC.st) return;
+    const had = !!LOC.ll;
+    LOC.st = st;
+    if (st === 0) { locWatch(false); locClear(); LOC.ll = null; LOC.acc = 0; LOC.msg = ''; }
+    else {
+      locWatch(true);
+      if (!LOC.msg) LOC.msg = LOC.ll ? '' : 'Đang bắt vị trí…';
+      if (st === 1 && LOC.ll) LM.map.setView(LOC.ll, Math.max(LM.map.getZoom(), 16));
+    }
+    locUi();
+    if (had !== !!LOC.ll || st === 0) renderSide();
+  }
+  function locUi() {
+    if (!LOC.a) return;
+    LOC.a.classList.toggle('on', LOC.st > 0);
+    LOC.a.classList.toggle('lock', LOC.st === 2);
+    LOC.a.title = LOC.st === 0 ? 'Vị trí của tôi' : (LOC.st === 1 ? 'Đang bám theo anh — bấm để dừng bám' : 'Đang hiện vị trí — bấm để tắt');
+    LOC.a.setAttribute('aria-label', LOC.a.title);
+    if (!LOC.tip) return;
+    let t = LOC.msg;
+    if (!t && LOC.st > 0 && LOC.ll) {
+      t = 'Vị trí của anh ±' + Math.round(LOC.acc) + ' m';
+      if (LOC.acc > 500) t += ' — máy đang dò theo wifi, có thể lệch khá xa';
+      if (LOC.st === 2) t += ' · không bám theo';
+    }
+    LOC.tip.innerHTML = t ? esc(t) : '';
+    LOC.tip.style.display = t ? '' : 'none';
+  }
+  function addLocCtl(map) {
+    const C = L.control({ position: 'bottomright' });
+    C.onAdd = function () {
+      const w = L.DomUtil.create('div', 'mp-locwrap');
+      w.innerHTML = '<div class="mp-loctip" style="display:none"></div><div class="leaflet-bar mp-locctl"><a href="#" role="button">' + LOC_ICON + '</a></div>';
+      LOC.tip = w.firstChild;
+      LOC.a = w.lastChild.firstChild;
+      L.DomEvent.disableClickPropagation(w);
+      LOC.a.addEventListener('click', function (e) { e.preventDefault(); locSet(LOC.st === 0 ? 1 : (LOC.st === 1 ? 2 : 0)); });
+      locUi();
+      return w;
+    };
+    C.addTo(map);
+    map.on('locationfound', function (e) {
+      if (!LOC.st) return;
+      const first = !LOC.ll;
+      const moved = LOC.ll ? LOC.ll.distanceTo(e.latlng) : 1e9;
+      /* đứng yên cạnh nhà cao tầng toạ độ nhảy liên tục: bỏ qua cập nhật vụn hoặc kém hơn hẳn */
+      if (!first && (moved < 4 || (LOC.acc > 0 && e.accuracy > LOC.acc * 3 && moved < 60))) return;
+      LOC.ll = e.latlng; LOC.acc = e.accuracy || 0; LOC.msg = '';
+      locDraw();
+      if (LOC.st === 1) map.setView(LOC.ll, first ? Math.max(map.getZoom(), 16) : map.getZoom());
+      locUi();
+      if (first) renderSide();
+    });
+    map.on('locationerror', function (e) {
+      if (!LOC.st) return;
+      const c = e && e.code;
+      if (c === 1) {
+        const m = 'Chưa được phép xem vị trí. iPhone: bấm "aA" cạnh thanh địa chỉ → Cài đặt trang web → Vị trí → Cho phép. Android: bấm ổ khoá cạnh thanh địa chỉ → Quyền → Vị trí.';
+        locSet(0); LOC.msg = m; locUi(); return;
+      }
+      if (c === 3) LOC.msg = 'Chưa bắt được GPS (quá 20 giây). Ra chỗ thoáng rồi bấm lại.';
+      else LOC.msg = 'Máy không lấy được vị trí' + (e && e.message ? ' — ' + e.message : '') + '.';
+      locUi();
+    });
+    map.on('dragstart', function () { if (LOC.st === 1) { LOC.st = 2; locUi(); } });
+    document.addEventListener('visibilitychange', function () {
+      if (!LOC.st) return;
+      if (document.hidden) locWatch(false); else locWatch(true);
+    });
+  }
+  /* ---- Chỉ đường: chỉ mở app bản đồ của máy, không gọi dịch vụ định tuyến nào ---- */
+  function destOf(i, o) {
+    const it = (LM.items || []).filter(function (x) { return x.i === i; })[0];
+    if (it && it.center) return it.center;
+    if (o && o.pos && o.pos.ok && isFinite(o.pos.lat) && isFinite(o.pos.lng)) return L.latLng(o.pos.lat, o.pos.lng);
+    return null;
+  }
+  function gmapsDir(ll) {
+    return 'https://www.google.com/maps/dir/?api=1&destination=' + ll.lat.toFixed(6) + ',' + ll.lng.toFixed(6) + '&travelmode=driving';
+  }
+  function khoangCach(a, b) {
+    const m = a.distanceTo(b);
+    const s = m >= 1000 ? (m / 1000).toFixed(m >= 10000 ? 0 : 1).replace('.', ',') + ' km' : Math.round(m) + ' m';
+    const br = (Math.atan2(b.lng - a.lng, b.lat - a.lat) * 180 / Math.PI + 360) % 360;
+    return 'cách anh ~' + s + ' — hướng ' + HUONG[Math.round(br / 45) % 8];
+  }
+  /* ---- Ô tìm chung: dự án trong app + tên đường/địa chỉ từ Photon (OpenStreetMap) ----
+     Không dùng Nominatim: Nominatim giới hạn 1 lượt/giây cho CẢ ứng dụng và khoá theo tên miền.
+     Photon cùng nguồn dữ liệu OSM, cho gõ tới đâu gợi ý tới đó. */
+  const PHOTON = 'https://photon.komoot.io/api';
+  const FIND = { q: '', open: false, busy: false, err: '', res: [], ab: null, t: 0, mk: null, el: null };
+
+  function geoCache() { try { return JSON.parse(localStorage.getItem('mpGeoCache2') || '{}'); } catch (e) { return {}; } }
+  function geoGet(k) { const e = geoCache()[k]; return e && Date.now() - e.t < 7 * 864e5 ? e.r : null; }
+  function geoPut(k, r) {
+    try {
+      const c = geoCache();
+      c[k] = { t: Date.now(), r: r };
+      const ks = Object.keys(c);
+      if (ks.length > 80) ks.sort(function (a, b) { return c[a].t - c[b].t; }).slice(0, ks.length - 80).forEach(function (x) { delete c[x]; });
+      localStorage.setItem('mpGeoCache2', JSON.stringify(c));
+    } catch (e) { /* hết chỗ hoặc trình duyệt chặn: bỏ qua, chỉ mất phần nhớ tạm */ }
+  }
+  function osmTen(p) {
+    if (p.housenumber && p.street) return p.housenumber + ' ' + p.street;
+    return p.name || p.street || p.city || p.district || 'Không rõ tên';
+  }
+  function osmPhu(p) {
+    const ten = osmTen(p), a = [];
+    [p.street, p.district, p.city, p.county, p.state].forEach(function (x) { if (x && x !== ten && a.indexOf(x) < 0) a.push(x); });
+    return a.join(', ');
+  }
+  function gSearchLink(q) {
+    return '<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q) + '" target="_blank" rel="noopener">Tìm trên Google Maps</a>';
+  }
+  function findProjects(q) {
+    const k = norm(q);
+    if (!k) return [];
+    const out = [];
+    LEGAL.forEach(function (o, i) {
+      if (!visible(o)) return;
+      const at = norm(o.name).indexOf(k);
+      if (at >= 0) out.push({ i: i, o: o, at: at });
+    });
+    out.sort(function (a, b) { return a.at - b.at || a.o.name.localeCompare(b.o.name, 'vi'); });
+    return out.slice(0, 6);
+  }
+  function osmSearch(q) {
+    const key = norm(q);
+    const hit = geoGet(key);
+    if (hit) { FIND.res = hit; FIND.busy = false; FIND.err = ''; findRender(); return; }
+    if (FIND.ab) { try { FIND.ab.abort(); } catch (e) {} }
+    FIND.ab = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    FIND.busy = true; FIND.err = ''; FIND.res = [];
+    findRender();
+    const c = LM.map.getCenter();
+    /* lang=default: Photon tra ten tieng Viet co dau. KHONG dung lang=vi - may chu cong cong tra 400 (da thu 10/12). */
+    const url = PHOTON + '?q=' + encodeURIComponent(q) + '&limit=20&lang=default&lat=' + c.lat.toFixed(4) + '&lon=' + c.lng.toFixed(4);
+    fetch(url, FIND.ab ? { signal: FIND.ab.signal } : {})
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (j) {
+        const seen = {};
+        const out = (j.features || []).filter(function (f) {
+          return f.properties && f.properties.countrycode === 'VN' && f.geometry && f.geometry.coordinates;
+        }).map(function (f) {
+          const p = f.properties;
+          return { lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0], t: osmTen(p), s: osmPhu(p), e: p.extent || null };
+        }).filter(function (r) {
+          const k = r.t + '|' + r.s;           /* 1 con duong bi OSM cat nhieu doan: chi giu 1 dong moi phuong */
+          if (seen[k]) return false;
+          seen[k] = 1; return true;
+        }).slice(0, 8);
+        geoPut(key, out);
+        if (norm(FIND.q) !== key) return;        /* anh đã gõ tiếp: bỏ kết quả cũ */
+        FIND.res = out; FIND.busy = false; findRender();
+      })
+      .catch(function (e) {
+        if (e && e.name === 'AbortError') return;
+        FIND.busy = false; FIND.err = String((e && e.message) || e); findRender();
+      });
+  }
+  function findRender() {
+    if (!FIND.el) return;
+    const box = FIND.el.res;
+    const q = FIND.q.trim();
+    if (q.length < 2) {
+      box.innerHTML = '<div class="mp-findhint">Gõ ít nhất 2 chữ. Tìm được tên dự án trong app, tên đường và địa chỉ (nguồn OpenStreetMap). Gõ không dấu cũng ra.</div>';
+      return;
+    }
+    let h = '';
+    const pj = findProjects(q);
+    if (pj.length) {
+      h += '<div class="mp-findgrp">Dự án trong app</div>' + pj.map(function (r) {
+        return '<button type="button" class="mp-findrow" data-k="p" data-i="' + r.i + '"><b>' + esc(r.o.name) + '</b><span>' + esc(r.o.prov ? r.o.prov.name : '') + '</span></button>';
+      }).join('');
+    }
+    h += '<div class="mp-findgrp">Tên đường / địa chỉ</div>';
+    if (FIND.busy) h += '<div class="mp-findhint">Đang tìm…</div>';
+    else if (FIND.err) h += '<div class="mp-findhint err">Chưa tìm được — máy chủ OpenStreetMap không trả lời. ' + gSearchLink(q) + '</div>';
+    else if (!FIND.res.length) h += '<div class="mp-findhint">Không thấy địa chỉ nào ở Việt Nam khớp. ' + gSearchLink(q) + '</div>';
+    else {
+      h += FIND.res.map(function (r, j) {
+        return '<button type="button" class="mp-findrow" data-k="o" data-j="' + j + '"><b>' + esc(r.t) + '</b><span>' + esc(r.s) + '</span></button>';
+      }).join('') + '<div class="mp-findsrc">Địa chỉ: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · qua Photon · ' + gSearchLink(q) + '</div>';
+    }
+    box.innerHTML = h;
+  }
+  function findPin(ll, ten) {
+    findClearPin();
+    FIND.mk = L.marker(ll, { keyboard: false, icon: L.divIcon({ className: 'mp-findpin', html: '<i></i>', iconSize: [16, 16], iconAnchor: [8, 8] }) }).addTo(LM.map);
+    FIND.mk.bindTooltip(ten, { permanent: true, direction: 'right', offset: [8, 0], className: 'mp-tip' });
+  }
+  function findClearPin() { if (FIND.mk && LM.map) { LM.map.removeLayer(FIND.mk); FIND.mk = null; } }
+  function findOpen(on) {
+    FIND.open = !!on;
+    if (!FIND.el) return;
+    FIND.el.wrap.classList.toggle('open', FIND.open);
+    if (FIND.open) { setTimeout(function () { FIND.el.q.focus(); }, 30); findRender(); }
+  }
+  function findPick(e) {
+    const b = e.target.closest ? e.target.closest('.mp-findrow') : null;
+    if (!b) return;
+    if (b.getAttribute('data-k') === 'p') {
+      const i = +b.getAttribute('data-i');
+      findClearPin();
+      selectProject(i);
+      const it = (LM.items || []).filter(function (x) { return x.i === i; })[0];
+      if (it) fitItems([it], 16);
+    } else {
+      const r = FIND.res[+b.getAttribute('data-j')];
+      if (!r) return;
+      const ll = L.latLng(r.lat, r.lng);
+      findPin(ll, r.t);
+      /* extent cua Photon la [tay, bac, dong, nam]: ca con duong thi zoom vua tuyen, diem le thi zoom sat */
+      if (r.e && r.e.length === 4) LM.map.fitBounds([[r.e[3], r.e[0]], [r.e[1], r.e[2]]], mpPad({ padding: [50, 50], maxZoom: 17 }));
+      else LM.map.setView(ll, Math.max(LM.map.getZoom(), 17));
+    }
+    findOpen(false);
+  }
+  function addFindCtl(map) {
+    const C = L.control({ position: 'topleft' });
+    C.onAdd = function () {
+      const w = L.DomUtil.create('div', 'mp-findwrap');
+      w.innerHTML = '<div class="leaflet-bar mp-findbtn"><a href="#" role="button" title="Tìm dự án, tên đường, địa chỉ" aria-label="Tìm dự án, tên đường, địa chỉ">'
+        + '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></a></div>'
+        + '<div class="mp-findbox"><input type="search" placeholder="Tìm dự án, tên đường, địa chỉ…" autocomplete="off" spellcheck="false"><div class="mp-findres"></div></div>';
+      L.DomEvent.disableClickPropagation(w);
+      L.DomEvent.disableScrollPropagation(w);
+      const box = w.lastChild;
+      FIND.el = { wrap: w, btn: w.firstChild.firstChild, q: box.firstChild, res: box.lastChild };
+      FIND.el.btn.addEventListener('click', function (e) { e.preventDefault(); findOpen(!FIND.open); });
+      FIND.el.q.addEventListener('input', function () {
+        FIND.q = this.value;
+        clearTimeout(FIND.t);
+        const q = FIND.q.trim();
+        if (q.length < 2) { FIND.res = []; FIND.busy = false; FIND.err = ''; findRender(); return; }
+        findRender();
+        FIND.t = setTimeout(function () { if (FIND.q.trim() === q) osmSearch(q); }, 350);
+      });
+      FIND.el.q.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          e.stopPropagation();
+          if (this.value) { this.value = ''; FIND.q = ''; FIND.res = []; FIND.err = ''; findRender(); } else findOpen(false);
+        }
+        if (e.key === 'Enter') { const r = FIND.el.res.querySelector('.mp-findrow'); if (r) r.click(); }
+      });
+      FIND.el.res.addEventListener('click', findPick);
+      return w;
+    };
+    C.addTo(map);
+  }
+
   function addFsCtl(map) {
     const C = L.control({ position: 'bottomright' });
     C.onAdd = function () {
@@ -5457,7 +6106,16 @@ window.METRO = METRO;
       (o.tiendo ? 'Tiến độ: ' + esc(o.tiendo) + (o.pct != null ? ' (' + o.pct + '%)' : '') : (o.pct != null ? 'Tiến độ: ' + o.pct + '%' : '')) + '</div>' +
       (full && o.dash && o.dash.tomtat ? '<div class="mp-sum"><div class="k">Tóm tắt dự án</div>' + sumHtml(o) + '</div>' : '') +
       stlBtnsFor(o, o.dash) +
-      (full ? '' : '<div class="lg-btns" style="margin-top:6px"><button class="drawing-btn" data-act="focus" data-i="' + i + '">🎯 Phóng tới đây</button></div>') + '</div>';
+      mpGoBtns(o, i, full) + '</div>';
+  }
+  /* Nút "Chỉ đường" mở Google Maps / app bản đồ của máy; đích là tâm ranh giới dự án (10/12/2026) */
+  function mpGoBtns(o, i, full) {
+    const dll = destOf(i, o);
+    const go = dll ? '<a class="drawing-btn" href="' + gmapsDir(dll) + '" target="_blank" rel="noopener" title="Mở Google Maps dẫn đường tới tâm ranh giới dự án">🧭 Chỉ đường</a>' : '';
+    const zoom = full ? '' : '<button class="drawing-btn" data-act="focus" data-i="' + i + '">🎯 Phóng tới đây</button>';
+    const row = (go || zoom) ? '<div class="lg-btns" style="margin-top:6px">' + zoom + go + '</div>' : '';
+    const note = (dll && LOC.ll) ? '<div class="hint" style="margin-top:3px">' + esc(khoangCach(LOC.ll, dll)) + ' · đích là tâm ranh giới, không phải cổng vào</div>' : '';
+    return row + note;
   }
   function renderSide() { renderSide0(); updFsUi(); }
   function renderSide0() {
