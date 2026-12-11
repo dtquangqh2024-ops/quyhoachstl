@@ -1361,6 +1361,27 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .tk-nc2 td { padding: 7px 10px; font-size: 12.5px; vertical-align: top; border-top: 1px solid var(--line, #e3e7ee); }
   .tk-nc2 td:first-child { font-weight: 600; }
   .tk-nc2tag { display: inline-block; margin-left: 5px; padding: 0 5px; border-radius: 999px; font-size: 9.5px; font-weight: 700; color: #6d3bbf; background: #efe8fd; vertical-align: middle; }
+  .tk-nut { display: inline-flex; gap: 1px; margin-left: 4px; }
+  .tk-doi, .tk-boda, .tk-bonc2 { border: 0; background: transparent; cursor: pointer; color: var(--muted, #6b7688); font-size: 11px; padding: 0 3px; border-radius: 4px; }
+  .tk-doi:hover { color: #1a73e8; background: rgba(26, 115, 232, .1); }
+  .tk-boda:hover, .tk-bonc2:hover { color: #b3261e; background: #fdecea; }
+  .tk-bonc2 { float: right; }
+  .tk-themtag { display: inline-block; margin-left: 5px; padding: 0 5px; border-radius: 999px; font-size: 9.5px; font-weight: 700; color: #0b6b53; background: #e3f5ef; vertical-align: middle; }
+  .tk-ndten { display: block; font-size: 11.5px; color: var(--muted, #6b7688); margin-top: 6px; }
+  .tk-ndten:first-child { margin-top: 0; }
+  .tk-nd1 { border: 1px dashed transparent; border-radius: 6px; padding: 2px 5px; margin: 0 -5px; min-height: 20px; }
+  .tk-nd1:hover { border-color: var(--line, #e3e7ee); }
+  .tk-nd1:focus { outline: 0; border-color: #1a73e8; border-style: solid; background: rgba(26, 115, 232, .04); }
+  .tk-them { border: 1px solid var(--line, #e3e7ee); border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; background: #fbfcfe; }
+  .tk-themh { font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+  .tk-themh span { font-weight: 400; color: var(--muted, #6b7688); }
+  .tk-themo { display: flex; gap: 10px; flex-wrap: wrap; }
+  .tk-them label { display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; color: var(--muted, #6b7688); flex: 1 1 190px; }
+  .tk-them input, .tk-them textarea { font: inherit; font-size: 13px; padding: 6px 8px; border: 1px solid var(--line, #e3e7ee); border-radius: 7px; background: var(--card, #fff); color: inherit; width: 100%; box-sizing: border-box; }
+  .tk-themnd { margin-top: 8px; }
+  .tk-themnut { display: flex; gap: 8px; margin-top: 10px; }
+  .tk-themnut button { font: inherit; font-size: 12.5px; padding: 5px 12px; border: 1px solid var(--line, #e3e7ee); border-radius: 7px; background: var(--card, #fff); cursor: pointer; }
+  .tk-themnut button:first-child { background: #1a73e8; border-color: #1a73e8; color: #fff; }
   .tk-dangxem { background: #fff8e6; border: 1px solid #f0dca8; color: #7a5a12; border-radius: 8px; padding: 7px 10px; font-size: 12.5px; margin-bottom: 10px; }
   @media (max-width: 760px) {
     .tk-dem { gap: 16px; }
@@ -1373,7 +1394,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
     body.tk-open > *:not(.tk-overlay) { display: none !important; }
     .tk-overlay { position: static; background: #fff; padding: 0; overflow: visible; }
     .tk-khung { box-shadow: none; max-width: none; }
-    .tk-thanh, .tk-doi { display: none !important; }
+    .tk-thanh, .tk-nut, .tk-bonc2, .tk-them { display: none !important; }
+    .tk-nd1 { border-color: transparent !important; }
     .tk-than { padding: 0; }
     .tk-bang tbody tr { break-inside: avoid; }
   }
@@ -2161,7 +2183,7 @@ nav.main-tabs { top: var(--hh, 0px) !important; z-index: 29; }
 <div class="view-toggle" style="max-width: var(--page-w);margin:0 auto 10px;padding:0 16px;display:flex;gap:6px;">
   <button class="chip active" id="viewCardBtn">▦ Card</button>
   <button class="chip" id="viewTableBtn">☰ Table</button>
-  <button class="chip" id="tkBtn" style="margin-left:auto">📋 Tổng kết tháng</button>
+  <button class="chip" id="tkBtn" style="margin-left:auto;display:none">📋 Tổng kết tháng</button>
 </div>
 
 <div class="loading-state" id="loadingState">Loading data from Google Sheets...</div>
@@ -2438,6 +2460,7 @@ let shMap = null;
 function setPageMode() {
   document.body.classList.toggle('share-mode', !!SHARE_ID);
   document.body.classList.toggle('gate', !SHARE_ID && !AUTH.team());
+  if (window.capQuyenTK) window.capQuyenTK();   // nut Tong ket thang chi hien voi nguoi trong danh sach
 }
 function renderGate() {
   const g = document.getElementById('gateView'); if (!g) return;
@@ -3249,13 +3272,21 @@ setInterval(() => { if (!SHARE_ID && AUTH.team()) loadData(false); }, 300000);
 <script>
 /* ===== TỔNG KẾT THÁNG (10/12/2026) — gom nhật ký nhiều tuần thành 1 bảng: địa phương → nhóm việc → dự án.
    Bấm nút "Tổng kết tháng" mới chạy. Báo cáo lập xong lưu lại được để mở lại sau.
-   Sửa 10/12 sau review Gemini: chống báo cáo cũ hỏng, báo thật khi localStorage đầy, khoá nút ✎ khi
-   xem bản đã lưu, khớp từ khoá theo cả từ (tránh "yêu cầu"/"cơ cấu" rơi vào nhóm Hạ tầng BT). ===== */
+   Sửa 10/12 sau review Gemini: chống báo cáo cũ hỏng, báo thật khi localStorage đầy, khoá sửa khi
+   xem bản đã lưu, khớp từ khoá theo cả từ (tránh "yêu cầu"/"cơ cấu" rơi vào nhóm Hạ tầng BT).
+   Sửa 11/12 theo anh: chỉ người trong AI_XEM thấy nút; bỏ dòng ghi chú nguồn; thêm chế độ sửa
+   (chuyển nhóm, bỏ dự án khỏi đợt báo cáo, sửa nội dung chính, thêm việc chưa kịp lên Dashboard). ===== */
 (function () {
   'use strict';
   const LS_LUU = 'tkBaoCao';      // các báo cáo đã lưu
   const LS_TAY = 'tkNhomTay';     // nhóm việc anh tự xếp cho từng dự án (nhớ cho lần sau)
   const MAX_LUU = 24;
+
+  /* AI THẤY NÚT "Tổng kết tháng" — so với tên đăng nhập (AUTH.team().ten), bỏ dấu, khớp chứa.
+     Thêm/bớt người thì sửa đúng dòng này.
+     ⚠ Đây là ẩn nút ở giao diện, KHÔNG phải khoá thật: người biết đọc mã nguồn vẫn gọi được.
+     Muốn khoá thật thì phải chặn ở Apps Script (anh phải deploy). */
+  const AI_XEM = ['quang', 'linh'];
 
   /* Bảng từ khoá xếp nhóm việc — dựng theo bảng mẫu 09/11–13/12/2026.
      Khớp theo CẢ TỪ (không khớp giữa từ) nên "bt" không dính "btct", "cau" không dính "yêu cầu".
@@ -3275,8 +3306,8 @@ setInterval(() => { if (!SHARE_ID && AUTH.team()) loadData(false); }, 300000);
   ];
   const KHAC = 'Việc khác';
   const kd = (s) => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z0-9/]+/g, ' ').trim();
-  /* khớp theo cả từ: " yeu cau " không chứa cụm " bt " */
-  const khop = (hay, kw) => (' ' + hay + ' ').indexOf(' ' + kw + ' ') >= 0 || hay.indexOf(kw + ' ') === 0 || hay.indexOf(kw) === 0;
+  /* khớp theo cả từ: " yeu cau " không chứa cụm " bt ", "btct" cũng không dính */
+  const khop = (hay, kw) => (' ' + hay + ' ').indexOf(' ' + kw + ' ') >= 0;
   const E = (s) => (typeof escapeHtml === 'function' ? escapeHtml(s)
     : String(s == null ? '' : s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])));
   const SO = (v) => (typeof v === 'number' && isFinite(v) ? v : 0);
@@ -3289,6 +3320,24 @@ setInterval(() => { if (!SHARE_ID && AUTH.team()) loadData(false); }, 300000);
   /* báo cáo lưu từ bản mã cũ có thể thiếu trường: lọc bỏ để không vỡ giao diện */
   const hopLe = (b) => !!(b && b.dem && Array.isArray(b.tinhs) && b.den);
 
+  /* ---- ai được dùng ---- */
+  function duocXem() {
+    try {
+      const t = (typeof AUTH !== 'undefined' && AUTH && typeof AUTH.team === 'function') ? AUTH.team() : null;
+      if (!t) return false;
+      const ten = kd(t.ten || '');
+      if (!ten) return false;
+      return AI_XEM.some((x) => khop(ten, kd(x)));   // khớp nguyên từ, không phải chứa chuỗi
+    } catch (e) { return false; }
+  }
+  function capQuyen() {
+    const b = document.getElementById('tkBtn');
+    const co = duocXem();
+    if (b) b.style.display = co ? '' : 'none';
+    if (!co && document.body.classList.contains('tk-open')) dong();   // đang mở mà đăng xuất thì đóng luôn
+  }
+
+  const dsDATA = () => ((typeof DATA !== 'undefined' && Array.isArray(DATA)) ? DATA : []);
   function tinhCua(d) {
     const p = (typeof window.resolveProv === 'function') ? window.resolveProv(d.diadiem) : null;
     return (p && p.name) || String(d.diadiem || '').trim() || 'Chưa rõ địa phương';
@@ -3313,6 +3362,34 @@ setInterval(() => { if (!SHARE_ID && AUTH.team()) loadData(false); }, 300000);
     return ra.join('; ');
   }
 
+  /* ---- gom danh sách phẳng thành bảng (gọi lại sau mỗi lần sửa tay) ---- */
+  function gom(ds) {
+    const theoTinh = new Map();
+    (ds || []).forEach((x) => {
+      const tinh = x.tinh || 'Chưa rõ địa phương';
+      if (!theoTinh.has(tinh)) theoTinh.set(tinh, new Map());
+      const m = theoTinh.get(tinh);
+      const nhom = x.nhom || KHAC;
+      if (!m.has(nhom)) m.set(nhom, []);
+      m.get(nhom).push(x);
+    });
+    const tinhs = [...theoTinh.entries()].map(([ten, m]) => ({
+      ten: ten,
+      nhoms: [...m.entries()].map(([n, l]) => ({ ten: n, ds: l }))
+        .sort((a, b) => (a.ten === KHAC) - (b.ten === KHAC) || b.ds.length - a.ds.length || a.ten.localeCompare(b.ten, 'vi')),
+      soDA: [...m.values()].reduce((s, a) => s + a.length, 0)
+    })).sort((a, b) => b.soDA - a.soDA || a.ten.localeCompare(b.ten, 'vi'));
+    return {
+      tinhs: tinhs,
+      dem: { nhom: tinhs.reduce((s, t) => s + t.nhoms.length, 0), da: (ds || []).length, tinh: tinhs.length }
+    };
+  }
+  function gomLai() {
+    if (!BC || !BC.ds) return;
+    const g = gom(BC.ds);
+    BC.tinhs = g.tinhs; BC.dem = g.dem; BC.sua = true; vuaLuu = false;
+  }
+
   /* ---- dựng dữ liệu báo cáo ---- */
   function lapBaoCao(soTuan) {
     soTuan = Math.max(1, Math.min(52, +soTuan || 5));
@@ -3320,7 +3397,7 @@ setInterval(() => { if (!SHARE_ID && AUTH.team()) loadData(false); }, 300000);
     const den = new Date(); den.setHours(23, 59, 59, 999);          // lấy trọn ngày hôm nay
     const tu = thuHai(den); tu.setDate(tu.getDate() - 7 * (soTuan - 1));
     const tay = lsGet(LS_TAY, {});
-    const nguon = (typeof DATA !== 'undefined' && Array.isArray(DATA)) ? DATA : [];   // DATA khai báo bằng let ở khối script trước, không nằm trên window
+    const nguon = dsDATA();   // DATA khai báo bằng let ở khối script trước, không nằm trên window
     const nc2 = dsNC2(), laNC2 = {};
     nc2.forEach((x) => { laNC2[kd(x.ten)] = 1; });
     const duAn = [], daCo = {};
@@ -3335,23 +3412,11 @@ setInterval(() => { if (!SHARE_ID && AUTH.team()) loadData(false); }, 300000);
       const nd = gopNoiDung(items);
       duAn.push({ ten: d.ten, tinh: tinhCua(d), nhom: nhomCua(d, nd, tay), nd: nd, nc2: !!laNC2[key] });
     });
-    const theoTinh = new Map();
-    duAn.forEach((x) => {
-      if (!theoTinh.has(x.tinh)) theoTinh.set(x.tinh, new Map());
-      const m = theoTinh.get(x.tinh);
-      if (!m.has(x.nhom)) m.set(x.nhom, []);
-      m.get(x.nhom).push(x);
-    });
-    const tinhs = [...theoTinh.entries()].map(([ten, m]) => ({
-      ten: ten,
-      nhoms: [...m.entries()].map(([n, ds]) => ({ ten: n, ds: ds }))
-        .sort((a, b) => (a.ten === KHAC) - (b.ten === KHAC) || b.ds.length - a.ds.length || a.ten.localeCompare(b.ten, 'vi')),
-      soDA: [...m.values()].reduce((s, a) => s + a.length, 0)
-    })).sort((a, b) => b.soDA - a.soDA || a.ten.localeCompare(b.ten, 'vi'));
+    const g = gom(duAn);
     return {
-      lap: new Date().toISOString(), soTuan: soTuan, tu: dm(tu), den: dmy(den), loc: moTaLoc(), tinhs: tinhs,
-      nc2: nc2.filter((x) => !daCo[kd(x.ten)]),      // NC2 chưa có nhật ký trong kỳ: liệt kê riêng cho khỏi rơi
-      dem: { nhom: tinhs.reduce((s, t) => s + t.nhoms.length, 0), da: duAn.length, tinh: tinhs.length }
+      lap: new Date().toISOString(), soTuan: soTuan, tu: dm(tu), den: dmy(den), loc: moTaLoc(),
+      ds: duAn, tinhs: g.tinhs, dem: g.dem, sua: false,
+      nc2: nc2.filter((x) => !daCo[kd(x.ten)])       // NC2 chưa có nhật ký trong kỳ: liệt kê riêng cho khỏi rơi
     };
   }
   /* danh sách dự án Nghiên cứu 2 (từ tab Pháp lý) — không có thì coi như chưa dùng nhóm này */
@@ -3368,87 +3433,182 @@ setInterval(() => { if (!SHARE_ID && AUTH.team()) loadData(false); }, 300000);
     }
     return a.length ? 'Chỉ gồm: ' + a.join(' · ') : 'Gồm toàn bộ dự án có nhật ký trong kỳ';
   }
+  const timDA = (ten) => ((BC && BC.ds) || []).find((x) => kd(x.ten) === kd(ten));
 
   /* ---- vẽ báo cáo ---- */
   function veBaoCao(bc, choSua) {
     if (!bc || bc.loi) return '<div class="tk-loi">' + E((bc && bc.loi) || 'Chưa có báo cáo.') + '</div>';
     if (!hopLe(bc)) return '<div class="tk-loi">Bản lưu này thiếu dữ liệu (lưu từ phiên bản cũ). Bấm "↻ Lập lại" để làm báo cáo mới.</div>';
-    if (!bc.tinhs.length) return '<div class="tk-loi">Không có dự án nào có nhật ký trong ' + SO(bc.soTuan) + ' tuần gần đây (theo bộ lọc đang chọn).</div>';
+    if (!bc.tinhs.length && !(bc.nc2 || []).length) {
+      return '<div class="tk-loi">' + (bc.sua
+        ? 'Báo cáo đang trống — anh đã bỏ hết dự án. Bấm "➕ Thêm việc" để điền lại, hoặc "↻ Lập lại".'
+        : 'Không có dự án nào có nhật ký trong ' + SO(bc.soTuan) + ' tuần gần đây (theo bộ lọc đang chọn).'
+          + (choSua ? ' Bấm "➕ Thêm việc" để tự điền.' : '')) + '</div>';
+    }
     let stt = 0;
     const hang = bc.tinhs.map((t) => (t.nhoms || []).map((n, j) => {
       stt++;
       const ds = n.ds || [];
-      const duAn = ds.map((x) => '<div class="tk-da">' + E(x.ten) + (x.nc2 ? '<span class="tk-nc2tag">NC2</span>' : '')
-        + (choSua ? '<button type="button" class="tk-doi" data-da="' + E(x.ten) + '" title="Xếp dự án này sang nhóm việc khác">✎</button>' : '') + '</div>').join('');
-      const nd = ds.length === 1 ? E(ds[0].nd)
-        : ds.map((x) => '<b>' + E(String(x.ten || '').split('—')[0].trim()) + ':</b> ' + E(x.nd)).join('<br>');
+      const duAn = ds.map((x) => '<div class="tk-da">' + E(x.ten) + (x.nc2 ? '<span class="tk-nc2tag">NC2</span>' : '') + (x.them ? '<span class="tk-themtag">tự thêm</span>' : '')
+        + (choSua ? '<span class="tk-nut"><button type="button" class="tk-doi" data-da="' + E(x.ten) + '" title="Chuyển dự án này sang nhóm việc khác">✎</button>'
+          + '<button type="button" class="tk-boda" data-da="' + E(x.ten) + '" title="Bỏ dự án này khỏi báo cáo đợt này">✕</button></span>' : '') + '</div>').join('');
+      const nd = choSua
+        ? ds.map((x) => (ds.length > 1 ? '<b class="tk-ndten">' + E(String(x.ten || '').split('—')[0].trim()) + '</b>' : '')
+            + '<div class="tk-nd1" contenteditable="true" spellcheck="false" data-nd="' + E(x.ten) + '" title="Bấm vào để sửa nội dung">' + E(x.nd) + '</div>').join('')
+        : (ds.length === 1 ? E(ds[0].nd)
+            : ds.map((x) => '<b>' + E(String(x.ten || '').split('—')[0].trim()) + ':</b> ' + E(x.nd)).join('<br>'));
       return '<tr>' + (j === 0 ? '<th class="tk-tinh" rowspan="' + (t.nhoms || []).length + '"><b>' + E(t.ten) + '</b><span>' + SO(t.soDA) + ' dự án</span></th>' : '')
         + '<td class="tk-stt">' + stt + '</td><td class="tk-nhom">' + E(n.ten) + '</td>'
         + '<td class="tk-dacol">' + duAn + '</td><td class="tk-nd">' + nd + '</td></tr>';
     }).join('')).join('');
     return '<div class="tk-giay">'
       + '<div class="tk-dau"><div><h2>Tổng kết công việc team Quy hoạch</h2>'
-      + '<div class="tk-phu">' + SO(bc.soTuan) + ' tuần · ' + E(bc.tu) + ' – ' + E(bc.den) + ' · Nguồn: QH TEAM_STELLAR / NhatKy</div></div>'
+      + '<div class="tk-phu">' + SO(bc.soTuan) + ' tuần · ' + E(bc.tu) + ' – ' + E(bc.den) + '</div></div>'
       + '<div class="tk-dem"><div><b>' + SO(bc.dem.nhom) + '</b><span>NHÓM VIỆC</span></div><div><b>' + SO(bc.dem.da) + '</b><span>DỰ ÁN</span></div>'
       + '<div><b>' + SO(bc.dem.tinh) + '</b><span>ĐỊA PHƯƠNG</span></div></div></div>'
-      + '<table class="tk-bang"><thead><tr><th>ĐỊA PHƯƠNG</th><th></th><th>NHÓM VIỆC</th><th>DỰ ÁN</th><th>NỘI DUNG CHÍNH</th></tr></thead><tbody>' + hang + '</tbody></table>'
-      + veNC2(bc)
-      + '<div class="tk-chan"><span>' + E(bc.loc) + '</span><span>Lập ngày ' + dmy(new Date(bc.lap)) + '</span></div></div>';
+      + (bc.tinhs.length ? '<table class="tk-bang"><thead><tr><th>ĐỊA PHƯƠNG</th><th></th><th>NHÓM VIỆC</th><th>DỰ ÁN</th><th>NỘI DUNG CHÍNH</th></tr></thead><tbody>' + hang + '</tbody></table>' : '')
+      + veNC2(bc, choSua)
+      + '<div class="tk-chan"><span>' + E(bc.loc) + (bc.sua ? ' · có chỉnh tay' : '') + '</span><span>Lập ngày ' + dmy(new Date(bc.lap)) + '</span></div></div>';
   }
   /* Dự án Nghiên cứu 2 chưa có dòng nhật ký nào trong kỳ — vẫn phải thấy mặt, không để rơi khỏi báo cáo */
-  function veNC2(bc) {
+  function veNC2(bc, choSua) {
     const ds = (bc && bc.nc2) || [];
     if (!ds.length) return '';
     return '<div class="tk-nc2"><div class="tk-nc2h">Nghiên cứu 2 — ' + ds.length + ' dự án chưa có nhật ký trong kỳ</div><table><tbody>'
-      + ds.map((x) => '<tr><td>' + E(x.ten) + '</td><td>' + E(x.tinh || '—') + '</td><td>' + E(x.phaply || '') + (x.tiendo ? ' · ' + E(x.tiendo) : '') + '</td></tr>').join('')
+      + ds.map((x) => '<tr><td>' + E(x.ten) + '</td><td>' + E(x.tinh || '—') + '</td><td>' + E(x.phaply || '') + (x.tiendo ? ' · ' + E(x.tiendo) : '')
+        + (choSua ? '<button type="button" class="tk-bonc2" data-da="' + E(x.ten) + '" title="Bỏ dự án này khỏi báo cáo đợt này">✕</button>' : '') + '</td></tr>').join('')
       + '</tbody></table></div>';
   }
 
   /* ---- khung làm việc ---- */
   let BC = null;          // báo cáo đang xem
-  let daLuu = false;      // đang xem một bản đã lưu (không cho sửa nhóm, sửa là sai lịch sử)
+  let daLuu = false;      // đang xem một bản đã lưu (không cho sửa, sửa là sai lịch sử)
   let xemKho = false;
+  let moThem = false;     // đang mở ô "thêm việc"
+  let vuaLuu = false;     // vừa lưu xong thì khoá nút Lưu, tránh bấm 2 lần ra 2 bản giống nhau
 
   function mo() {
+    if (!duocXem()) return;
     let box = document.getElementById('tkBox');
     if (!box) {
       box = document.createElement('div');
       box.id = 'tkBox'; box.className = 'tk-overlay'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
       document.body.appendChild(box);
       box.addEventListener('click', bam);
-      box.addEventListener('change', (e) => { if (e.target.matches('[data-tk=tuan]')) lapLai(+e.target.value); });
+      box.addEventListener('change', (e) => { if (e.target.matches('[data-tk=tuan]')) doiSoTuan(+e.target.value); });
+      /* dán từ Word/web vào ô nội dung: chỉ lấy chữ, bỏ hết HTML đi kèm */
+      box.addEventListener('paste', (e) => {
+        const o = e.target && e.target.closest ? e.target.closest('[data-nd]') : null;
+        if (!o) return;
+        e.preventDefault();
+        const t = ((e.clipboardData || window.clipboardData).getData('text/plain') || '').replace(/\s+/g, ' ');
+        document.execCommand('insertText', false, t);
+      });
+      /* sửa nội dung chính: lưu khi rời ô (blur không nổi bọt nên bắt ở pha capture) */
+      /* Ghi ngay khi gõ, KHÔNG đợi rời ô: Safari bấm nút không làm mất focus nên chỉ dựa vào
+         blur là mất chữ vừa gõ; bấm Esc đóng khung cũng mất. */
+      box.addEventListener('input', (e) => {
+        const o = e.target && e.target.closest ? e.target.closest('[data-nd]') : null;
+        if (o) ghiND(o, false);
+      });
+      box.addEventListener('blur', (e) => {
+        const o = e.target && e.target.closest ? e.target.closest('[data-nd]') : null;
+        if (o) ghiND(o, true);
+      }, true);
     }
     box.style.display = 'block';
     document.body.classList.add('tk-open');
-    if (!daLuu) lapLai(BC && BC.soTuan);     // mỗi lần mở lập lại theo bộ lọc hiện tại; trừ khi đang xem bản lưu
-    else ve();
+    /* đang xem bản lưu, hoặc báo cáo đang có phần chỉnh tay -> giữ nguyên; còn lại lập lại theo bộ lọc hiện tại */
+    if (daLuu || (BC && BC.sua && !BC.loi)) ve();
+    else lapLai(BC && BC.soTuan, true);
   }
-  function dong() {
-    const box = document.getElementById('tkBox');
-    if (box) box.style.display = 'none';
-    document.body.classList.remove('tk-open');
+  function dong() { dongBo(); const box = document.getElementById('tkBox'); if (box) box.style.display = 'none'; document.body.classList.remove('tk-open'); }
+  /* lưu nội dung 1 ô đang sửa vào BC; dondep = true thì ghi lại DOM cho sạch rác HTML (dán, kéo thả) */
+  function ghiND(o, dondep) {
+    if (!o || daLuu || !BC || !Array.isArray(BC.ds)) return;
+    const x = timDA(o.getAttribute('data-nd'));
+    if (!x) return;
+    const t = String(o.innerText == null ? o.textContent : o.innerText).replace(/\s+/g, ' ').trim();
+    if (dondep && o.innerHTML !== E(t)) o.textContent = t;
+    if (t === x.nd) return;
+    x.nd = t; BC.sua = true; vuaLuu = false;
+    const c = document.querySelector('#tkBox .tk-chan span');
+    if (c && c.textContent.indexOf('có chỉnh tay') < 0) c.textContent += ' · có chỉnh tay';
   }
-  function lapLai(soTuan) { BC = lapBaoCao(soTuan || (BC && BC.soTuan) || 5); daLuu = false; xemKho = false; ve(); }
+  /* đọc hết các ô đang sửa trước khi lập lại / lưu / tải / in */
+  function dongBo() { document.querySelectorAll('#tkBox [data-nd]').forEach((o) => ghiND(o, false)); }
+  const matSua = () => !!(BC && BC.sua && !daLuu);
+  function lapLai(soTuan, khongHoi) {
+    dongBo();
+    if (!khongHoi && matSua() && !window.confirm('Báo cáo đang có phần anh chỉnh tay. Lập lại sẽ mất hết phần đó.\n\nVẫn lập lại?')) return;
+    BC = lapBaoCao(soTuan || (BC && BC.soTuan) || 5);
+    daLuu = false; xemKho = false; moThem = false; vuaLuu = false; ve();
+  }
+  function doiSoTuan(n) {
+    dongBo();
+    if (matSua() && !window.confirm('Đổi số tuần sẽ lập lại báo cáo và mất phần anh chỉnh tay.\n\nVẫn đổi?')) { ve(); return; }
+    lapLai(n, true);
+  }
   function ve() {
     const box = document.getElementById('tkBox');
     if (!box) return;
     const kho = dsLuu();
+    const suaDuoc = !daLuu && BC && !BC.loi && Array.isArray(BC.ds);
     const than = xemKho
       ? '<div class="tk-kho">' + (kho.length ? kho.map((b, i) =>
-          '<div class="tk-khoi"><button type="button" class="tk-xem" data-i="' + i + '">' + E(dmy(new Date(b.lap))) + ' — ' + SO(b.soTuan) + ' tuần (' + E(b.tu) + '–' + E(b.den) + ') · ' + SO(b.dem.da) + ' dự án</button>'
+          '<div class="tk-khoi"><button type="button" class="tk-xem" data-i="' + i + '">' + E(dmy(new Date(b.lap))) + ' — ' + SO(b.soTuan) + ' tuần (' + E(b.tu) + '–' + E(b.den) + ') · ' + SO(b.dem.da) + ' dự án' + (b.sua ? ' · có chỉnh tay' : '') + '</button>'
           + '<button type="button" class="tk-xoa" data-i="' + i + '" title="Xoá báo cáo này">✕</button></div>').join('')
           : '<div class="tk-trong">Chưa lưu báo cáo nào.</div>') + '</div>'
-      : (daLuu ? '<div class="tk-dangxem">Đang xem bản đã lưu — bấm "↻ Lập lại" để quay về báo cáo mới.</div>' : '') + veBaoCao(BC, !daLuu);
+      : (daLuu ? '<div class="tk-dangxem">Đang xem bản đã lưu — chỉ để đọc. Bấm "↻ Lập lại" để quay về báo cáo mới.</div>' : '')
+        + (moThem && suaDuoc ? formThem() : '')
+        + veBaoCao(BC, suaDuoc);
     box.innerHTML = '<div class="tk-khung"><div class="tk-thanh">'
       + '<b>Tổng kết tháng</b>'
       + '<label>Số tuần <select data-tk="tuan">' + [4, 5, 6, 8, 12].map((n) => '<option value="' + n + '"' + (BC && BC.soTuan === n ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label>'
       + '<button type="button" data-tk="lap">↻ Lập lại</button>'
-      + '<button type="button" data-tk="luu"' + (daLuu ? ' disabled' : '') + '>💾 Lưu lại</button>'
+      + (suaDuoc ? '<button type="button" data-tk="them"' + (moThem ? ' class="on"' : '') + '>➕ Thêm việc</button>' : '')
+      + '<button type="button" data-tk="luu"' + (daLuu || vuaLuu ? ' disabled' : '') + '>💾 ' + (vuaLuu ? 'Đã lưu' : 'Lưu lại') + '</button>'
       + '<button type="button" data-tk="tai">⬇ Tải file</button>'
       + '<button type="button" data-tk="in">🖨 In</button>'
       + '<button type="button" data-tk="kho"' + (xemKho ? ' class="on"' : '') + '>🗂 Đã lưu (' + kho.length + ')</button>'
       + '<button type="button" data-tk="dong" class="tk-dong" title="Đóng (Esc)">✕</button>'
       + '</div><div class="tk-than">' + than + '</div></div>';
+  }
+  /* ô thêm việc: dự án có thể chọn trong danh sách sẵn hoặc gõ tên mới */
+  function formThem() {
+    const ten = {}, nhom = {}, tinh = {};
+    ((BC && BC.ds) || []).forEach((x) => { nhom[x.nhom] = 1; tinh[x.tinh] = 1; });
+    LUAT.forEach((l) => { nhom[l.ten] = 1; });
+    if (typeof DATA !== 'undefined' && Array.isArray(DATA)) DATA.forEach((d) => { if (d && d.ten) ten[d.ten] = 1; });
+    dsNC2().forEach((x) => { ten[x.ten] = 1; if (x.tinh) tinh[x.tinh] = 1; });
+    const opt = (o) => Object.keys(o).sort((a, b) => a.localeCompare(b, 'vi')).map((v) => '<option value="' + E(v) + '"></option>').join('');
+    return '<div class="tk-them">'
+      + '<div class="tk-themh">Thêm một việc vào báo cáo <span>— dùng khi việc chưa kịp lên Dashboard</span></div>'
+      + '<div class="tk-themo"><label>Dự án<input id="tkThemTen" list="tkDsTen" placeholder="chọn hoặc gõ tên dự án"><datalist id="tkDsTen">' + opt(ten) + '</datalist></label>'
+      + '<label>Địa phương<input id="tkThemTinh" list="tkDsTinh" placeholder="vd: Hà Nội"><datalist id="tkDsTinh">' + opt(tinh) + '</datalist></label>'
+      + '<label>Nhóm việc<input id="tkThemNhom" list="tkDsNhom" placeholder="chọn hoặc gõ nhóm mới"><datalist id="tkDsNhom">' + opt(nhom) + '</datalist></label></div>'
+      + '<label class="tk-themnd">Nội dung chính<textarea id="tkThemND" rows="2" placeholder="việc đã làm trong kỳ"></textarea></label>'
+      + '<div class="tk-themnut"><button type="button" data-tk="themok">Thêm vào báo cáo</button><button type="button" data-tk="themhuy">Huỷ</button></div></div>';
+  }
+  function themOk() {
+    if (!BC || !Array.isArray(BC.ds) || daLuu) return;
+    const g = (id) => { const e = document.getElementById(id); return e ? String(e.value || '').trim() : ''; };
+    const ten = g('tkThemTen'), nd = g('tkThemND').replace(/\s+/g, ' ').trim();
+    if (!ten) { window.alert('Chưa điền tên dự án.'); return; }
+    if (!nd) { window.alert('Chưa điền nội dung chính — không có nội dung thì dòng này trống trơn trong báo cáo.'); return; }
+    const da = timDA(ten);
+    if (da) { window.alert('"' + da.ten + '" đã có trong báo cáo rồi — sửa thẳng dòng của nó.'); return; }
+    const nc2 = dsNC2();
+    let tinh = g('tkThemTinh'), nhom = g('tkThemNhom');
+    if (!tinh) {
+      const d = dsDATA().find((x) => x && kd(x.ten) === kd(ten));
+      const n2 = nc2.find((x) => kd(x.ten) === kd(ten));
+      tinh = d ? tinhCua(d) : (n2 && n2.tinh) || 'Chưa rõ địa phương';
+    }
+    if (!nhom) nhom = nhomCua({ ten: ten, theloai: '' }, nd, lsGet(LS_TAY, {}));
+    BC.ds.push({ ten: ten, tinh: tinh, nhom: nhom, nd: nd, nc2: nc2.some((x) => kd(x.ten) === kd(ten)), them: true });
+    BC.nc2 = (BC.nc2 || []).filter((x) => kd(x.ten) !== kd(ten));   // đã có dòng riêng thì bỏ khỏi khối NC2 bên dưới
+    gomLai(); moThem = false; ve();
   }
   function bam(e) {
     if (e.target === document.getElementById('tkBox')) return dong();
@@ -3458,6 +3618,9 @@ setInterval(() => { if (!SHARE_ID && AUTH.team()) loadData(false); }, 300000);
       if (k === 'dong') return dong();
       if (k === 'lap') { const s = document.querySelector('#tkBox [data-tk=tuan]'); return lapLai(s ? +s.value : 0); }
       if (k === 'kho') { xemKho = !xemKho; return ve(); }
+      if (k === 'them') { moThem = !moThem; return ve(); }
+      if (k === 'themok') return themOk();
+      if (k === 'themhuy') { moThem = false; return ve(); }
       if (k === 'luu') return luuLai();
       if (k === 'tai') return taiFile();
       if (k === 'in') return inRa();
@@ -3465,8 +3628,17 @@ setInterval(() => { if (!SHARE_ID && AUTH.team()) loadData(false); }, 300000);
     }
     const doi = e.target.closest('.tk-doi');
     if (doi) return doiNhom(doi.getAttribute('data-da'));
+    const boda = e.target.closest('.tk-boda');
+    if (boda) return boDuAn(boda.getAttribute('data-da'));
+    const bonc2 = e.target.closest('.tk-bonc2');
+    if (bonc2) {
+      const ten = bonc2.getAttribute('data-da');
+      if (!BC || daLuu) return;
+      BC.nc2 = (BC.nc2 || []).filter((x) => kd(x.ten) !== kd(ten));
+      BC.sua = true; return ve();
+    }
     const xem = e.target.closest('.tk-xem');
-    if (xem) { const b0 = dsLuu()[+xem.getAttribute('data-i')]; if (b0) { BC = b0; daLuu = true; xemKho = false; ve(); } return; }
+    if (xem) { const b0 = dsLuu()[+xem.getAttribute('data-i')]; if (b0) { BC = b0; daLuu = true; xemKho = false; moThem = false; ve(); } return; }
     const xoa = e.target.closest('.tk-xoa');
     if (xoa) {
       const ds = dsLuu(), i = +xoa.getAttribute('data-i'), b0 = ds[i];
@@ -3478,26 +3650,35 @@ setInterval(() => { if (!SHARE_ID && AUTH.team()) loadData(false); }, 300000);
     }
   }
   function doiNhom(ten) {
-    if (!BC || !BC.tinhs || daLuu) return;
+    if (!BC || !BC.ds || daLuu) return;
+    const x = timDA(ten);
+    if (!x) return;
     const co = new Set();
-    BC.tinhs.forEach((t) => (t.nhoms || []).forEach((n) => co.add(n.ten)));
+    BC.ds.forEach((y) => co.add(y.nhom));
     LUAT.forEach((l) => co.add(l.ten));
-    let cu = '';
-    BC.tinhs.forEach((t) => (t.nhoms || []).forEach((n) => (n.ds || []).forEach((x) => { if (x.ten === ten) cu = n.ten; })));
-    const moi = window.prompt('Xếp "' + ten + '" vào nhóm việc nào?\n\nCác nhóm đang có:\n- ' + [...co].join('\n- ') + '\n\n(gõ tên nhóm, có thể gõ tên mới)', cu);
+    const moi = window.prompt('Xếp "' + ten + '" vào nhóm việc nào?\n\nCác nhóm đang có:\n- ' + [...co].join('\n- ') + '\n\n(gõ tên nhóm, có thể gõ tên mới)', x.nhom);
     if (moi == null) return;
     const t = String(moi).trim();
     if (!t) return;
+    x.nhom = t;
     const tay = lsGet(LS_TAY, {});
-    tay[kd(ten)] = t;
-    if (!lsSet(LS_TAY, tay)) window.alert('Đã đổi cho lần này, nhưng KHÔNG nhớ được cho lần sau: trình duyệt đang chặn bộ nhớ của trang.');
-    lapLai(BC.soTuan);
+    tay[kd(ten)] = t;      // nhớ cho lần lập sau
+    if (!lsSet(LS_TAY, tay)) window.alert('Đã chuyển cho lần này, nhưng KHÔNG nhớ được cho lần sau: trình duyệt đang chặn bộ nhớ của trang.');
+    gomLai(); ve();
+  }
+  function boDuAn(ten) {
+    if (!BC || !BC.ds || daLuu) return;
+    if (!window.confirm('Bỏ "' + ten + '" khỏi báo cáo đợt này?\n\n(Chỉ bỏ khỏi bản báo cáo đang lập, không đụng gì tới dữ liệu trong Sheet.)')) return;
+    BC.ds = BC.ds.filter((x) => kd(x.ten) !== kd(ten));
+    gomLai(); ve();
   }
   function luuLai() {
-    if (!BC || BC.loi || daLuu) return;
+    dongBo();
+    if (!BC || BC.loi || daLuu || vuaLuu) return;
     const ds = dsLuu();
     ds.unshift(BC);
     if (!lsSet(LS_LUU, ds.slice(0, MAX_LUU))) { window.alert('Chưa lưu được — bộ nhớ của trang đã đầy hoặc bị trình duyệt chặn. Anh bấm "⬇ Tải file" để giữ một bản ngoài máy.'); return; }
+    vuaLuu = true;
     ve();
     window.alert('Đã lưu, xem ở mục "🗂 Đã lưu".\n\nLưu ý: bản lưu nằm trong trình duyệt của máy này — đổi máy hoặc xoá dữ liệu duyệt web là mất. Việc quan trọng anh bấm thêm "⬇ Tải file".');
   }
@@ -3511,9 +3692,12 @@ setInterval(() => { if (!SHARE_ID && AUTH.team()) loadData(false); }, 300000);
     + 'td,th{vertical-align:top;padding:11px 10px;font-size:13px}tbody tr+tr td,tbody tr+tr th{border-top:1px solid #e3e7ee}'
     + '.tk-tinh{width:128px;text-align:left;border-right:1px solid #e3e7ee}.tk-tinh b{display:block;font-size:15px}.tk-tinh span{font-size:10.5px;color:#6b7688}'
     + '.tk-stt{width:24px;color:#6b7688;font-size:11px}.tk-nhom,.tk-dacol{width:190px;font-weight:600}'
+    + '.tk-nc2{margin-top:18px}.tk-nc2h{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#6d3bbf;border-top:2px solid #6d3bbf;padding-top:7px;margin-bottom:4px}'
+    + '.tk-nc2tag,.tk-themtag{display:inline-block;margin-left:5px;padding:0 5px;border-radius:999px;font-size:9.5px;font-weight:700;color:#6d3bbf;background:#efe8fd}'
     + '.tk-chan{display:flex;justify-content:space-between;margin-top:14px;padding-top:8px;border-top:1px solid #e3e7ee;font-size:11px;color:#6b7688}'
     + '@media print{tbody tr{break-inside:avoid}}';
   function taiFile() {
+    dongBo();
     if (!BC || BC.loi || !hopLe(BC)) return;
     const html = '<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Tổng kết công việc team Quy hoạch</title>'
       + '<style>' + CSS_TAI + '</style></head><body>' + veBaoCao(BC, false) + '</body></html>';
@@ -3523,11 +3707,13 @@ setInterval(() => { if (!SHARE_ID && AUTH.team()) loadData(false); }, 300000);
     document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   }
-  function inRa() { if (BC && !BC.loi && !xemKho) window.print(); }
+  function inRa() { dongBo(); if (BC && !BC.loi && !xemKho) window.print(); }
 
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('tk-open')) dong(); });
   document.addEventListener('click', (e) => { if (e.target.closest('#tkBtn')) { e.preventDefault(); mo(); } });
-  window.TK = { mo: mo, lap: lapBaoCao, ve: veBaoCao, LUAT: LUAT };
+  window.capQuyenTK = capQuyen;
+  capQuyen();
+  window.TK = { mo: mo, lap: lapBaoCao, ve: veBaoCao, LUAT: LUAT, duocXem: duocXem };
 })();
 </script>
 <script>
