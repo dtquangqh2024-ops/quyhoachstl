@@ -1056,6 +1056,12 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .lg-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
   .lg-head .mp-filt { margin: 0; }
   .lg-head-act { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; }
+  /* ---- Nhóm nghiên cứu 1 / 2 (10/12/2026) ---- */
+  .lg-ncbar { display: inline-flex; gap: 6px; }
+  .card-tags { display: inline-flex; align-items: center; white-space: nowrap; }
+  .lg-ncchip em { font-style: normal; font-weight: 700; opacity: .75; margin-left: 3px; }
+  .lg-ncchip:not(.active) { opacity: .45; text-decoration: line-through; }
+  .lg-nc2 { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px; font-size: 10.5px; font-weight: 700; letter-spacing: .03em; color: #6d3bbf; background: #efe8fd; vertical-align: middle; }
   .ic-btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 2px;
     min-width: 32px; height: 32px; padding: 0 6px; font: inherit; font-size: 15px; line-height: 1;
@@ -1349,6 +1355,12 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .tk-xem:hover { background: rgba(26, 115, 232, .07); }
   .tk-xoa { border: 1px solid var(--line, #e3e7ee); border-radius: 8px; background: var(--card, #fff); color: var(--muted, #6b7688); cursor: pointer; padding: 0 10px; }
   .tk-trong { color: var(--muted, #6b7688); font-size: 13px; padding: 8px 2px; }
+  .tk-nc2 { margin-top: 18px; }
+  .tk-nc2h { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: #6d3bbf; border-top: 2px solid #6d3bbf; padding-top: 7px; margin-bottom: 4px; }
+  .tk-nc2 table { width: 100%; border-collapse: collapse; }
+  .tk-nc2 td { padding: 7px 10px; font-size: 12.5px; vertical-align: top; border-top: 1px solid var(--line, #e3e7ee); }
+  .tk-nc2 td:first-child { font-weight: 600; }
+  .tk-nc2tag { display: inline-block; margin-left: 5px; padding: 0 5px; border-radius: 999px; font-size: 9.5px; font-weight: 700; color: #6d3bbf; background: #efe8fd; vertical-align: middle; }
   .tk-dangxem { background: #fff8e6; border: 1px solid #f0dca8; color: #7a5a12; border-radius: 8px; padding: 7px 10px; font-size: 12.5px; margin-bottom: 10px; }
   @media (max-width: 760px) {
     .tk-dem { gap: 16px; }
@@ -2179,6 +2191,7 @@ nav.main-tabs { top: var(--hh, 0px) !important; z-index: 29; }
         <button class="chip" data-sub="timeline">🕒 Timeline</button>
         <button class="chip" data-sub="map">🗺 Bản đồ</button>
       </div>
+      <div class="lg-ncbar" id="lgNc" style="display:none"></div>
       <div class="mp-filt" id="mpFilt" style="display:none">
         <select id="mpFProv" aria-label="Lọc theo tỉnh/thành"></select>
         <select id="mpFType" aria-label="Lọc theo thể loại"></select>
@@ -3308,6 +3321,8 @@ setInterval(() => { if (!SHARE_ID && AUTH.team()) loadData(false); }, 300000);
     const tu = thuHai(den); tu.setDate(tu.getDate() - 7 * (soTuan - 1));
     const tay = lsGet(LS_TAY, {});
     const nguon = (typeof DATA !== 'undefined' && Array.isArray(DATA)) ? DATA : [];   // DATA khai báo bằng let ở khối script trước, không nằm trên window
+    const nc2 = dsNC2(), laNC2 = {};
+    nc2.forEach((x) => { laNC2[kd(x.ten)] = 1; });
     const duAn = [], daCo = {};
     nguon.forEach((d) => {
       if (!d || !d.ten) return;
@@ -3318,7 +3333,7 @@ setInterval(() => { if (!SHARE_ID && AUTH.team()) loadData(false); }, 300000);
       if (!items.length) return;
       daCo[key] = 1;
       const nd = gopNoiDung(items);
-      duAn.push({ ten: d.ten, tinh: tinhCua(d), nhom: nhomCua(d, nd, tay), nd: nd });
+      duAn.push({ ten: d.ten, tinh: tinhCua(d), nhom: nhomCua(d, nd, tay), nd: nd, nc2: !!laNC2[key] });
     });
     const theoTinh = new Map();
     duAn.forEach((x) => {
@@ -3335,8 +3350,13 @@ setInterval(() => { if (!SHARE_ID && AUTH.team()) loadData(false); }, 300000);
     })).sort((a, b) => b.soDA - a.soDA || a.ten.localeCompare(b.ten, 'vi'));
     return {
       lap: new Date().toISOString(), soTuan: soTuan, tu: dm(tu), den: dmy(den), loc: moTaLoc(), tinhs: tinhs,
+      nc2: nc2.filter((x) => !daCo[kd(x.ten)]),      // NC2 chưa có nhật ký trong kỳ: liệt kê riêng cho khỏi rơi
       dem: { nhom: tinhs.reduce((s, t) => s + t.nhoms.length, 0), da: duAn.length, tinh: tinhs.length }
     };
+  }
+  /* danh sách dự án Nghiên cứu 2 (từ tab Pháp lý) — không có thì coi như chưa dùng nhóm này */
+  function dsNC2() {
+    try { return (typeof window.duAnNC2 === 'function' && window.duAnNC2()) || []; } catch (e) { return []; }
   }
   function moTaLoc() {
     const a = [];
@@ -3358,7 +3378,7 @@ setInterval(() => { if (!SHARE_ID && AUTH.team()) loadData(false); }, 300000);
     const hang = bc.tinhs.map((t) => (t.nhoms || []).map((n, j) => {
       stt++;
       const ds = n.ds || [];
-      const duAn = ds.map((x) => '<div class="tk-da">' + E(x.ten)
+      const duAn = ds.map((x) => '<div class="tk-da">' + E(x.ten) + (x.nc2 ? '<span class="tk-nc2tag">NC2</span>' : '')
         + (choSua ? '<button type="button" class="tk-doi" data-da="' + E(x.ten) + '" title="Xếp dự án này sang nhóm việc khác">✎</button>' : '') + '</div>').join('');
       const nd = ds.length === 1 ? E(ds[0].nd)
         : ds.map((x) => '<b>' + E(String(x.ten || '').split('—')[0].trim()) + ':</b> ' + E(x.nd)).join('<br>');
@@ -3372,7 +3392,16 @@ setInterval(() => { if (!SHARE_ID && AUTH.team()) loadData(false); }, 300000);
       + '<div class="tk-dem"><div><b>' + SO(bc.dem.nhom) + '</b><span>NHÓM VIỆC</span></div><div><b>' + SO(bc.dem.da) + '</b><span>DỰ ÁN</span></div>'
       + '<div><b>' + SO(bc.dem.tinh) + '</b><span>ĐỊA PHƯƠNG</span></div></div></div>'
       + '<table class="tk-bang"><thead><tr><th>ĐỊA PHƯƠNG</th><th></th><th>NHÓM VIỆC</th><th>DỰ ÁN</th><th>NỘI DUNG CHÍNH</th></tr></thead><tbody>' + hang + '</tbody></table>'
+      + veNC2(bc)
       + '<div class="tk-chan"><span>' + E(bc.loc) + '</span><span>Lập ngày ' + dmy(new Date(bc.lap)) + '</span></div></div>';
+  }
+  /* Dự án Nghiên cứu 2 chưa có dòng nhật ký nào trong kỳ — vẫn phải thấy mặt, không để rơi khỏi báo cáo */
+  function veNC2(bc) {
+    const ds = (bc && bc.nc2) || [];
+    if (!ds.length) return '';
+    return '<div class="tk-nc2"><div class="tk-nc2h">Nghiên cứu 2 — ' + ds.length + ' dự án chưa có nhật ký trong kỳ</div><table><tbody>'
+      + ds.map((x) => '<tr><td>' + E(x.ten) + '</td><td>' + E(x.tinh || '—') + '</td><td>' + E(x.phaply || '') + (x.tiendo ? ' · ' + E(x.tiendo) : '') + '</td></tr>').join('')
+      + '</tbody></table></div>';
   }
 
   /* ---- khung làm việc ---- */
@@ -4564,6 +4593,7 @@ window.METRO = METRO;
     view: 'card',         // 'card' | 'table' (Danh sách)
     sort: null,           // null = mốc mới nhất trước; hoặc { k: 'name'|'status'|'ctdt'|'qd', dir: 1|-1 }
     on: { nc: true, ctdt: true, qd: true },
+    ncOn: { '1': true, '2': true },   // nhom nghien cuu 1 / 2 (10/12/2026)
     tlSel: null,          // null = tất cả dự án có mốc pháp lý; hoặc Set tên dự án
     mapSel: null          // null | { title, ids: [chỉ số trong LEGAL], prov?: id tỉnh }
   };
@@ -4697,12 +4727,36 @@ window.METRO = METRO;
   /* ---------- chuẩn hóa dữ liệu ---------- */
   const pickKey = (r, test) => { for (const k in r) if (test(norm(k))) return r[k]; return ''; };
   const pickLink = (r, re) => { for (const k in r) { if (!re.test(norm(k))) continue; const m = String(r[k] == null ? '' : r[k]).match(/https?:\/\/[^\s<>"']+/i); if (m) return m[0]; } return ''; };
+  /* ---- Nhóm nghiên cứu: đọc từ cột thêm vào tab Pháp lý (vd "Nhóm nghiên cứu" điền 1 hoặc 2).
+     Backend trả về mọi cột theo tên tiêu đề nên KHÔNG phải sửa Apps Script.
+     Không có cột, hoặc ô để trống = Nghiên cứu 1 (toàn bộ dự án cũ).
+     Tên cột dò MỘT LẦN cho cả bảng (ưu tiên "Nhóm nghiên cứu" nếu sheet lỡ có 2 cột khớp). ---- */
+  let NC_COL = '';
+  const NC_HDR = ['nhom nghien cuu', 'nhom nc', 'nghien cuu', 'nc'];
+  function timNcCol(rows) {
+    const keys = rows && rows.length ? Object.keys(rows[0]) : [];
+    for (const h of NC_HDR) { const k = keys.find((x) => norm(x) === h); if (k) return k; }
+    return '';
+  }
+  /* trả về ['1'|'2', cảnh báo nếu ô điền giá trị không hiểu được] */
+  function ncOf(r) {
+    if (!NC_COL) return ['1', ''];
+    const raw = String(r[NC_COL] == null ? '' : r[NC_COL]).trim();
+    if (!raw) return ['1', ''];
+    const v = norm(raw);
+    if (/(^|[^0-9])2([^0-9]|$)/.test(v)) return ['2', ''];
+    if (/(^|[^0-9])1([^0-9]|$)/.test(v)) return ['1', ''];
+    return ['1', 'Cột "' + NC_COL + '" điền "' + raw + '" — không hiểu, tạm xếp vào Nghiên cứu 1 (chỉ nhận 1 hoặc 2)'];
+  }
   function normalize(rows) {
+    NC_COL = timNcCol(rows);
     return rows.map((r) => {
+      const nc0 = ncOf(r);
       const g = (k) => (r[k] == null ? '' : r[k]);
       const o = {
         name: String(g('Tên dự án')).trim(),
         tinhRaw: String(g('Tỉnh/thành')).trim(),
+        nc: nc0[0],
         ctdt: { date: pd(g('Ngày duyệt CTĐT')), so: String(g('Số văn bản CTĐT')).trim(), pdf: su(g('Link PDF văn bản CTĐT')) },
         qd: { date: pd(g('Ngày duyệt QĐ phê duyệt đồ án')), so: String(g('Số QĐ phê duyệt')).trim(), pdf: su(g('Link PDF QĐ phê duyệt')), banve: su(g('Link bản vẽ đã duyệt (QĐPD)')) },
         tiendo: String(g('Tiến độ hiện tại')).trim(),
@@ -4712,6 +4766,7 @@ window.METRO = METRO;
         pos: parsePos(pickKey(r, (k) => k.indexOf('vi tri') === 0 || k.indexOf('toa do') >= 0 || k.indexOf('google map') >= 0)),
         warn: []
       };
+      if (nc0[1]) o.warn.push(nc0[1]);
       if (o.ctdt.date === undefined) { o.warn.push('Ngày duyệt CTĐT không đọc được ("' + g('Ngày duyệt CTĐT') + '")'); o.ctdt.date = null; }
       if (o.qd.date === undefined) { o.warn.push('Ngày QĐ phê duyệt không đọc được ("' + g('Ngày duyệt QĐ phê duyệt đồ án') + '")'); o.qd.date = null; }
       // có thông tin pháp lý = có ngày, số văn bản hoặc link văn bản
@@ -4719,7 +4774,8 @@ window.METRO = METRO;
       o.qd.has = !!(o.qd.date || o.qd.so || o.qd.pdf || o.qd.banve);
       o.status = o.qd.has ? 'qd' : o.ctdt.has ? 'ctdt' : 'nc';
       // chỉ hiện khi có Chủ trương, hoặc Quy hoạch, hoặc Vị trí (có nhập dù chưa đọc được tọa độ)
-      o.has = o.ctdt.has || o.qd.has || !!o.pos;
+      // 10/12/2026: dự án Nghiên cứu 2 luôn giữ — nhóm này phần lớn chưa có văn bản nào, lọc theo văn bản là mất sạch
+      o.has = o.ctdt.has || o.qd.has || !!o.pos || o.nc === '2';
       if (o.ctdt.has && !o.ctdt.date && !r['Ngày duyệt CTĐT']) o.warn.push('Có văn bản CTĐT nhưng chưa nhập ngày duyệt');
       if (o.qd.has && !o.qd.date && !r['Ngày duyệt QĐ phê duyệt đồ án']) o.warn.push('Có QĐ phê duyệt nhưng chưa nhập ngày');
       if (o.pos && !o.pos.ok) {
@@ -4768,7 +4824,17 @@ window.METRO = METRO;
     joinWithDashboard.dashCount = dash.length;
   }
   const lastDate = (o) => o.qd.date || o.ctdt.date || null;
-  const visible = (o) => LS.on[o.status];
+  const visible = (o) => LS.on[o.status] && LS.ncOn[o.nc || '1'];
+  const ncTag = (o) => (o.nc === '2' ? '<span class="lg-nc2" title="Thuộc nhóm Nghiên cứu 2">NC2</span>' : '');
+  /* mục "Tổng kết tháng" nằm ở khối script khác, lấy danh sách NC2 qua đây (10/12/2026) */
+  window.duAnNC2 = function () {
+    return LEGAL.filter((o) => o.nc === '2').map((o) => ({
+      ten: o.name,
+      tinh: o.prov ? o.prov.name : (o.tinhRaw || ''),
+      phaply: ST[o.status] ? ST[o.status].label : '',
+      tiendo: o.tiendo || (o.pct != null ? o.pct + '%' : '')
+    }));
+  };
 
   /* ---------- chuyển tab ---------- */
   function setMain(which, push) {
@@ -4907,6 +4973,7 @@ window.METRO = METRO;
     $('mpFilt').style.display = LS.sub === 'map' ? '' : 'none';
     if (LS.sub !== 'map') renderStats();   // ở tab Bản đồ, renderMap() tự điền thống kê theo bộ lọc
     stampUpdated();
+    renderNc();
     renderWarnings();
     if (LS.sub === 'list') renderList();
     else if (LS.sub === 'timeline') renderTimeline();
@@ -4925,13 +4992,25 @@ window.METRO = METRO;
   }
   function renderStats() {
     const cnt = { nc: 0, ctdt: 0, qd: 0 };
-    LEGAL.forEach((o) => cnt[o.status]++);
+    LEGAL.forEach((o) => { if (LS.ncOn[o.nc || '1']) cnt[o.status]++; });   // chi dem trong nhom nghien cuu dang bat
     $('lgStats').innerHTML = ORDER.map((k) => statPill(k, cnt[k], ST[k].label, '', true)).join('');
+  }
+  /* hàng chip Nghiên cứu 1 / 2 — chỉ hiện khi sheet đã có cột nhóm nghiên cứu, hoặc đã có dự án NC2 */
+  function renderNc() {
+    const box = $('lgNc');
+    if (!box) return;
+    const c = { '1': 0, '2': 0 };
+    LEGAL.forEach((o) => { c[o.nc === '2' ? '2' : '1']++; });
+    if (!NC_COL && !c['2']) { box.style.display = 'none'; box.innerHTML = ''; return; }
+    box.style.display = '';
+    box.innerHTML = ['1', '2'].map((k) => '<button type="button" class="chip lg-ncchip' + (LS.ncOn[k] ? ' active' : '')
+      + '" data-nc="' + k + '" aria-pressed="' + (LS.ncOn[k] ? 'true' : 'false')
+      + '" title="Bấm để ẩn/hiện nhóm Nghiên cứu ' + k + '">Nghiên cứu ' + k + ' <em>' + (c[k] || 0) + '</em></button>').join('');
   }
   function renderWarnings() {
     const out = [];
     if (joinWithDashboard.dashCount > 0) {
-      const notIn = LEGAL.filter((o) => !o.dash).map((o) => o.name);
+      const notIn = LEGAL.filter((o) => !o.dash && o.nc !== '2').map((o) => o.name);   // NC2 von chua co tren Dashboard, bao o day chi lam chim canh bao that
       if (notIn.length) out.push('<b>' + notIn.length + ' tên dự án ở tab PhapLy không khớp Dashboard</b> (sai chính tả?): ' + esc(notIn.join('; ')));
     }
     const wl = (o) => o.warn.concat(o.posWarn && !(o.pos && o.pos.ok) ? [o.posWarn] : []);
@@ -5032,7 +5111,7 @@ window.METRO = METRO;
     return '<div class="card" style="--bar-color:' + col + '">' +
       '<div class="card-top"><div><div class="card-title">' + esc(o.name) + '</div>' +
       '<div class="card-sub"><span>' + (o.prov ? '📍 ' + esc(o.prov.name) : '<span class="lg-warn">Chưa rõ tỉnh/thành</span>') + '</span>' + tag + '</div></div>' +
-      '<span class="badge" style="color:' + col + ';background:' + ({ nc: 'var(--st-nc-bg)', ctdt: 'var(--st-ctdt-bg)', qd: 'var(--st-qd-bg)' })[o.status] + '">' + ST[o.status].label + '</span></div>' +
+      '<span class="card-tags"><span class="badge" style="color:' + col + ';background:' + ({ nc: 'var(--st-nc-bg)', ctdt: 'var(--st-ctdt-bg)', qd: 'var(--st-qd-bg)' })[o.status] + '">' + ST[o.status].label + '</span>' + ncTag(o) + '</span></div>' +
       '<div class="lg-steps">' +
       '<div class="lg-st"><span class="k">Duyệt CTĐT</span><span class="v">' + stepVal(o.ctdt) + '</span></div>' +
       '<div class="lg-st"><span class="k">QĐ phê duyệt đồ án</span><span class="v">' + stepVal(o.qd) + '</span></div>' +
@@ -5064,7 +5143,7 @@ window.METRO = METRO;
     const stepCell = (x, extra) => '<div>' + stepVal(x) + '</div>' + (extra || '');
     return '<tr>' +
       '<td class="nm" style="--c:' + col + '"><div class="t">' + esc(o.name) + '</div><div class="s">' + (o.prov ? '📍 ' + esc(o.prov.name) : 'Chưa rõ tỉnh/thành') + (o.dash && o.dash.theloai ? ' · ' + esc(o.dash.theloai) : '') + '</div></td>' +
-      '<td><span class="lg-badge ' + o.status + '">' + ST[o.status].label + '</span></td>' +
+      '<td><span class="lg-badge ' + o.status + '">' + ST[o.status].label + '</span>' + ncTag(o) + '</td>' +
       '<td>' + stepCell(o.ctdt) + '</td>' +
       '<td>' + stepCell(o.qd) + '</td>' +
       '<td class="nt">' + (o.note ? esc(o.note) : '<span class="none">—</span>') + '</td>' +
@@ -5167,7 +5246,7 @@ window.METRO = METRO;
     }).join('');
     const cho = noteStg.some((s) => I[s[0]].tt === 'Chờ rà');
     const anyDiff = pairs.length || (T && Q);
-    return '<div class="ind-head"><div><h3>' + esc(o.name) + '</h3><div class="sub"><span class="lg-badge ' + o.status + '">' + ST[o.status].label + '</span>' + (o.prov ? ' <span>📍 ' + esc(o.prov.name) + '</span>' : '') + '</div></div>' +
+    return '<div class="ind-head"><div><h3>' + esc(o.name) + '</h3><div class="sub"><span class="lg-badge ' + o.status + '">' + ST[o.status].label + '</span>' + ncTag(o) + (o.prov ? ' <span>📍 ' + esc(o.prov.name) + '</span>' : '') + '</div></div>' +
       '<button class="ind-x" data-ind-close aria-label="Close">✕</button></div>' +
       (rows.length ? '<div class="ind-scroll"><table class="ind-tab"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' : '<div class="lg-empty">Chưa có chỉ tiêu nào được nhập cho dự án này.</div>') +
       (anyDiff ? '<p class="ind-hint">Chênh lệch = giai đoạn sau trừ giai đoạn trước. Ô “—” là chưa có số liệu.</p>' : '<p class="ind-hint">Dự án mới có 1 giai đoạn nên chưa có gì để so sánh.</p>') +
@@ -6101,7 +6180,7 @@ window.METRO = METRO;
   }
   function itemHtml(o, i, full) {
     const so = (x) => (x ? ' · ' + esc(x) : '');
-    return '<div class="mp-item ' + o.status + '"><b>' + esc(o.name) + '</b><div class="m"><span class="lg-badge ' + o.status + '">' + ST[o.status].label + '</span>' + (o.prov ? ' <span>📍 ' + esc(o.prov.name) + '</span>' : '') + (o.areaHa ? ' <span>· ' + fmtHa(o.areaHa) + ' ha</span>' : '') + '<br>' +
+    return '<div class="mp-item ' + o.status + '"><b>' + esc(o.name) + '</b><div class="m"><span class="lg-badge ' + o.status + '">' + ST[o.status].label + '</span>' + ncTag(o) + (o.prov ? ' <span>📍 ' + esc(o.prov.name) + '</span>' : '') + (o.areaHa ? ' <span>· ' + fmtHa(o.areaHa) + ' ha</span>' : '') + '<br>' +
       (o.ctdt.has ? 'CTĐT: ' + (o.ctdt.date ? fmt(o.ctdt.date) : 'chưa nhập ngày') + so(o.ctdt.so) + '<br>' : '') + (o.qd.has ? 'QĐ phê duyệt: ' + (o.qd.date ? fmt(o.qd.date) : 'chưa nhập ngày') + so(o.qd.so) + '<br>' : '') +
       (o.tiendo ? 'Tiến độ: ' + esc(o.tiendo) + (o.pct != null ? ' (' + o.pct + '%)' : '') : (o.pct != null ? 'Tiến độ: ' + o.pct + '%' : '')) + '</div>' +
       (full && o.dash && o.dash.tomtat ? '<div class="mp-sum"><div class="k">Tóm tắt dự án</div>' + sumHtml(o) + '</div>' : '') +
@@ -6187,17 +6266,20 @@ window.METRO = METRO;
       const o = BYN.get(norm(b.dataset.n)); if (!o) return;
       if (b.dataset.stl === 'ind') { openInd(o); return; }
       if (b.dataset.stl === 'map' && (o.shapes || (o.pos && o.pos.ok))) {
-        LS.on[o.status] = true; MF.prov = ''; MF.type = '';
+        LS.on[o.status] = true; LS.ncOn[o.nc || '1'] = true; MF.prov = ''; MF.type = '';
         if (LS.main !== 'legal') setMain('legal');
         setSub('map'); selectProject(LEGAL.indexOf(o)); window.scrollTo({ top: 0 });
       }
     });
     $('viewLegal').addEventListener('click', (e) => {
+      const ncb = e.target.closest('[data-nc]');
+      if (ncb) { LS.ncOn[ncb.dataset.nc] = !LS.ncOn[ncb.dataset.nc]; LS.mapSel = null; renderAll(); return; }
       const st = e.target.closest('[data-st]');
       if (st) { LS.on[st.dataset.st] = !LS.on[st.dataset.st]; renderAll(); return; }
       const act = e.target.closest('[data-act]');
       if (act) {
         const o = LEGAL[+act.dataset.i]; if (!o) return;
+        LS.ncOn[o.nc || '1'] = true;   // dang tat nhom cua du an nay thi bat lai, khong thi bam vao lai mat hut
         if (act.dataset.act === 'tl') { LS.tlSel = new Set([o.name]); setSub('timeline'); window.scrollTo({ top: 0 }); }
         if (act.dataset.act === 'map' && (o.shapes || (o.pos && o.pos.ok))) {
           LS.on[o.status] = true; MF.prov = ''; MF.type = '';
