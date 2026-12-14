@@ -1438,6 +1438,12 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .mp-ptab { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 6px; }
   .mp-ptab td { padding: 3px 4px; border-bottom: 1px solid var(--line); } .mp-ptab td:not(:first-child) { text-align: right; white-space: nowrap; }
 
+  /* danh mục pháp lý vắn tắt trên thẻ Pháp lý (14/12/2026) */
+  .hsda-pl{margin-top:8px;border-top:1px dashed rgba(128,128,128,.35);padding-top:7px}
+  .hsda-pl ol{margin:0;padding-left:18px;font-size:12.5px;line-height:1.55}
+  .hsda-pl li{margin:3px 0}
+  .hsda-more{display:inline-block;margin-top:7px;font-size:12.5px;font-weight:600;text-decoration:none}
+
   /* 2 dòng nút dùng chung cho thẻ ở tab Tổng hợp và tab Pháp lý */
   .stl-btns { display: grid; gap: 5px; width: 100%; flex: 1 1 100%; min-width: 0; }
   .stl-r1 { display: grid; grid-template-columns: 1fr 1fr 1.3fr 1fr 1.4fr; gap: 4px; }
@@ -2212,11 +2218,6 @@ nav.main-tabs { top: var(--hh, 0px) !important; z-index: 29; }
         <button class="chip active" data-sub="list">☰ Danh sách</button>
         <button class="chip" data-sub="timeline">🕒 Timeline</button>
         <button class="chip" data-sub="map">🗺 Bản đồ</button>
-      </div>
-      <!-- Hồ sơ pháp lý HSDA: trang tổng hợp tĩnh trong thư mục phaply\ (14/12/2026) -->
-      <div class="lg-subtabs" id="lgHsda">
-        <a class="chip" href="phaply/da-0001.html" style="text-decoration:none"
-           title="Bản tổng hợp pháp lý chi tiết — hồ sơ HSDA_CONG\DA-0001_PhuThuong">📜 Phú Thượng</a>
       </div>
       <div class="lg-ncbar" id="lgNc" style="display:none"></div>
       <div class="mp-filt" id="mpFilt" style="display:none">
@@ -5294,11 +5295,31 @@ window.METRO = METRO;
   }
   const docBtns = (o) => { const h = btn(o.ctdt.pdf, '📄 CTĐT') + btn(o.qd.pdf, '📄 QĐPD') + (o.qd.has ? btn(o.banve, '📐 Bản vẽ') : ''); return h ? '<span class="btn-pair">' + h + '</span>' : ''; };
   function linkBtns(o) { return stlBtnsFor(o, o.dash); }
+  /* Danh mục pháp lý vắn tắt theo dự án — tạm khai báo tay (14/12/2026).
+     Sau chuyển sang Apps Script đọc PHAP_LY.md trong thư mục HSDA (xem KE_HOACH_PHAPLY.md).
+     Dự án có thêm CTĐT / QĐPD QHCT thì nối mốc mới vào mảng moc. */
+  const plVb = (id, t) => '<a href="https://drive.google.com/file/d/' + id + '/view" target="_blank" rel="noopener">' + t + '</a>';
+  const HSDA_PL = new Map([[norm('Phú Thượng'), {
+    trang: 'phaply/da-0001.html',
+    moc: [
+      '<b>KHSDĐ năm 2021:</b> phê duyệt tại QĐ 916/QĐ-UBND (24/02/2021, STT 67)',
+      '<b>Chấp thuận nhận chuyển nhượng QSDĐ:</b> ' + plVb('1UKYahIvDY7qXQijWAnZySothAHMK6C1O', '452/UBND-TNMT') + ' (12/02/2025, 36 tháng đến 12/02/2028); hướng dẫn 7 bước ' + plVb('1S74HbMxOC2AZKaQ2CMTbweajcQrjM00t', '322/SNNMT-QHKHSDĐ') + ' (20/03/2025)',
+      '<b>Định vị mốc giới thực địa:</b> ' + plVb('1XMYxrqcdRbyGxR7rHnu1JuRT5_XbslNy', 'Bản định vị mốc') + ' (18/04/2025) và ' + plVb('1o5eHJjgRIZx1q_dm9zO6rJ6kVs1J_mC2', 'KQ đo lưới GPS') + ' (28/04/2025)',
+      '<b>Niêm yết & họp công khai thông tin dự án:</b> ' + plVb('1Yg2_N39g6dtC1nO8lLsG0HvacY4DNy5v', '111/TB-UBND') + ' (07/05/2025) và ' + plVb('1BlJMHiSP9d0JGbx7pgYN-zQCjN1NZszP', 'BB họp hộ dân') + ' (19/05/2025)',
+      '<b>Chấp thuận dự án thí điểm nhà ở thương mại (NQ 171/2024/QH15):</b> ' + plVb('1irGgUhm7B0RFno8RkmtE6Wha_6DsaCG1', 'NQ 434/NQ-HĐND') + ' (10/07/2025) và ' + plVb('1uflFLZ64t6993DzddBoRDDYq19kgN4Z0', 'TB 884/TB-UBND') + ' (17/07/2025)'
+    ]
+  }]]);
   // thẻ: cùng khung với thẻ ở tab "Tổng hợp dự án"
   function cardHtml(o, i) {
     const last = lastDate(o), col = ST[o.status].color;
     const tag = o.dash && o.dash.theloai ? '<span class="dot">•</span><span class="theloai-tag">' + esc(o.dash.theloai) + '</span>' : '';
-    const links = linkBtns(o, true, i);
+    // 14/12/2026: thẻ Pháp lý bỏ 2 dòng nút, tập trung danh mục pháp lý; chỉ giữ khung "khoá" nếu có
+    const links = (o.dash && o.dash.khoa) ? linkBtns(o, true, i) : '';
+    const hsda = HSDA_PL.get(norm(o.name));
+    const hsdaHtml = hsda
+      ? '<div class="hsda-pl"><ol>' + hsda.moc.map((s) => '<li>' + s + '</li>').join('') + '</ol>' +
+        '<a class="hsda-more" href="' + hsda.trang + '" title="Mở bản tổng hợp pháp lý chi tiết">📜 Xem tổng hợp pháp lý đầy đủ →</a></div>'
+      : '';
     return '<div class="card" style="--bar-color:' + col + '">' +
       '<div class="card-top"><div><div class="card-title">' + esc(o.name) + '</div>' +
       '<div class="card-sub"><span>' + (o.prov ? '📍 ' + esc(o.prov.name) : '<span class="lg-warn">Chưa rõ tỉnh/thành</span>') + '</span>' + tag + '</div></div>' +
@@ -5309,7 +5330,7 @@ window.METRO = METRO;
       ((o.tiendo || o.pct != null) ? '<div class="lg-st lg-st-prog"><span class="k">Tiến độ</span><span class="v">' + (o.tiendo ? esc(o.tiendo) : '') + (o.pct != null ? ' <b>' + o.pct + '%</b>' : '') + '</span>' +
         (o.pct != null ? '<div class="lg-prog" role="progressbar" aria-valuenow="' + o.pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + o.pct + '%"></i></div>' : '') + '</div>' : '') +
       '</div>' +
-      (links ? '<div class="drawing-links">' + links + '</div>' : '') +
+      (links ? '<div class="drawing-links">' + links + '</div>' : '') + hsdaHtml +
       '<div class="card-foot"><span>' + (o.note ? esc(o.note) : '') + '</span>' +
       '<span class="recency" style="color:' + col + ';background:' + ({ nc: 'var(--st-nc-bg)', ctdt: 'var(--st-ctdt-bg)', qd: 'var(--st-qd-bg)' })[o.status] + '">' + (last ? 'Mốc gần nhất ' + fmt(last) : 'Chưa có mốc') + '</span></div></div>';
   }
