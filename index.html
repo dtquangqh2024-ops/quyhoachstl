@@ -1056,8 +1056,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .lg-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
   .lg-head .mp-filt { margin: 0; }
   .lg-head-act { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; }
-  /* ---- Nhóm nghiên cứu 1 / 2 (10/12/2026) ---- */
-  .lg-ncbar { display: inline-flex; gap: 6px; }
+  /* ---- Nhóm nghiên cứu 1 / 2 (10/12/2026; 14/12/2026 dồn cụm NC + thống kê sang phải) ---- */
+  .lg-ncbar { display: inline-flex; gap: 6px; margin-left: auto; }
+  .lg-ncbar[style*="none"] ~ .lg-statbar { margin-left: auto; } /* NC ẩn thì thống kê tự dồn phải */
   .card-tags { display: inline-flex; align-items: center; white-space: nowrap; }
   .lg-ncchip em { font-style: normal; font-weight: 700; opacity: .75; margin-left: 3px; }
   .lg-ncchip:not(.active) { opacity: .45; text-decoration: line-through; }
@@ -2176,6 +2177,7 @@ nav.main-tabs { top: var(--hh, 0px) !important; z-index: 29; }
 
 <div class="filters">
   <div class="chip-group" id="cdtFilters"></div>
+  <div class="chip-group" id="ncFilters" title="Nhóm nghiên cứu (đọc từ tab Pháp lý)"></div>
 </div>
 <div class="filters">
   <div class="chip-group" id="diadiemFilters"></div>
@@ -2611,6 +2613,9 @@ setInterval(() => {
 document.addEventListener('click', (ev) => { const b = ev.target.closest('[data-lock]'); if (!b) return; AUTH.dropProj(b.dataset.lock); reloadAll(); });
 
 let state = { search: '', cdt: 'Tất cả', diadiem: 'Tất cả', tg: 'Tất cả', week: 'all' };
+/* Nhóm nghiên cứu — trạng thái DÙNG CHUNG cho cả 2 tab (14/12/2026).
+   Mặc định: NC1 bật, NC2 tắt (anh chỉ mở NC2 khi cần). Tab Pháp lý trỏ LS.ncOn vào đây. */
+window.NC_ON = { '1': true, '2': false };
 
 // Dữ liệu lấy qua Apps Script Web App (trả JSON, mỗi dòng là 1 object theo tên cột trong Dashboard)
 const hdrKey = (s) => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -2704,6 +2709,20 @@ function renderFilters() {
     `<div class="chip ${state.tg===t?'active':''}" data-tg="${t}">${({'Tất cả':'All','Tuần này':'This week','1 Tuần trước':'1 week ago','2 tuần trước':'2 weeks ago','Còn lại quá 2 tuần':'Older than 2 weeks'})[t]||t}</div>`
   ).join('');
 
+  // chip NC1/NC2 (14/12/2026) — chung trạng thái với tab Pháp lý
+  const ncWrap = document.getElementById('ncFilters');
+  if (ncWrap) {
+    ncWrap.innerHTML = ['1', '2'].map(k =>
+      `<div class="chip lg-ncchip ${window.NC_ON[k]?'active':''}" data-ncw="${k}" title="Bấm để ẩn/hiện nhóm Nghiên cứu ${k}">NC${k}</div>`
+    ).join('');
+    ncWrap.querySelectorAll('.chip').forEach(el => {
+      el.addEventListener('click', () => {
+        window.NC_ON[el.dataset.ncw] = !window.NC_ON[el.dataset.ncw];
+        renderFilters(); renderGrid();
+        if (window.lgNcChanged) window.lgNcChanged();   // tab Pháp lý vẽ lại theo cùng trạng thái
+      });
+    });
+  }
   cdtWrap.querySelectorAll('.chip').forEach(el => {
     el.addEventListener('click', () => { state.cdt = el.dataset.cdt; renderFilters(); renderGrid(); });
   });
@@ -2719,6 +2738,8 @@ function renderFilters() {
 }
 
 function matches(d, noWeek) {
+  // nhóm nghiên cứu (tra từ tab Pháp lý; Pháp lý chưa tải thì coi là NC1)
+  if (!window.NC_ON[(window.ncOf ? window.ncOf(d.ten) : '1')]) return false;
   if (state.cdt !== 'Tất cả' && phankhucToCDT(d.phankhuc) !== state.cdt) return false;
   if (state.diadiem !== 'Tất cả' && d.diadiem !== state.diadiem) return false;
   if (window.WK && WK.ready) { if (!noWeek && state.week !== 'all' && !WK.inWeek(d.ten, state.week)) return false; }
@@ -4785,7 +4806,7 @@ window.METRO = METRO;
     view: 'card',         // 'card' | 'table' (Danh sách)
     sort: null,           // null = mốc mới nhất trước; hoặc { k: 'name'|'status'|'ctdt'|'qd', dir: 1|-1 }
     on: { nc: true, ctdt: true, qd: true },
-    ncOn: { '1': true, '2': true },   // nhom nghien cuu 1 / 2 (10/12/2026)
+    ncOn: window.NC_ON || { '1': true, '2': false },   // nhom nghien cuu — dung chung ca 2 tab (14/12/2026)
     tlSel: null,          // null = tất cả dự án có mốc pháp lý; hoặc Set tên dự án
     mapSel: null          // null | { title, ids: [chỉ số trong LEGAL], prov?: id tỉnh }
   };
@@ -5019,6 +5040,9 @@ window.METRO = METRO;
   const visible = (o) => LS.on[o.status] && LS.ncOn[o.nc || '1'];
   const ncTag = (o) => (o.nc === '2' ? '<span class="lg-nc2" title="Thuộc nhóm Nghiên cứu 2">NC2</span>' : '');
   /* mục "Tổng kết tháng" nằm ở khối script khác, lấy danh sách NC2 qua đây (10/12/2026) */
+  /* tab Tổng hợp tra nhóm nghiên cứu theo tên + vẽ lại khi đổi NC từ bên đó (14/12/2026) */
+  window.ncOf = function (ten) { const o = BYN.get(norm(ten)); return o && o.nc === '2' ? '2' : '1'; };
+  window.lgNcChanged = function () { LS.mapSel = null; if (loaded) renderAll(); };
   window.duAnNC2 = function () {
     return LEGAL.filter((o) => o.nc === '2').map((o) => ({
       ten: o.name,
@@ -5076,6 +5100,8 @@ window.METRO = METRO;
       loadInd();
       LS.mapSel = null; // chỉ số trong LEGAL có thể đổi sau khi tải lại
       loaded = true; lastLoad = new Date();
+      // đã biết dự án nào NC2 → tab Tổng hợp lọc lại theo NC đang bật (14/12/2026)
+      if (typeof renderGrid === 'function') { try { renderGrid(); } catch (e) { } }
       refreshMain();
       $('lgNotes').innerHTML = '';
       $('lgLoading').style.display = 'none';
@@ -5197,7 +5223,7 @@ window.METRO = METRO;
     box.style.display = '';
     box.innerHTML = ['1', '2'].map((k) => '<button type="button" class="chip lg-ncchip' + (LS.ncOn[k] ? ' active' : '')
       + '" data-nc="' + k + '" aria-pressed="' + (LS.ncOn[k] ? 'true' : 'false')
-      + '" title="Bấm để ẩn/hiện nhóm Nghiên cứu ' + k + '">Nghiên cứu ' + k + ' <em>' + (c[k] || 0) + '</em></button>').join('');
+      + '" title="Bấm để ẩn/hiện nhóm Nghiên cứu ' + k + '">NC' + k + ' <em>' + (c[k] || 0) + '</em></button>').join('');
   }
   function renderWarnings() {
     const out = [];
@@ -6397,7 +6423,14 @@ window.METRO = METRO;
       (o.tiendo ? 'Tiến độ: ' + esc(o.tiendo) + (o.pct != null ? ' (' + o.pct + '%)' : '') : (o.pct != null ? 'Tiến độ: ' + o.pct + '%' : '')) + '</div>' +
       (full && o.dash && o.dash.tomtat ? '<div class="mp-sum"><div class="k">Tóm tắt dự án</div>' + sumHtml(o) + '</div>' : '') +
       stlBtnsFor(o, o.dash) +
+      mpPlBtn(o) +
       mpGoBtns(o, i, full) + '</div>';
+  }
+  /* Nút "Pháp lý" trên bảng thông tin bản đồ — chỉ hiện với dự án đã có trang tổng hợp (14/12/2026) */
+  function mpPlBtn(o) {
+    const h = HSDA_PL.get(norm(o.name));
+    return h ? '<div class="lg-btns" style="margin-top:6px"><a class="drawing-btn" href="' + h.trang +
+      '" target="_blank" rel="noopener" title="Bản tổng hợp pháp lý đầy đủ của dự án">📜 Pháp lý</a></div>' : '';
   }
   /* Nút "Chỉ đường" mở Google Maps / app bản đồ của máy; đích là tâm ranh giới dự án (10/12/2026) */
   function mpGoBtns(o, i, full) {
@@ -6485,7 +6518,12 @@ window.METRO = METRO;
     });
     $('viewLegal').addEventListener('click', (e) => {
       const ncb = e.target.closest('[data-nc]');
-      if (ncb) { LS.ncOn[ncb.dataset.nc] = !LS.ncOn[ncb.dataset.nc]; LS.mapSel = null; renderAll(); return; }
+      if (ncb) {
+        LS.ncOn[ncb.dataset.nc] = !LS.ncOn[ncb.dataset.nc]; LS.mapSel = null; renderAll();
+        // trạng thái NC dùng chung: vẽ lại cả tab Tổng hợp (14/12/2026)
+        if (typeof renderFilters === 'function') { try { renderFilters(); renderGrid(); } catch (e) { } }
+        return;
+      }
       const st = e.target.closest('[data-st]');
       if (st) { LS.on[st.dataset.st] = !LS.on[st.dataset.st]; renderAll(); return; }
       const act = e.target.closest('[data-act]');
