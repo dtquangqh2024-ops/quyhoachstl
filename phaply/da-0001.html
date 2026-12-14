@@ -8,75 +8,104 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
 <style>
+/* Phong cách theo "Bao_cao_tom_tat_phap_ly_DA_Nam_Dai_Viet.pdf" (Antigravity 10/2026):
+   băng navy + 4 thẻ chỉ số + đề mục đánh số xanh + bảng đầu navy + khung lưu ý kem */
 :root{
-  --bg:#f6f7f9; --card:#ffffff; --ink:#1c2733; --muted:#5b6b7b; --line:#dde3ea;
-  --accent:#0b62a4; --accent-soft:#e8f1f8; --warn-bg:#fff7e6; --warn-line:#e0a500;
-  --note-bg:#eaf3fb; --note-line:#0b62a4; --vb:#0b62a4;
+  --navy:#16365c; --navy-2:#1e4976; --blue:#1a73c0; --blue-soft:#eaf2fa;
+  --bg:#f2f4f7; --card:#ffffff; --ink:#22303e; --muted:#5b6b7b; --line:#d7dee6;
+  --th-bg:#16365c; --th-ink:#ffffff; --zebra:#f6f8fb; --total-bg:#e9edf3;
+  --warn-bg:#fdf6e0; --warn-line:#d9a400; --note-bg:#eaf2fa; --note-line:#1a73c0;
+  --band-ink:#ffffff; --band-eyebrow:#9fc3e8; --kpi-top:#1a73c0;
 }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#141a21; --card:#1d242e; --ink:#e4e9ee; --muted:#9db0c0; --line:#323c48;
-  --accent:#5aa9e0; --accent-soft:#1d3141; --warn-bg:#39301a; --warn-line:#c9a227;
-  --note-bg:#1d3141; --note-line:#5aa9e0; --vb:#7fc0ef;
-}}
-:root[data-theme="dark"]{
-  --bg:#141a21; --card:#1d242e; --ink:#e4e9ee; --muted:#9db0c0; --line:#323c48;
-  --accent:#5aa9e0; --accent-soft:#1d3141; --warn-bg:#39301a; --warn-line:#c9a227;
-  --note-bg:#1d3141; --note-line:#5aa9e0; --vb:#7fc0ef;
-}
+/* 14/12/2026 — anh chốt: trang pháp lý LUÔN giao diện sáng, không theo nền máy */
+:root{color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);
-  font:15px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
-header.top{position:sticky;top:0;z-index:5;background:var(--card);
-  border-bottom:1px solid var(--line);padding:10px 16px;
-  display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
-header.top h1{font-size:16px;margin:0;font-weight:700}
-header.top .tag{font-size:12px;color:var(--muted)}
-header.top a.back{margin-left:auto;font-size:13px;color:var(--accent);text-decoration:none}
-main{max-width:1000px;margin:0 auto;padding:18px 16px 60px}
-article{background:var(--card);border:1px solid var(--line);border-radius:10px;
-  padding:22px 26px}
-@media (max-width:640px){ main{padding:10px 8px 40px} article{padding:14px 12px} }
-article h1{font-size:21px;line-height:1.35;border-bottom:2px solid var(--line);padding-bottom:10px}
-article h2{font-size:18px;margin-top:34px;color:var(--accent)}
-article h3{font-size:15.5px;margin-top:26px}
-article a{color:var(--vb);text-decoration:none;border-bottom:1px dotted var(--vb)}
-article a:hover{border-bottom-style:solid}
-article a.vb::before{content:"📄 ";font-size:12px}
-article code{background:var(--accent-soft);border-radius:4px;padding:1px 5px;font-size:13px}
-article hr{border:0;border-top:1px solid var(--line);margin:28px 0}
-.tbl{overflow-x:auto;margin:14px 0;-webkit-overflow-scrolling:touch}
+  font:14.5px/1.65 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+a{color:var(--blue)}
+
+/* ---- băng tiêu đề navy ---- */
+.band{background:linear-gradient(135deg,var(--navy),var(--navy-2));color:var(--band-ink);
+  padding:22px 20px 18px}
+.band-in{max-width:1020px;margin:0 auto;position:relative}
+.band .eyebrow{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;
+  color:var(--band-eyebrow);font-weight:700;margin-bottom:6px}
+.band h1{margin:0 0 10px;font-size:24px;line-height:1.3;letter-spacing:.2px}
+.band .meta{font-size:12.5px;color:#cddcec;line-height:1.7}
+.band .meta b{color:#fff;font-weight:600}
+.band a.back{position:absolute;top:0;right:0;font-size:12.5px;color:var(--band-eyebrow);
+  text-decoration:none;border:1px solid rgba(159,195,232,.45);border-radius:14px;padding:3px 11px}
+.band a.back:hover{color:#fff;border-color:#fff}
+@media (max-width:640px){
+  .band{padding:16px 12px 14px}
+  .band h1{font-size:19px;padding-right:0}
+  .band a.back{position:static;display:inline-block;margin-bottom:8px}
+}
+
+/* ---- 4 thẻ chỉ số ---- */
+.kpis{max-width:1020px;margin:-2px auto 0;padding:14px 16px 0;display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--kpi-top);
+  border-radius:8px;padding:10px 12px 9px}
+.kpi .k{font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);font-weight:700}
+.kpi .v{font-size:20px;font-weight:800;color:var(--navy);margin:2px 0 3px}
+.kpi .s{font-size:11px;color:var(--muted);line-height:1.5}
+
+/* ---- thân báo cáo ---- */
+main{max-width:1020px;margin:0 auto;padding:14px 16px 50px}
+article{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px 28px}
+@media (max-width:640px){ main{padding:10px 8px 36px} article{padding:14px 12px} }
+article h2{font-size:17.5px;color:var(--navy);margin:34px 0 10px;padding-bottom:7px;
+  border-bottom:2px solid var(--navy)}
+article h2:first-child{margin-top:0}
+article h3{font-size:14.5px;color:var(--blue);margin:24px 0 8px}
+article a{text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}
+article a.vb{text-decoration-style:solid}
+article code{background:var(--blue-soft);color:inherit;border-radius:4px;padding:1px 5px;font-size:12.5px}
+article hr{border:0;border-top:1px solid var(--line);margin:26px 0}
+article li{margin:4px 0}
+
+/* bảng kiểu PDF: đầu navy, kẻ mảnh, kẻ vằn nhạt */
+.tbl{overflow-x:auto;margin:14px 0;-webkit-overflow-scrolling:touch;border-radius:6px;border:1px solid var(--line)}
+article table{border-collapse:collapse;font-size:13px;min-width:560px;width:100%}
+article th{background:var(--th-bg);color:var(--th-ink);font-weight:600;border:1px solid var(--navy-2);
+  padding:7px 10px;text-align:left}
+article td{border:1px solid var(--line);padding:6px 10px;vertical-align:top}
+article tbody tr:nth-child(even) td{background:var(--zebra)}
+article tbody tr:last-child td{font-weight:600;background:var(--total-bg)}
 .mmd{overflow-x:auto;margin:14px 0;padding:6px 0;-webkit-overflow-scrolling:touch}
-article table{border-collapse:collapse;font-size:13.5px;min-width:540px}
-article th,article td{border:1px solid var(--line);padding:6px 9px;vertical-align:top;text-align:left}
-article th{background:var(--accent-soft)}
-blockquote{margin:14px 0;padding:10px 14px;border-left:4px solid var(--line);
-  background:var(--bg);border-radius:0 8px 8px 0;color:var(--muted)}
+
+/* khung chú dẫn: NOTE xanh, WARNING/CAUTION kem */
+blockquote{margin:14px 0;padding:11px 14px;border-left:4px solid var(--line);
+  background:var(--bg);border-radius:0 8px 8px 0;color:var(--muted);font-size:13px}
 blockquote.alert{color:var(--ink)}
 blockquote.note{background:var(--note-bg);border-left-color:var(--note-line)}
-blockquote.warning,blockquote.caution{background:var(--warn-bg);border-left-color:var(--warn-line)}
-blockquote.alert::before{display:block;font-weight:700;font-size:13px;margin-bottom:4px}
-blockquote.note::before{content:"ℹ️ Ghi chú"}
-blockquote.warning::before{content:"⚠️ Cần lưu ý"}
-blockquote.caution::before{content:"⚠️ Thận trọng"}
+blockquote.warning,blockquote.caution,blockquote.important{background:var(--warn-bg);border-left-color:var(--warn-line)}
+blockquote.alert::before{display:block;font-weight:700;font-size:12.5px;margin-bottom:4px;color:var(--navy)}
+blockquote.note::before{content:"Ghi chú"}
+blockquote.warning::before{content:"⚠ Lưu ý thẩm định"}
+blockquote.caution::before{content:"⚠ Thận trọng"}
 blockquote.important::before{content:"❗ Quan trọng"}
-footer{max-width:1000px;margin:14px auto 40px;padding:0 16px;font-size:12.5px;color:var(--muted)}
+
+footer{max-width:1020px;margin:0 auto;padding:0 16px 34px;font-size:12px;color:var(--muted);
+  display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 #loading{text-align:center;padding:60px 0;color:var(--muted)}
 </style>
 </head>
 <body>
-<header class="top">
-  <h1>📜 Tổng hợp pháp lý — Nam Đại Việt (Phú Thượng)</h1>
-  <span class="tag">DA-0001 · Hồ sơ công khai · cập nhật 22.10.25</span>
+<header class="band"><div class="band-in">
   <a class="back" href="../index.html">← Về trang chính</a>
-</header>
+  <div class="eyebrow">BÁO CÁO RÀ SOÁT & TÓM TẮT HỒ SƠ PHÁP LÝ DỰ ÁN</div>
+  <h1>DỰ ÁN TÒA NHÀ (Ở) NAM ĐẠI VIỆT – PHÚ THƯỢNG</h1>
+  <div class="meta"><b>Vị trí:</b> Lô B1-CQ3 đường Phú Thượng, phường Phú Thượng, TP. Hà Nội &nbsp;|&nbsp; <b>Chủ đầu tư:</b> Công ty TNHH Đầu tư – Thương mại Nam Đại Việt (MST 0108215730)<br><b>Phạm vi rà soát:</b> bộ hồ sơ cập nhật đến 22/10/2025 (49 VB HSPL, 05 HS công ty, BCTC 2023–2024, 27 Hợp đồng, Bảng GPMB)</div>
+</div></header>
+<div class="kpis"><div class="kpi"><div class="k">DIỆN TÍCH KHU ĐẤT</div><div class="v">8.106 m²</div><div class="s">56 hộ NN: 7.544,9 m² (93,1%)<br>Đất công phường: 561,1 m² (6,9%)</div></div><div class="kpi"><div class="k">TMĐT THÍ ĐIỂM NQ 171</div><div class="v">1.287,3 tỷ</div><div class="s">280 căn hộ (57.714 m² sàn ở)<br>Tiến độ: Q2/2025 – Q4/2029</div></div><div class="kpi"><div class="k">TIẾN ĐỘ GPMB (VI BẰNG)</div><div class="v">55 vi bằng</div><div class="s">Đã lập: 7.527,6 m² (51/56 hộ)<br>Còn 05 hộ chưa thỏa thuận (389,8 m²)</div></div><div class="kpi"><div class="k">THỜI HẠN THỎA THUẬN</div><div class="v">12/02/2028</div><div class="s">36 tháng từ VB 452/UBND-TNMT<br>Chưa có CTCTĐT & ĐC quy hoạch</div></div></div>
 <main>
   <article id="out"><div id="loading">Đang dựng trang…</div></article>
 </main>
-<footer>Tài liệu gốc mở bằng Google Drive. Trang sinh tự động từ <code>PHAP_LY.md</code> —
-mọi số liệu cần đối chiếu văn bản gốc trước khi sử dụng chính thức.</footer>
+<footer><span>Báo cáo tóm tắt pháp lý – Dự án Tòa nhà (ở) Nam Đại Việt (Lô B1-CQ3, Phú Thượng)</span><span>Tài liệu gốc mở bằng Google Drive — đối chiếu văn bản gốc trước khi dùng chính thức.</span></footer>
 
 <script type="text/markdown" id="src">
-# BÁO CÁO TÓM TẮT THÔNG TIN PHÁP LÝ DỰ ÁN TÒA NHÀ (Ở) NAM ĐẠI VIỆT – PHÚ THƯỢNG
 
 > [!NOTE]
 > Xem danh mục gốc tại [Checklist HS Phú Thượng.xlsx](https://drive.google.com/file/d/1-BSTk5e2YuKaXpLGL_wSE-P20IMxMPhl/view).
@@ -255,9 +284,7 @@ flowchart LR
   });
   // sơ đồ mermaid (tiến trình pháp lý)
   if (window.mermaid) {
-    var toi = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
-    mermaid.initialize({startOnLoad:false, securityLevel:'loose',
-      theme: toi ? 'dark' : 'neutral', flowchart:{useMaxWidth:false}});
+    mermaid.initialize({startOnLoad:false, securityLevel:'loose', theme:'neutral', flowchart:{useMaxWidth:false}});
     out.querySelectorAll('pre > code.language-mermaid').forEach(function(c){
       var d = document.createElement('div'); d.className = 'mmd';
       var src = c.textContent;
