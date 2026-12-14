@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pháp lý: Tòa nhà ở Nam Đại Việt – Phú Thượng</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#1c2733; --muted:#5b6b7b; --line:#dde3ea;
+  --accent:#0b62a4; --accent-soft:#e8f1f8; --warn-bg:#fff7e6; --warn-line:#e0a500;
+  --note-bg:#eaf3fb; --note-line:#0b62a4; --vb:#0b62a4;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#141a21; --card:#1d242e; --ink:#e4e9ee; --muted:#9db0c0; --line:#323c48;
+  --accent:#5aa9e0; --accent-soft:#1d3141; --warn-bg:#39301a; --warn-line:#c9a227;
+  --note-bg:#1d3141; --note-line:#5aa9e0; --vb:#7fc0ef;
+}}
+:root[data-theme="dark"]{
+  --bg:#141a21; --card:#1d242e; --ink:#e4e9ee; --muted:#9db0c0; --line:#323c48;
+  --accent:#5aa9e0; --accent-soft:#1d3141; --warn-bg:#39301a; --warn-line:#c9a227;
+  --note-bg:#1d3141; --note-line:#5aa9e0; --vb:#7fc0ef;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
+header.top{position:sticky;top:0;z-index:5;background:var(--card);
+  border-bottom:1px solid var(--line);padding:10px 16px;
+  display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+header.top h1{font-size:16px;margin:0;font-weight:700}
+header.top .tag{font-size:12px;color:var(--muted)}
+header.top a.back{margin-left:auto;font-size:13px;color:var(--accent);text-decoration:none}
+main{max-width:1000px;margin:0 auto;padding:18px 16px 60px}
+article{background:var(--card);border:1px solid var(--line);border-radius:10px;
+  padding:22px 26px}
+@media (max-width:640px){ main{padding:10px 8px 40px} article{padding:14px 12px} }
+article h1{font-size:21px;line-height:1.35;border-bottom:2px solid var(--line);padding-bottom:10px}
+article h2{font-size:18px;margin-top:34px;color:var(--accent)}
+article h3{font-size:15.5px;margin-top:26px}
+article a{color:var(--vb);text-decoration:none;border-bottom:1px dotted var(--vb)}
+article a:hover{border-bottom-style:solid}
+article a.vb::before{content:"📄 ";font-size:12px}
+article code{background:var(--accent-soft);border-radius:4px;padding:1px 5px;font-size:13px}
+article hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+.tbl{overflow-x:auto;margin:14px 0;-webkit-overflow-scrolling:touch}
+.mmd{overflow-x:auto;margin:14px 0;padding:6px 0;-webkit-overflow-scrolling:touch}
+article table{border-collapse:collapse;font-size:13.5px;min-width:540px}
+article th,article td{border:1px solid var(--line);padding:6px 9px;vertical-align:top;text-align:left}
+article th{background:var(--accent-soft)}
+blockquote{margin:14px 0;padding:10px 14px;border-left:4px solid var(--line);
+  background:var(--bg);border-radius:0 8px 8px 0;color:var(--muted)}
+blockquote.alert{color:var(--ink)}
+blockquote.note{background:var(--note-bg);border-left-color:var(--note-line)}
+blockquote.warning,blockquote.caution{background:var(--warn-bg);border-left-color:var(--warn-line)}
+blockquote.alert::before{display:block;font-weight:700;font-size:13px;margin-bottom:4px}
+blockquote.note::before{content:"ℹ️ Ghi chú"}
+blockquote.warning::before{content:"⚠️ Cần lưu ý"}
+blockquote.caution::before{content:"⚠️ Thận trọng"}
+blockquote.important::before{content:"❗ Quan trọng"}
+footer{max-width:1000px;margin:14px auto 40px;padding:0 16px;font-size:12.5px;color:var(--muted)}
+#loading{text-align:center;padding:60px 0;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>📜 Tổng hợp pháp lý — Nam Đại Việt (Phú Thượng)</h1>
+  <span class="tag">DA-0001 · Hồ sơ công khai · cập nhật 22.10.25</span>
+  <a class="back" href="../index.html">← Về trang chính</a>
+</header>
+<main>
+  <article id="out"><div id="loading">Đang dựng trang…</div></article>
+</main>
+<footer>Tài liệu gốc mở bằng Google Drive. Trang sinh tự động từ <code>PHAP_LY.md</code> —
+mọi số liệu cần đối chiếu văn bản gốc trước khi sử dụng chính thức.</footer>
+
+<script type="text/markdown" id="src">
+# BÁO CÁO TÓM TẮT THÔNG TIN PHÁP LÝ DỰ ÁN TÒA NHÀ (Ở) NAM ĐẠI VIỆT – PHÚ THƯỢNG
+
+> [!NOTE]
+> Xem danh mục gốc tại [Checklist HS Phú Thượng.xlsx](https://drive.google.com/file/d/1-BSTk5e2YuKaXpLGL_wSE-P20IMxMPhl/view).
+
+---
+
+## 1. TỔNG QUAN DỰ ÁN & BƯỚC NGOẶT PHÁP LÝ NĂM 2025
+
+Dự án trải qua **hai giai đoạn định hướng công năng khác nhau rõ rệt**: từ năm 2018 đến đầu năm 2025 được theo đuổi với mục tiêu **Tòa nhà văn phòng (không có nhà ở)** để khớp với chức năng đất cơ quan (`B1-CQ3`), và từ giữa năm 2025 đã được chuyển hướng thành công sang **dự án thí điểm nhà ở thương mại theo Nghị quyết 171/2024/QH15**.
+
+| Tiêu chí | Phương án Tòa nhà văn phòng *(đến 02/2025)* | Phương án Thí điểm Nhà ở thương mại *(từ 07/2025)* |
+|---|---|---|
+| **Tên dự án** | Tòa nhà Nam Đại Việt | **Tòa nhà ở Nam Đại Việt** *(STT 61 – NQ 434/NQ-HĐND)* |
+| **Vị trí** | Lô B1-CQ3 đường Phú Thượng, P. Phú Thượng, Q. Tây Hồ, TP. Hà Nội | Lô B1-CQ3, **Phường Phú Thượng**, TP. Hà Nội *(sau sắp xếp ĐVHC)* |
+| **Chủ đầu tư** | Công ty TNHH Đầu tư - Thương mại Nam Đại Việt (`MST: 0108215730`) | Công ty TNHH Đầu tư - Thương mại Nam Đại Việt |
+| **Diện tích khu đất** | **8.106 m²** (`0,8106 ha`; đa giác mốc giới 18/04/2025: `8.106,11 m²`) | **8.106 m²** (`0,8106 ha`) |
+| **Công năng & Quy mô đề xuất** | Văn phòng hạng A (không có nhà ở); MĐXD `46%`, cao tối đa `25 tầng` + `2 tầng hầm` (~`9.100 m²`, `316 chỗ đỗ xe`); tổng sàn XD `69.860 m²` (`60.000 m²` không hầm, FAR `7,4 lần`) | Nhà ở thương mại chung cư: **280 căn hộ**, tổng diện tích sàn nhà ở **`57.714 m²`** *(tại mục 3.1 VB 110 ghi nhầm `57.741 m²`)*; **Nhà ở xã hội: không có (`0 m²`)** |
+| **Tổng mức đầu tư dự kiến** | Khoảng **1.244 tỷ đồng** *(VCSH cam kết `270 tỷ` = `21,7%`)* | **1.287.326.403.000 đồng** *(~**1.287,3 tỷ đồng**)* |
+| **Tiến độ dự kiến** | Quý I/2027 – Quý IV/2029 *(Tờ trình 481)* | **Quý II/2025 – Quý IV/2029** *(5 năm; khai thác Q4/2029)* |
+| **Văn bản pháp lý cao nhất** | [452/UBND-TNMT](https://drive.google.com/file/d/1UKYahIvDY7qXQijWAnZySothAHMK6C1O/view) (`12/02/2025`) cho phép nhận chuyển nhượng QSDĐ trong `36 tháng` | [434/NQ-HĐND](https://drive.google.com/file/d/1irGgUhm7B0RFno8RkmtE6Wha_6DsaCG1/view) (`10/07/2025`) & [884/TB-UBND](https://drive.google.com/file/d/1uflFLZ64t6993DzddBoRDDYq19kgN4Z0/view) (`17/07/2025`) chấp thuận thực hiện dự án thí điểm (Đợt 2) |
+
+---
+
+## 2. PHÁP LÝ CHỦ ĐẦU TƯ & TÌNH HÌNH TÀI CHÍNH
+
+### 2.1. Hồ sơ pháp lý doanh nghiệp
+Nguồn: [ĐKKD lần đầu](https://drive.google.com/file/d/1nwTZpnGHgffAS_CX0rrmR3YhbJEw6LUl/view), [ĐKKD lần 1](https://drive.google.com/file/d/1EkfASP1THCyDIJivlPx-Fc6TPkNvdKNQ/view), [ĐKKD lần 2](https://drive.google.com/file/d/1JyaU4zTFSu4D4mCKjvFPmKI9Y8EOccPW/view), [BBH HĐTV 14/08/2020](https://drive.google.com/file/d/1APXEPlUJ5YXNQ3Qok3mADhvM69rqHno6/view), [QĐ HĐTV 14/08/2020](https://drive.google.com/file/d/1hQEmd6zBqmb60-OHN092PDGg5xkbevnu/view).
+
+- **Tên doanh nghiệp:** Công ty TNHH Đầu tư - Thương mại Nam Đại Việt (TNHH hai thành viên trở lên), `MSDN/MST: 0108215730`.
+- **Thành lập & thay đổi ĐKKD:**
+  - Lần đầu (`04/04/2018`): Trụ sở tại 18B ngách 1/5 Âu Cơ, P. Quảng An, Q. Tây Hồ; Vốn điều lệ `400 tỷ đồng`; ĐDPL: Bà **Nguyễn Thị Thu Hà** (Chủ tịch HĐTV).
+  - Thay đổi lần 1 (`28/08/2020`): Chuyển trụ sở về **Số 46 An Dương, P. Yên Phụ, Q. Tây Hồ, TP. Hà Nội**; giữ nguyên vốn điều lệ và ĐDPL.
+  - Thay đổi lần 2 (`25/08/2025`, do Phòng ĐKKD & TCDN – Sở Tài chính TP. Hà Nội cấp): Cập nhật địa giới trụ sở thành **Số 46 An Dương, Phường Hồng Hà, TP. Hà Nội**; thay đổi Người đại diện theo pháp luật sang Ông **Cao Tuấn Nghĩa** (Tổng giám đốc, sinh `29/07/1979`, ĐDCN `001079024064`).
+- **Cơ cấu sở hữu (không thay đổi từ khi thành lập):**
+  - Bà **Nguyễn Thị Thu Hà** (`022175000433`): **`280 tỷ đồng` (`70%`)**.
+  - Ông **Nguyễn Anh Tuấn** (`001071007456`): **`120 tỷ đồng` (`30%`)**.
+- **Nghĩa vụ thuế, tín dụng & kinh nghiệm dự án:**
+  - Theo [36314/CTHN-QLĐ](https://drive.google.com/file/d/1A49CoSTEUcX6w8tShd8LYTb8oUnwc0DV/view) (`17/06/2024`): không nợ thuế, không nợ nghĩa vụ tài chính về đất đến `14/06/2024`.
+  - Theo [5995/CAHN-ANKT](https://drive.google.com/file/d/1FsKVWVsSlLSaKad5DGrDTSNKMn8O5mM-/view) (`11/07/2024`): không có dư nợ tại TCTD, không có vấn đề ANTT; tuy nhiên **chưa từng thực hiện dự án nào có sử dụng đất trên cả nước**.
+  - Bộ hồ sơ **chưa có** Điều lệ công ty, Giấy xác nhận ngành nghề kinh doanh BĐS (mã ngành 6810) và BBH/QĐ HĐTV của lần thay đổi ĐKKD thứ 2 (`25/08/2025`).
+
+### 2.2. Tình hình tài chính (BCTC riêng 2023–2024)
+Nguồn: [BCTC 2023](https://drive.google.com/file/d/1TrSqI0ser5RSbxTJcd5gJBpS4GoNtBWt/view), [BCTC 2024](https://drive.google.com/file/d/1TDjXrxVIxjXdGWjPshHwgAbW_BcM2J8e/view) *(bản kê khai thuế chưa kiểm toán, không kèm thuyết minh)*.
+
+| Chỉ tiêu (Đơn vị: tỷ đồng) | 31/12/2022 | 31/12/2023 | 31/12/2024 |
+|---|---:|---:|---:|
+| **Tổng tài sản** | **399,92** | **399,91** | **399,89** |
+| — Tiền và tương đương tiền *(100% Tiền - MS 111)* | 360,35 | 240,32 | 168,05 |
+| — Thuế GTGT được khấu trừ | 0,07 | 0,07 | 1,68 |
+| — Trả trước cho người bán dài hạn | 0,00 | 0,03 | 42,03 |
+| — Chi phí XDCB dở dang dài hạn | 39,49 | 39,49 | 55,88 |
+| — Đầu tư vào công ty con | 0,00 | 120,00 | 132,20 |
+| **Nợ phải trả** | **0,00** | **0,00** | **0,00** |
+| **Vốn chủ sở hữu** *(Vốn góp 400 tỷ)* | **399,92** | **399,91** | **399,89** |
+| — Lỗ lũy kế cuối kỳ *(triệu đồng)* | `(84,59)` | `(93,06)` | `(113,65)` |
+| **Doanh thu thuần (công ty mẹ)** | **0,00** | **0,00** | **0,00** |
+| **Doanh thu hoạt động tài chính (đồng)** | `84.884 đ` | `34.289 đ` | `215.009 đ` |
+| **Lợi nhuận sau thuế (triệu đồng)** | `(10,03)` | `(8,47)` | `(20,59)` |
+
+> [!WARNING]
+> **Điểm cần kiểm chứng tài chính:** Số dư Tiền cuối năm 2024 đạt `168,05 tỷ đồng` (cuối 2022 là `360,35 tỷ`) nhưng doanh thu tài chính chỉ `215.009 đồng/năm` — dấu hiệu tiền chủ yếu ghi nhận trên sổ quỹ tiền mặt thay vì tiền gửi ngân hàng. Tại [Tờ trình 481](https://drive.google.com/file/d/1N_Isg1nI9rvE88K_kZ15saxg7T8uW473/view) (`17/01/2025`), Công ty có nộp BCTC 2022–2023 do Công ty TNHH Kiểm toán & Tư vấn Bình An kiểm toán ngày `08/01/2025` (VCSH hợp nhất 2023: `423,42 tỷ`, doanh thu hợp nhất từ 02 công ty con: `213,65 tỷ`), tuy nhiên các báo cáo kiểm toán này **chưa được lưu trong thư mục hồ sơ**. Ngoài ra, trong năm 2024 Công ty nhận chuyển nhượng HĐMB BĐS hình thành trong tương lai tại dự án Hồng Lam Xuân Thành ([HĐ số 22–24](https://drive.google.com/file/d/1UnI3Hg51Wi0GKcA8ipfsLTALt4yVcbBs/view)), cần làm rõ liệu phần tăng `42 tỷ` trả trước dài hạn / `16,39 tỷ` XDCB dở dang năm 2024 là chi phí dự án Phú Thượng hay giao dịch ngoài dự án.
+
+---
+
+## 3. HIỆN TRẠNG ĐẤT ĐAI, NGUỒN GỐC ĐẤT & TIẾN ĐỘ GPMB
+
+### 3.1. Cơ cấu diện tích khu đất (`8.106,0 m²`)
+Xác nhận chính thức theo Bản đồ hiện trạng ngày `02/12/2024` của CTCP Khảo sát & Đo đạc Hà Đông, [748/UBND-ĐCXD](https://drive.google.com/file/d/1joHpyhZx3Tn2YD_dAHI7vz0US__MNZV1/view) (`10/12/2024`), [2336/UBND-TNMT](https://drive.google.com/file/d/1qNWiLkCB8qb5xARU7oPc_tBY9pYXPc7N/view) (`17/12/2024`), [Tờ trình 481](https://drive.google.com/file/d/1N_Isg1nI9rvE88K_kZ15saxg7T8uW473/view) (`17/01/2025`) và [Bản định vị mốc](https://drive.google.com/file/d/1XMYxrqcdRbyGxR7rHnu1JuRT5_XbslNy/view) (`18/04/2025`):
+
+| Nhóm loại đất | Số thửa / Hộ | Diện tích trong dự án (m²) | Tỷ lệ (%) | Tình trạng pháp lý & Nguồn gốc |
+|---|---:|---:|---:|---|
+| **1. Đất nông nghiệp của hộ gia đình, cá nhân** | **56 thửa / 56 hộ** | **7.544,9** | **93,08%** | **100% chưa cấp GCNQSDĐ** (do chủ trương quận đô thị Tây Hồ không cấp GCN đất NN), nhưng đủ điều kiện cấp GCN theo CV `1306/UBND-TN&MT` (`14/10/2020`), được nhận chuyển nhượng theo điểm a khoản 4 Điều 127 Luật Đất đai 2024. |
+| *— Có tên trên biểu điều tra 2000 & sổ bộ thuế 2001* | *53 thửa* | *7.058,9* | *87,08%* | Giao trước `15/10/1993` qua HTX NN Hữu nghị Việt – Mông; có ít nhất **22/56 thửa** chủ hộ đã mất (đồng thừa kế sử dụng) và **10/56 thửa** chỉ bị lấy một phần. |
+| *— Sót sổ sách HTX (xác minh họp dân 13/01/2024)* | *03 thửa* | *486,0* | *6,00%* | Giao trước `15/10/1993` nhưng thiếu tên trên sổ 2000–2001 (hộ Nguyễn Minh Tuấn `222 m²`, Công Nghĩa Bình `72 m²`, Phùng Thị Chất `192 m²`). |
+| **2. Đất do UBND phường Phú Thượng quản lý** | **02 thửa + đường** | **561,1** | **6,92%** | **Không đủ điều kiện tách dự án độc lập** theo Điều 6 QĐ `61/2024/QĐ-UBND` (chiếm `< 20%`, 2 thửa công ích không liền kề) → Nhà nước thu hồi giao/cho thuê cho NĐT không qua đấu giá/đấu thầu (khoản 2 Điều 127 Luật Đất đai 2024). |
+| *— Đất nông nghiệp công ích* | *02 thửa* | *263,5* | *3,25%* | `113,8 m²` và `149,7 m²` (phía Tây Nam, giáp đường Phú Thượng, không liền kề). |
+| *— Đất đường nội đồng* | *Đường nội đồng* | *297,6* | *3,67%* | Cập nhật đo đạc `12/2024` (tăng từ ước tính cũ `120 m²`). |
+| **TỔNG CỘNG** | **58 thửa + đường** | **8.106,0** | **100,00%** | Xứ đồng Cửa Huyện, tờ bản đồ NN 1994 số `F-48-104-d4` (thửa 19, 20, 21, 22). |
+
+### 3.2. Tình hình thỏa thuận & GPMB thực tế (đến `20/10/2025`)
+Nguồn: [Danh sách Hồ sơ đền bù GPMB_20.10.25.xlsx](https://drive.google.com/file/d/1biDUKhHNYZcAchxesZUYoCWy7fQOU5BZ/view) và [BB làm việc hộ dân 19/05/2025](https://drive.google.com/file/d/1BlJMHiSP9d0JGbx7pgYN-zQCjN1NZszP/view).
+
+- **Đã chi trả và lập Vi bằng:** **55 vi bằng** (11 đợt bồi thường) với tổng diện tích **`7.527,6 m²`**, bao gồm `51/56` hộ dân trong danh sách, `02` trường hợp đang canh tác trên `263,5 m²` đất công ích và `02` trường hợp ngoài danh sách/đường nội đồng (`82 m²`, cộng chênh `+27 m²` tại vi bằng `0759.2020/VB-TPLHN` so với diện tích `8.106 m²`):
+  - **Thời điểm lập vi bằng:** **45 vi bằng (`6.326,5 m²`) lập năm 2020**, `3` vi bằng (`384,0 m²`) năm `2021`, `1` vi bằng (`168,0 m²`) năm `2024`, và `6` vi bằng (`649,1 m²`) năm `2025` (`3` vi bằng tháng `01/2025`, `3` vi bằng tháng `09/2025`). Như vậy **52/55 vi bằng được thực hiện trước ngày UBND TP cho phép nhận chuyển nhượng (`12/02/2025`)**.
+  - **Chủ thể đứng tên nhận bàn giao:** `48` vi bằng (`6.710,5 m²`) đứng tên **Công ty Nam Đại Việt**; `04` vi bằng (`789,5 m²`) đứng tên cá nhân **Ông Nguyễn Anh Tuấn**; `03` vi bằng (`27,6 m²`) đứng tên cá nhân **Ông Cao Tuấn Nghĩa** (lập ngày `03–08/09/2025`).
+- **Chưa thỏa thuận GPMB:** Còn **05 hộ dân** với tổng diện tích **`389,8 m²`** (`4,81%` tổng khu đất):
+  1. Nguyễn Văn Thẽo (`76,0 m²`, thửa 22)
+  2. Phùng Thị Mùi / Nguyễn Văn Hà (`71,0 m²`, thửa 22)
+  3. Công Thị Năng (`96,0 m²`, thửa 20)
+  4. Công Thị Nhâm (`119,0 m²`, thửa 19)
+  5. Nguyễn Thị Phú (`27,8 m²`, thửa 22)
+- **Phản hồi của người dân tại cuộc họp công khai (`19/05/2025`):** Có `20` hộ dự họp; một số hộ chưa bàn giao (đặc biệt **Ông Hà** — gia đình bà Phùng Thị Mùi, và **Bà Tám**) phản đối cơ chế thỏa thuận đơn thuần, yêu cầu **bố trí tái định cư**, chất vấn quyền bán của cá nhân đối với đất giao cho hộ gia đình và tính hợp pháp của việc CĐT tự đi thỏa thuận trước.
+
+---
+
+## 4. QUY HOẠCH & Ý KIẾN THẨM ĐỊNH CÁC SỞ, NGÀNH
+
+- **Quy hoạch phân khu hiện hành:** Ô quy hoạch **B1-CQ3** thuộc **QHPK đô thị H2-1, tỷ lệ 1/2000** (QĐ `6632/QĐ-UBND` ngày `02/12/2015`):
+  - **Chức năng sử dụng đất:** **Đất cơ quan, viện nghiên cứu, trường đào tạo** (**không có chức năng đất ở hay hỗn hợp ở**).
+  - **Chỉ tiêu khung cả ô:** Mật độ xây dựng `20%–70%`, tầng cao tối đa `25 tầng`.
+  - **Tiếp giáp:** Bắc giáp Trung tâm GDNN Tây Hồ; Đông giáp Trường THPT Tây Hồ/Phú Thượng; Nam giáp đường quy hoạch `B = 17,5 m`; Tây giáp đường Phú Thượng quy hoạch `B = 13,5 m`. Không chồng lấn dự án khác (CAHN từng nghiên cứu năm 2017 nhưng đã dừng từ `12/2020`).
+  - **Xác nhận của Sở QHKT** ([4094/2018](https://drive.google.com/file/d/1EB_hYD9NS9XDpd2EPKDziuye9voBoQ1S/view), [5905/2019](https://drive.google.com/file/d/1eGUbS_zGDkKVipHbYU5BYtDB-4XzlDCT/view), [971/2021](https://drive.google.com/file/d/1__3i8ZVw6o1RoeBxhXu9U4u1kp5Sl5KU/view), [5132/2021](https://drive.google.com/file/d/1Sx4ZH01UrTa8SdAqbtbwlItAsNtfDHao/view), [2628/2024](https://drive.google.com/file/d/1Cwr4D1QnT-OnbH1oF3aT4v21X-HktDbn/view)): Đến tháng `06/2024`, quy hoạch không đổi và chỉ xác nhận phù hợp cho mục tiêu **trụ sở văn phòng**.
+- **Kết quả thẩm định của các Sở, ngành khác (năm 2024):**
+  - **Sở Xây dựng** ([5147/SXD-PTĐT](https://drive.google.com/file/d/1yCKMrM1OqV0mtvDLOp82JytJXHV1M3CU/view)): Cảnh báo đề xuất FAR `8,6 lần` / `25 tầng` không phù hợp `QCVN 01:2021/BXD` (NĐT đã điều chỉnh xuống `7,4 lần` với 2 hầm đỗ xe `316` chỗ); yêu cầu rà soát lại suất vốn HTKT và cập nhật NĐ `24/2024/NĐ-CP`.
+  - **Sở KH&ĐT** ([2564/KH&ĐT-KTN](https://drive.google.com/file/d/127rwRooUtMrhmK0DgZMQU40SZ7lH37OW/view)): Không chồng lấn dự án BT; thuộc diện chấp thuận chủ trương đầu tư đồng thời chấp thuận NĐT không qua đấu giá/đấu thầu sau khi có văn bản chấp thuận nhận chuyển nhượng QSDĐ.
+  - **Bộ Tư lệnh Thủ đô** ([1284/BTL-TM](https://drive.google.com/file/d/1ONnL9TSn08yxwE3MSA5RjudcwVZIXZ5h/view)): Không chồng lấn đất/công trình quốc phòng.
+  - **Công an TP & CA Q. Tây Hồ** ([5995/CAHN](https://drive.google.com/file/d/1FsKVWVsSlLSaKad5DGrDTSNKMn8O5mM-/view), [1883/CATH](https://drive.google.com/file/d/1fmHsiFRPEYlYLuYTo14BfPC_P46bqayL/view)): Không phức tạp ANTT, không liên quan mục tiêu phòng chống khủng bố.
+  - **Ban QLDA ĐTXD Q. Tây Hồ** ([488/QLDA](https://drive.google.com/file/d/1vxGmzI_hzfNqr7M7J_AkFNnmQjFoPdd1/view)): Không có quỹ đất đã GPMB tương đồng trong 29 dự án của quận.
+
+---
+
+## 5. TIẾN TRÌNH PHÁP LÝ ĐÃ ĐẠT ĐƯỢC & CÁC BƯỚC CHƯA HOÀN THÀNH
+
+```mermaid
+flowchart LR
+    A["2018-2021<br/>Đề xuất VP & KHSDĐ 2021<br/>(Ách tắc vì 54 hộ chưa GCN)"] --> B["2022-12/2024<br/>Rà soát nguồn gốc 58 thửa<br/>& Thẩm định lại 8 sở ngành"]
+    B --> C["12/02/2025<br/>VB 452/UBND-TNMT<br/>Cho nhận chuyển nhượng 36 tháng"]
+    C --> D["04-06/2025<br/>Định vị 6 mốc giới,<br/>Họp dân & Nộp giải thửa"]
+    D --> E["10 & 17/07/2025<br/>NQ 434/HĐND & TB 884/UBND<br/>Chấp thuận Thí điểm NQ 171"]
+    E --> F["TIẾP THEO (CHƯA XONG)<br/>ĐC Quy hoạch -> HĐ chuyển nhượng<br/>-> CTCTĐT -> Giao đất & CMĐ -> GPXD"]
+```
+
+### 5.1. Các mốc pháp lý cốt lõi ĐÃ HOÀN THÀNH (tính đến `22/10/2025`)
+1. **KHSDĐ năm 2021:** Được phê duyệt tại QĐ `916/QĐ-UBND` (`24/02/2021`, STT 67, `0,82 ha`, mục đích TMD).
+2. **Chấp thuận nhận chuyển nhượng QSDĐ:** [452/UBND-TNMT](https://drive.google.com/file/d/1UKYahIvDY7qXQijWAnZySothAHMK6C1O/view) (`12/02/2025`, thời hạn **36 tháng** đến **`12/02/2028`**) và văn bản hướng dẫn 7 bước [322/SNNMT-QHKHSDĐ](https://drive.google.com/file/d/1S74HbMxOC2AZKaQ2CMTbweajcQrjM00t/view) (`20/03/2025`).
+3. **Định vị mốc giới thực địa:** [Bản định vị mốc](https://drive.google.com/file/d/1XMYxrqcdRbyGxR7rHnu1JuRT5_XbslNy/view) (`18/04/2025`, 6 mốc tọa độ VN-2000, diện tích `8.106,11 m²`) và [KQ đo lưới GPS](https://drive.google.com/file/d/1o5eHJjgRIZx1q_dm9zO6rJ6kVs1J_mC2/view) (`28/04/2025`).
+4. **Niêm yết và họp công khai thông tin dự án:** [111/TB-UBND](https://drive.google.com/file/d/1Yg2_N39g6dtC1nO8lLsG0HvacY4DNy5v/view) (`07/05/2025`) và [BB họp hộ dân](https://drive.google.com/file/d/1BlJMHiSP9d0JGbx7pgYN-zQCjN1NZszP/view) (`19/05/2025`).
+5. **Chấp thuận thực hiện dự án thí điểm nhà ở thương mại (NQ 171/2024/QH15):**
+   - [Nghị quyết 434/NQ-HĐND](https://drive.google.com/file/d/1irGgUhm7B0RFno8RkmtE6Wha_6DsaCG1/view) ngày **`10/07/2025`** *(Checklist Excel ghi nhầm là `07/10/2025`)* — thông qua Danh mục Đợt 2 gồm 150 khu đất, dự án đứng tại **STT 61 (Phụ lục số 61)**.
+   - [Thông báo 884/TB-UBND](https://drive.google.com/file/d/1uflFLZ64t6993DzddBoRDDYq19kgN4Z0/view) ngày **`17/07/2025`** — UBND TP Hà Nội chấp thuận cho các tổ chức trong danh mục kèm NQ 434 được thực hiện dự án thí điểm.
+
+### 5.2. Các thủ tục pháp lý trọng yếu CHƯA HOÀN THÀNH
+1. **Xác nhận bản vẽ giải thửa & sổ mục kê:** Mới nộp đề nghị ngày `05/06/2025` ([112/2025/NĐV-DA](https://drive.google.com/file/d/1qYAQWVHkBgkM8fY_g8AKio9DTwKRShwE/view), [113/2025/NĐV-DA](https://drive.google.com/file/d/1TH3E3NuApIJK4i056_MGv_v4Px0vJgs3/view)), chưa có kết quả xác nhận (chịu ảnh hưởng chuyển tiếp tổ chức chính quyền địa phương 2 cấp từ `01/07/2025`).
+2. **Hoàn tất nhận chuyển nhượng hợp pháp & đăng ký sổ địa chính (VPĐKĐĐ):** Cần hoàn tất thỏa thuận `05` hộ còn lại (`389,8 m²`) **và** chuyển hóa toàn bộ `51` hộ đã lập vi bằng thành hợp đồng chuyển nhượng QSDĐ hợp pháp, nộp nghĩa vụ tài chính và đăng ký vào sổ địa chính tại VPĐKĐĐ trước ngày `12/02/2028`.
+3. **Điều chỉnh / Phê duyệt Quy hoạch chi tiết 1/500 hoặc Tổng mặt bằng theo công năng nhà ở:** CĐT mới gửi [115/2025/NĐV-DA](https://drive.google.com/file/d/1qWNKUZuEtOYHxc-uHske8LP0cNHdrXtP/view) (`18/08/2025`) xin hướng dẫn thủ tục quy hoạch; chưa có văn bản trả lời của Sở QHKT & UBND P. Phú Thượng.
+4. **Cập nhật Kế hoạch phát triển nhà ở TP. Hà Nội:** Mới gửi [110/2025/CV-NĐV](https://drive.google.com/file/d/1QWOUT7Lhl15y21Agye_QtOdwjg-RUNua/view) (`16/05/2025`), chưa có quyết định phê duyệt cập nhật.
+5. **Chấp thuận chủ trương đầu tư đồng thời chấp thuận nhà đầu tư** (trình Sở Tài chính / UBND TP sau khi hoàn thành nhận chuyển nhượng QSDĐ).
+6. **Thu hồi/giao `561,1 m²` đất công & Quyết định chuyển mục đích sử dụng đất + định giá, nộp tiền sử dụng đất** (lưu ý thêm thủ tục chuyển mục đích đất trồng lúa nếu hiện trạng có đất trồng lúa theo [1051/SNNMT](https://drive.google.com/file/d/1ZyVwIz5RelKsF1QUyOsWq_4avEh-yNHH/view)).
+7. **Thủ tục chuẩn bị xây dựng:** ĐTM/Giấy phép môi trường, thẩm duyệt PCCC, thẩm định thiết kế cơ sở/thiết kế triển khai sau TKCS, Giấy phép xây dựng, điều kiện bán nhà ở hình thành trong tương lai.
+
+---
+
+## 6. MA TRẬN RỦI RO PHÁP LÝ TRỌNG YẾU
+
+| Mức độ | Nhóm rủi ro | Nội dung chi tiết & Tác động |
+|---|---|---|
+| **Rất cao** | **1. Vênh công năng Quy hoạch phân khu (`B1-CQ3` là đất cơ quan) vs Dự án thí điểm nhà ở** | NQ 434/NQ-HĐND mới thông qua *danh mục khu đất thí điểm* và Điều 2.1 yêu cầu chỉ cho triển khai khi **tuân thủ đầy đủ quy hoạch và khả năng dung nạp dân số**. Lô `B1-CQ3` trong QHPK H2-1 hiện vẫn là **đất cơ quan (không có dân số, không có nhà ở)** → bắt buộc phải thực hiện thủ tục điều chỉnh quy hoạch cục bộ / cập nhật quy hoạch chi tiết và chỉ tiêu dân số, tiềm ẩn rủi ro kéo dài thời gian và thay đổi chỉ tiêu tầng cao/mật độ/số căn hộ (và nghĩa vụ NOXH theo Luật Nhà ở 2023). |
+| **Rất cao** | **2. Giá trị pháp lý của 55 Vi bằng & nút thắt 05 hộ chưa GPMB (`389,8 m²`)** | Vi bằng **không có giá trị thay thế Hợp đồng chuyển nhượng QSDĐ** để đăng ký tại VPĐKĐĐ theo VB `452` và `322`. Ngoài ra: `52/55` vi bằng lập trước ngày chấp thuận (`12/02/2025`), `07` vi bằng (`817,1 m²`) đứng tên cá nhân (Nguyễn Anh Tuấn, Cao Tuấn Nghĩa), `100%` đất chưa có GCN, **~22/56 hộ có chủ hộ đã mất** (cần đủ chữ ký hộ gia đình & khai nhận thừa kế), `03` thửa (`486 m²`) sót sổ HTX, `10` thửa bị cắt một phần diện tích. Với cơ chế thỏa thuận `100%` không cưỡng chế, chỉ cần `1–2` trong `05` hộ còn lại (đang yêu cầu tái định cư) không đồng ý là dự án có nguy cơ quá hạn `36 tháng` (`12/02/2028`). |
+| **Cao** | **3. Năng lực tài chính thực tế & chưa kiểm toán BCTC 2024** | Công ty chưa từng làm dự án có sử dụng đất; công ty mẹ không có doanh thu `2022–2024`; `168 tỷ` tiền mặt trên BCTC chưa kiểm toán gần như không sinh lãi ngân hàng (`215 nghìn đồng/năm`); chưa có thuyết minh cho `132,2 tỷ` đầu tư công ty con và `42 tỷ` trả trước dài hạn. |
+| **Trung bình** | **4. Rủi ro nghĩa vụ tài chính đất đai & chuyển mục đích đất trồng lúa** | Chi phí tiền sử dụng đất ở thương mại tại khu vực Phú Thượng – Tây Hồ sẽ rất lớn (chưa định giá), làm thay đổi đáng kể hiệu quả tài chính so với phương án văn phòng cũ; đồng thời phải rà soát có hay không đất trồng lúa trong `7.544,9 m²` để xin chấp thuận chuyển mục đích theo VB `1051/SNNMT`. |
+| **Trung bình** | **5. Thẩm quyền ký & sai sót kỹ thuật trong hồ sơ** | Trước `25/08/2025`, ĐDPL trên ĐKKD là Bà Nguyễn Thị Thu Hà nhưng các văn bản trọng yếu tháng `04–08/2025` (VB 110, 111, 112, 113, 115, Bản định vị mốc) do Ông Nguyễn Anh Tuấn ký (chưa thấy giấy ủy quyền kèm hồ sơ). Một số lỗi kỹ thuật cần lưu ý đính chính: Tờ trình 481 nhiều chỗ ghi thiếu chữ "Nam" trong tên công ty; Bản định vị mốc `18/04/2025` thiếu 1 trang scan; BB họp dân `19/05/2025` thiếu danh sách `20` hộ đính kèm; chênh `+27 m²` trong bảng GPMB (`8.133 m²` vs `8.106 m²`). |
+
+</script>
+<script>
+(function(){
+  var raw = document.getElementById('src').textContent;
+  marked.setOptions({gfm:true});
+  var html = DOMPurify.sanitize(marked.parse(raw), {ADD_ATTR:['target']});
+  var out = document.getElementById('out');
+  out.innerHTML = html;
+  // GitHub alert: > [!NOTE] / [!WARNING] ...
+  out.querySelectorAll('blockquote').forEach(function(bq){
+    var p = bq.querySelector('p'); if(!p) return;
+    var m = p.innerHTML.match(/^\[!(NOTE|WARNING|IMPORTANT|TIP|CAUTION)\]\s*(<br\s*\/?\s*>)?/i);
+    if(m){ bq.classList.add('alert', m[1].toLowerCase()); p.innerHTML = p.innerHTML.replace(m[0],''); }
+  });
+  // bảng cuộn ngang trên điện thoại
+  out.querySelectorAll('table').forEach(function(t){
+    var w = document.createElement('div'); w.className='tbl';
+    t.parentNode.insertBefore(w,t); w.appendChild(t);
+  });
+  // link mở tab mới; link Drive gắn icon văn bản
+  out.querySelectorAll('a[href^="http"]').forEach(function(a){
+    a.target='_blank'; a.rel='noopener';
+    if(a.href.indexOf('drive.google.com')>-1) a.classList.add('vb');
+  });
+  // sơ đồ mermaid (tiến trình pháp lý)
+  if (window.mermaid) {
+    var toi = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+    mermaid.initialize({startOnLoad:false, securityLevel:'loose',
+      theme: toi ? 'dark' : 'neutral', flowchart:{useMaxWidth:false}});
+    out.querySelectorAll('pre > code.language-mermaid').forEach(function(c){
+      var d = document.createElement('div'); d.className = 'mmd';
+      var src = c.textContent;
+      // màn hình hẹp: đổi sơ đồ ngang (LR) thành dọc (TD) cho khỏi kéo ngang
+      if (window.innerWidth < 700) src = src.replace(/\bflowchart\s+LR\b/, 'flowchart TD');
+      d.textContent = src;
+      var pre = c.parentNode; pre.parentNode.replaceChild(d, pre);
+    });
+    try { mermaid.run({nodes: out.querySelectorAll('.mmd')}); } catch(e){}
+  }
+})();
+</script>
+</body>
+</html>
