@@ -5325,6 +5325,26 @@ window.METRO = METRO;
      Sau chuyển sang Apps Script đọc PHAP_LY.md trong thư mục HSDA (xem KE_HOACH_PHAPLY.md).
      Dự án có thêm CTĐT / QĐPD QHCT thì nối mốc mới vào mảng moc. */
   const plVb = (id, t) => '<a href="https://drive.google.com/file/d/' + id + '/view" target="_blank" rel="noopener">' + t + '</a>';
+  /* AI THẤY tính năng pháp lý HSDA (danh mục mốc trên thẻ + nút 📜 Pháp lý + link trang tổng hợp) —
+     15/12/2026 theo anh: tạm chỉ Quang và Linh, người khác chưa xem được cho đến khi mở.
+     MỞ CHO TẤT CẢ: đổi PL_MO = true (hoặc thêm người vào PL_XEM). So với tên đăng nhập
+     (AUTH.team().ten), bỏ dấu, khớp nguyên từ — cùng khuôn AI_XEM của Tổng kết tháng.
+     ⚠ Đây là ẩn ở giao diện, KHÔNG phải khoá thật: ai biết đọc mã nguồn hoặc đoán được địa chỉ
+     trang phaply/<ma>.html vẫn mở được. Muốn khoá thật phải chặn ở Apps Script / không đưa file lên. */
+  const PL_MO = false;                 // true = mở tính năng pháp lý cho mọi người đăng nhập
+  const PL_XEM = ['quang', 'linh'];
+  const plKd = (s) => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  function plDuocXem() {
+    if (PL_MO) return true;
+    try {
+      const t = (typeof AUTH !== 'undefined' && AUTH && typeof AUTH.team === 'function') ? AUTH.team() : null;
+      if (!t) return false;
+      const ten = plKd(t.ten || '');
+      if (!ten) return false;
+      return PL_XEM.some((x) => (' ' + ten + ' ').indexOf(' ' + plKd(x) + ' ') >= 0);   // khớp nguyên từ
+    } catch (e) { return false; }
+  }
+  const hsdaOf = (name) => (plDuocXem() ? HSDA_PL.get(norm(name)) : null);
   const HSDA_PL = new Map([[norm('Phú Thượng'), {
     trang: 'phaply/da-0001.html',
     moc: [
@@ -5359,7 +5379,7 @@ window.METRO = METRO;
     const tag = o.dash && o.dash.theloai ? '<span class="dot">•</span><span class="theloai-tag">' + esc(o.dash.theloai) + '</span>' : '';
     // 14/12/2026: thẻ Pháp lý bỏ 2 dòng nút, tập trung danh mục pháp lý; chỉ giữ khung "khoá" nếu có
     const links = (o.dash && o.dash.khoa) ? linkBtns(o, true, i) : '';
-    const hsda = HSDA_PL.get(norm(o.name));
+    const hsda = hsdaOf(o.name);
     const hsdaHtml = hsda
       ? '<div class="hsda-pl"><ol>' + hsda.moc.map((s) => '<li>' + s + '</li>').join('') + '</ol>' +
         '<a class="hsda-more" href="' + hsda.trang + '" title="Mở bản tổng hợp pháp lý chi tiết">📜 Xem tổng hợp pháp lý đầy đủ →</a></div>'
@@ -6446,7 +6466,7 @@ window.METRO = METRO;
   }
   /* Nút "Pháp lý" trên bảng thông tin bản đồ — chỉ hiện với dự án đã có trang tổng hợp (14/12/2026) */
   function mpPlBtn(o) {
-    const h = HSDA_PL.get(norm(o.name));
+    const h = hsdaOf(o.name);
     return h ? '<div class="lg-btns" style="margin-top:6px"><a class="drawing-btn" href="' + h.trang +
       '" target="_blank" rel="noopener" title="Bản tổng hợp pháp lý đầy đủ của dự án">📜 Pháp lý</a></div>' : '';
   }
