@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pháp lý: Khu đất 605 Minh Khai (Nhật Anh)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<style>
+/* Phong cách theo "Bao_cao_tom_tat_phap_ly_DA_Nam_Dai_Viet.pdf" (Antigravity 10/2026):
+   băng navy + 4 thẻ chỉ số + đề mục đánh số xanh + bảng đầu navy + khung lưu ý kem */
+:root{
+  --navy:#16365c; --navy-2:#1e4976; --blue:#1a73c0; --blue-soft:#eaf2fa;
+  --bg:#f2f4f7; --card:#ffffff; --ink:#22303e; --muted:#5b6b7b; --line:#d7dee6;
+  --th-bg:#16365c; --th-ink:#ffffff; --zebra:#f6f8fb; --total-bg:#e9edf3;
+  --warn-bg:#fdf6e0; --warn-line:#d9a400; --note-bg:#eaf2fa; --note-line:#1a73c0;
+  --band-ink:#ffffff; --band-eyebrow:#9fc3e8; --kpi-top:#1a73c0;
+}
+/* 14/12/2026 — anh chốt: trang pháp lý LUÔN giao diện sáng, không theo nền máy */
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:14.5px/1.65 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+a{color:var(--blue)}
+
+/* ---- băng tiêu đề navy ---- */
+.band{background:linear-gradient(135deg,var(--navy),var(--navy-2));color:var(--band-ink);
+  padding:22px 20px 18px}
+.band-in{max-width:1020px;margin:0 auto;position:relative}
+.band .eyebrow{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;
+  color:var(--band-eyebrow);font-weight:700;margin-bottom:6px}
+.band h1{margin:0 0 10px;font-size:24px;line-height:1.3;letter-spacing:.2px}
+.band .meta{font-size:12.5px;color:#cddcec;line-height:1.7}
+.band .meta b{color:#fff;font-weight:600}
+.band a.back{position:absolute;top:0;right:0;font-size:12.5px;color:var(--band-eyebrow);
+  text-decoration:none;border:1px solid rgba(159,195,232,.45);border-radius:14px;padding:3px 11px}
+.band a.back:hover{color:#fff;border-color:#fff}
+@media (max-width:640px){
+  .band{padding:16px 12px 14px}
+  .band h1{font-size:19px;padding-right:0}
+  .band a.back{position:static;display:inline-block;margin-bottom:8px}
+}
+
+/* ---- 4 thẻ chỉ số ---- */
+.kpis{max-width:1020px;margin:-2px auto 0;padding:14px 16px 0;display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--kpi-top);
+  border-radius:8px;padding:10px 12px 9px}
+.kpi .k{font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);font-weight:700}
+.kpi .v{font-size:20px;font-weight:800;color:var(--navy);margin:2px 0 3px}
+.kpi .s{font-size:11px;color:var(--muted);line-height:1.5}
+
+/* ---- thân báo cáo ---- */
+main{max-width:1020px;margin:0 auto;padding:14px 16px 50px}
+article{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px 28px}
+@media (max-width:640px){ main{padding:10px 8px 36px} article{padding:14px 12px} }
+article h2{font-size:17.5px;color:var(--navy);margin:34px 0 10px;padding-bottom:7px;
+  border-bottom:2px solid var(--navy)}
+article h2:first-child{margin-top:0}
+article h3{font-size:14.5px;color:var(--blue);margin:24px 0 8px}
+article a{text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}
+article a.vb{text-decoration-style:solid}
+article code{background:var(--blue-soft);color:inherit;border-radius:4px;padding:1px 5px;font-size:12.5px}
+article hr{border:0;border-top:1px solid var(--line);margin:26px 0}
+article li{margin:4px 0}
+
+/* bảng kiểu PDF: đầu navy, kẻ mảnh, kẻ vằn nhạt */
+.tbl{overflow-x:auto;margin:14px 0;-webkit-overflow-scrolling:touch;border-radius:6px;border:1px solid var(--line)}
+article table{border-collapse:collapse;font-size:13px;min-width:560px;width:100%}
+article th{background:var(--th-bg);color:var(--th-ink);font-weight:600;border:1px solid var(--navy-2);
+  padding:7px 10px;text-align:left}
+article td{border:1px solid var(--line);padding:6px 10px;vertical-align:top}
+article tbody tr:nth-child(even) td{background:var(--zebra)}
+article tbody tr:last-child td{font-weight:600;background:var(--total-bg)}
+.mmd{overflow-x:auto;margin:14px 0;padding:6px 0;-webkit-overflow-scrolling:touch}
+
+/* khung chú dẫn: NOTE xanh, WARNING/CAUTION kem */
+blockquote{margin:14px 0;padding:11px 14px;border-left:4px solid var(--line);
+  background:var(--bg);border-radius:0 8px 8px 0;color:var(--muted);font-size:13px}
+blockquote.alert{color:var(--ink)}
+blockquote.note{background:var(--note-bg);border-left-color:var(--note-line)}
+blockquote.warning,blockquote.caution,blockquote.important{background:var(--warn-bg);border-left-color:var(--warn-line)}
+blockquote.alert::before{display:block;font-weight:700;font-size:12.5px;margin-bottom:4px;color:var(--navy)}
+blockquote.note::before{content:"Ghi chú"}
+blockquote.warning::before{content:"⚠ Lưu ý thẩm định"}
+blockquote.caution::before{content:"⚠ Thận trọng"}
+blockquote.important::before{content:"❗ Quan trọng"}
+
+footer{max-width:1020px;margin:0 auto;padding:0 16px 34px;font-size:12px;color:var(--muted);
+  display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#loading{text-align:center;padding:60px 0;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="band"><div class="band-in">
+  <a class="back" href="../index.html">← Về trang chính</a>
+  <div class="eyebrow">BÁO CÁO RÀ SOÁT & TÓM TẮT HỒ SƠ PHÁP LÝ DỰ ÁN</div>
+  <h1>KHU ĐẤT 605 MINH KHAI — CÔNG TY CP ĐẦU TƯ VÀ XÂY LẮP NHẬT ANH</h1>
+  <div class="meta"><b>Vị trí:</b> 605 Minh Khai, phường Vĩnh Tuy, TP. Hà Nội &nbsp;|&nbsp; <b>Chủ sử dụng đất:</b> Công ty CP Đầu tư và Xây lắp Nhật Anh (MST 0107147502)<br><b>Phạm vi rà soát:</b> bộ hồ sơ nhận 03/09/2025 (QĐ giao đất, GCN, HĐ thuê đất, BCTC 2022–2024, chứng từ thuê đất)</div>
+</div></header>
+<div class="kpis"><div class="kpi"><div class="k">DIỆN TÍCH KHU ĐẤT</div><div class="v">3.970,9 m²</div><div class="s">Thuê trả tiền hàng năm<br>GCN BI 486871, sang tên 09/08/2016</div></div><div class="kpi"><div class="k">THỜI HẠN THUÊ (KHU CHÍNH)</div><div class="v">15/10/2043</div><div class="s">Khu B 2.225 m² trụ sở + DV<br>HĐ 23/HĐTĐTN, 50 năm từ 1993</div></div><div class="kpi"><div class="k">ĐẤT BỊ RÀNG BUỘC QH</div><div class="v">1.706,9 m²</div><div class="s">43%: cây xanh 1.146 m² + hành lang 110kV<br>& chỉ giới mở đường — trả lại khi thu hồi</div></div><div class="kpi"><div class="k">THÍ ĐIỂM NQ 171</div><div class="v">Chưa có</div><div class="s">Không nằm trong NQ 30/NQ-HĐND (đợt 1)<br>Hợp khối Red River View treo từ 2017</div></div></div>
+<main>
+  <article id="out"><div id="loading">Đang dựng trang…</div></article>
+</main>
+<footer><span>Báo cáo tóm tắt pháp lý – Khu đất 605 Minh Khai (Công ty Nhật Anh)</span><span>Tài liệu gốc mở bằng Google Drive — đối chiếu văn bản gốc trước khi dùng chính thức.</span></footer>
+
+<script type="text/markdown" id="src">
+
+> [!NOTE]
+> Hồ sơ gốc tại thư mục Drive [Dự án 605 Minh Khai](https://drive.google.com/drive/folders/1HRTGhpQBemMH-fR6z1mY0l9k9dTfv8By) (bộ hồ sơ nhận ngày `03/09/2025` — Lần 2). Dự án gắn liền với khu [79 Lạc Trung](https://drive.google.com/drive/folders/1Kqon9HbsISeYW8Q-XkVc9hGutgrKNx7Y) qua Hợp đồng hợp tác kinh doanh năm 2017 (xem mục 1).
+
+---
+
+## 1. TỔNG QUAN KHU ĐẤT & BƯỚC NGOẶT PHÁP LÝ
+
+Khu đất **`3.970,9 m²`** tại **605 Minh Khai, phường Vĩnh Tuy, quận Hai Bà Trưng (nay là phường Vĩnh Tuy, TP. Hà Nội)** là đất **thuê Nhà nước trả tiền hàng năm**, nguồn gốc giao cho Công ty CP Đầu tư xây lắp thương mại I từ `15/10/1993`; năm 2016 chuyển sang **Công ty CP Đầu tư và Xây lắp Nhật Anh** cùng toàn bộ tài sản trên đất. Từ năm 2017, khu đất được đưa vào phương án **hợp khối với khu 79 Lạc Trung** thành dự án "Trung tâm Thương mại – Dịch vụ, văn phòng làm việc và chung cư cao tầng" (tên cũ: **Red River View**), nhưng đến `31/12/2024` dự án hợp khối **vẫn chưa được UBND TP phê duyệt**.
+
+| Tiêu chí | Phương án hợp khối Red River View *(từ 09/2017)* | Tình trạng đến 09/2025 |
+|---|---|---|
+| **Căn cứ** | HĐ hợp tác kinh doanh `09-2017/HĐHTKD` (`05/09/2017`) giữa Vải Sợi Miền Bắc (79 Lạc Trung) và Nhật Anh (605 Minh Khai); Sở KH&ĐT có VB `2467/KH&ĐT-NNS` (`27/04/2018`) đề xuất hướng xử lý quy hoạch *(theo Thuyết minh 28 [BCTC kiểm toán 2024 Vải Sợi](https://drive.google.com/file/d/1GwR5f4wnWz5GUXMP3_yHic-sMhIv1DO3/view))* | Liên danh mới chỉ **có công văn đề xuất** gửi UBND TP, **chưa có chấp thuận chủ trương đầu tư** |
+| **Quy mô** | Hợp khối 2 khu đất, tổng **`16.306 m²`**; TMĐT dự kiến **`1.889,34 tỷ đồng`**; góp vốn GĐ1: Vải Sợi `75%` (`283,401 tỷ`) – Nhật Anh `25%` (`94,467 tỷ`) | Danh mục thí điểm NQ 171/2024/QH15 đợt 1 ([NQ 30/NQ-HĐND](https://drive.google.com/file/d/1yO3G9_4IftExN3s8E0yLTwzbYuANeJPz/view) `29/04/2025`, STT 115) chỉ ghép **79A Lạc Trung với 53 Đức Giang** — **KHÔNG có 605 Minh Khai** |
+| **Văn bản cao nhất của khu đất** | [QĐ 2968/QĐ-UBND](https://drive.google.com/file/d/1jWbEypOiUV37swaC3gvMza9_UtbKwjhe/view) (`09/06/2016`) cho Nhật Anh thuê đất | Chưa có văn bản chấp thuận đầu tư/thí điểm nào cho khu đất này (danh mục đợt 2 — NQ `434/NQ-HĐND` `10/07/2025` — bản trong kho chỉ là trích lục, CHƯA RÕ có 605 Minh Khai hay không `[CẦN ANH KIỂM TRA]`) |
+
+---
+
+## 2. PHÁP LÝ CHỦ ĐẦU TƯ & TÌNH HÌNH TÀI CHÍNH
+
+### 2.1. Hồ sơ doanh nghiệp
+- **Công ty CP Đầu tư và Xây lắp Nhật Anh**, `MSDN/MST: 0107147502`, ĐKKD lần đầu `30/11/2015` *(theo trang IV [GCN BI 486871](https://drive.google.com/file/d/1CQcIV0mF_YHMi7tJukCS7lPGFZ0kyeAw/view))*; trụ sở: Số 605 Minh Khai, phường Vĩnh Tuy; vốn điều lệ **`20 tỷ đồng`**; Giám đốc: Ông **Trần Ngọc Hà** (người ký BCTC).
+- Bộ hồ sơ **chưa có** bản ĐKKD, Điều lệ, danh sách cổ đông của Nhật Anh — chỉ suy ra từ GCN và BCTC.
+- Toàn bộ cổ phần thuộc nhóm cổ đông liên quan **Tập đoàn Xây dựng Delta** (cùng nhóm sở hữu Vải Sợi Miền Bắc); tháng `09/2025` đang có giao dịch chuyển nhượng cổ phần (hồ sơ giao dịch để riêng, không công bố tại đây).
+
+### 2.2. Tình hình tài chính (BCTC tự lập, CHƯA kiểm toán)
+Nguồn: [BCTC Nhật Anh 2024](https://drive.google.com/file/d/1yjndaE50kMXDp7X4IBJOTrGo4wMf5N1a/view) (lập `20/03/2025`; hồ sơ có kèm BCTC 2022, 2023 cùng thư mục).
+
+| Chỉ tiêu (tỷ đồng) | 31/12/2023 | 31/12/2024 |
+|---|---:|---:|
+| **Tổng tài sản** | **7,10** | **4,08** |
+| — Tiền | 4,45 | 2,45 |
+| — Tài sản cố định hữu hình (còn lại) | 2,42 | 1,52 |
+| **Nợ phải trả** | **0,12** | **0,12** |
+| **Vốn chủ sở hữu** *(vốn góp `20 tỷ`)* | **6,98** | **3,96** |
+| — Lỗ lũy kế | `(13,02)` | `(16,04)` |
+| **Doanh thu thuần** | 1,51 | 1,73 |
+| **Lợi nhuận sau thuế** | `(1,92)` | `(3,01)` |
+
+> [!WARNING]
+> **Lưu ý thẩm định:** Lỗ lũy kế `16,04 tỷ` đã ăn mòn **`80%` vốn góp**; doanh thu chỉ từ cho thuê mặt bằng; BCTC **chưa kiểm toán**. Điểm tích cực: tiền thuê đất và thuế SDĐ phi nông nghiệp được nộp đều 2022–2024 (xem chùm [Giấy nộp tiền thuê đất](https://drive.google.com/drive/folders/1HK9tKM5T1lBCHe-w9J8vwf9nAZI4hRtB): 2×`824 tr` năm 2022; `621 tr` + `1,1 tỷ` năm 2023; `933 tr` + kỳ 2 năm 2024).
+
+---
+
+## 3. HIỆN TRẠNG ĐẤT ĐAI & NGUỒN GỐC ĐẤT
+
+Theo [QĐ 2968/QĐ-UBND](https://drive.google.com/file/d/1jWbEypOiUV37swaC3gvMza9_UtbKwjhe/view) (`09/06/2016`) và [GCN BI 486871](https://drive.google.com/file/d/1CQcIV0mF_YHMi7tJukCS7lPGFZ0kyeAw/view) (cấp `29/01/2013`, sang tên Nhật Anh `09/08/2016`):
+
+| Khu | Diện tích (m²) | Mục đích / ràng buộc | Thời hạn & hình thức thuê |
+|---|---:|---|---|
+| **B** | **2.225,0** | Trụ sở, cơ sở kinh doanh dịch vụ (cùng 9 công trình ~`1.765 m²` sàn thuộc sở hữu Nhật Anh) | Đến **`15/10/2043`**, trả tiền hàng năm |
+| C | 39,0 | Lối đi chung vào trạm biến áp | Đến `15/10/2043`, hàng năm |
+| E, G | 519,9 | **Hành lang bảo vệ tuyến điện 110kV & chỉ giới mở đường** — giữ nguyên hiện trạng, **phải bàn giao khi Nhà nước thu hồi** | Hàng năm |
+| F | 41,0 | Lối đi chung vào trạm biến áp | Hàng năm |
+| H, K | 1.146,0 | **Quy hoạch đất cây xanh** — sử dụng tạm, phải bàn giao khi Nhà nước thu hồi | Hàng năm |
+| **TỔNG** | **3.970,9** | | |
+
+- Nguồn gốc: thuê theo [HĐ 23/HĐTĐTN](https://drive.google.com/file/d/1Gor7-IfQfPm34GcV6NRtVaogQv9kSn5g/view) (`16/01/2009`, thời hạn 50 năm từ `15/10/1993`, QĐ `732/QĐ-UBND` `15/09/2008`) của Công ty CP Đầu tư xây lắp thương mại I; HĐ 2009 ghi `4.440 m²`, GCN 2013 còn `3.970,9 m²` *(chênh `469,1 m²`, nhiều khả năng do đo đạc lại/cắt chỉ giới — `[CẦN ANH KIỂM TRA]`)*.
+- Năm 2016: UBND TP cho phép chuyển nhượng tài sản trên đất (VB `1112/UBND-TNMT` `29/02/2016`) → HĐ mua bán tài sản công chứng `07/05/2016` → [QĐ 2968](https://drive.google.com/file/d/1jWbEypOiUV37swaC3gvMza9_UtbKwjhe/view) thu hồi và cho Nhật Anh thuê tiếp → Phụ lục HĐ số `645/HĐTĐ/PL3-STNMT-PC` (tháng `07/2016`): đơn giá `174.633–349.266 đ/m²/năm`, ổn định đến `14/09/2018`.
+- **Đất sạch về GPMB** (một chủ sử dụng, không có hộ dân).
+
+---
+
+## 4. QUY HOẠCH
+
+- Bộ hồ sơ **chưa có văn bản quy hoạch** (QHPK, chỉ tiêu ô đất) cho khu 605 Minh Khai — CHƯA RÕ chức năng quy hoạch hiện hành của ô đất.
+- Ràng buộc đã thể hiện ngay trong hồ sơ đất đai: `1.146 m²` thuộc **quy hoạch cây xanh**, `519,9 m²` thuộc **hành lang điện 110kV và chỉ giới mở đường** — tổng **`1.706,9 m²` (`43%`)** khu đất không được xây dựng công trình lâu dài.
+- Bản vẽ vị trí 2 khu đất: [79 Lac Trung 605 Minh Khai.dwg](https://drive.google.com/file/d/1mIvmCL_HBq6Vg1D94KBY2HeJ0AQLHVSl/view).
+
+---
+
+## 5. TIẾN TRÌNH PHÁP LÝ ĐÃ ĐẠT & CHƯA HOÀN THÀNH
+
+```mermaid
+flowchart LR
+    A["1993-2009<br/>Giao đất TMI I<br/>QĐ 732 & HĐ thuê 23/HĐTĐTN"] --> B["2013<br/>GCN BI 486871<br/>(3.970,9 m², 5 thửa)"]
+    B --> C["2016<br/>VB 1112 - HĐMB tài sản<br/>QĐ 2968: Nhật Anh thuê tiếp"]
+    C --> D["2017-2018<br/>HĐ HTKD 09-2017 hợp khối<br/>với 79 Lạc Trung (Red River View)"]
+    D --> E["2024<br/>Liên danh gửi công văn<br/>đề xuất - UBND TP chưa duyệt"]
+    E --> F["TIẾP THEO (CHƯA XONG)<br/>Đưa vào danh mục thí điểm/CTĐT<br/>-> ĐC quy hoạch -> CMĐ sử dụng đất"]
+```
+
+### 5.1. Mốc pháp lý ĐÃ HOÀN THÀNH
+1. **Thuê đất gốc:** [HĐ 23/HĐTĐTN](https://drive.google.com/file/d/1Gor7-IfQfPm34GcV6NRtVaogQv9kSn5g/view) (`16/01/2009`, hiệu lực từ `15/10/1993`, 50 năm) và các Phụ lục `333` (`28/12/2012`), `194` (`14/04/2014`), `645/PL3` (`07/2016`).
+2. **GCN QSDĐ:** [BI 486871](https://drive.google.com/file/d/1CQcIV0mF_YHMi7tJukCS7lPGFZ0kyeAw/view) (`29/01/2013`), đăng ký bổ sung 9 công trình `28/09/2016`.
+3. **Chuyển chủ sử dụng sang Nhật Anh:** [QĐ 2968/QĐ-UBND](https://drive.google.com/file/d/1jWbEypOiUV37swaC3gvMza9_UtbKwjhe/view) (`09/06/2016`), sang tên GCN `09/08/2016`.
+4. **Ký HĐ hợp tác kinh doanh hợp khối** `09-2017/HĐHTKD` (`05/09/2017`) với Vải Sợi Miền Bắc; Sở KH&ĐT có VB `2467/KH&ĐT-NNS` (`27/04/2018`) về hướng xử lý quy hoạch hợp khối.
+
+### 5.2. Thủ tục trọng yếu CHƯA HOÀN THÀNH (thứ tự phải làm)
+1. **Xác lập hình thức pháp lý cho dự án nhà ở/hỗn hợp:** đưa khu đất vào danh mục thí điểm NQ `171/2024/QH15` (đợt bổ sung) **hoặc** chấp thuận chủ trương đầu tư theo Luật Đầu tư — hiện chưa có.
+2. **Xử lý quan hệ với HĐ HTKD 09-2017** khi 79 Lạc Trung đã đi theo cấu trúc mới (ghép 53 Đức Giang tại NQ 30).
+3. **Điều chỉnh quy hoạch/chỉ tiêu ô đất** (hiện `43%` đất là cây xanh, hành lang điện, chỉ giới mở đường).
+4. **Chuyển mục đích sử dụng đất + xác định nghĩa vụ tài chính** (đất đang thuê hàng năm, khu chính chỉ đến `15/10/2043`).
+5. Các bước chuẩn bị xây dựng (QH chi tiết/TMB, ĐTM, PCCC, GPXD…).
+
+---
+
+## 6. MA TRẬN RỦI RO PHÁP LÝ TRỌNG YẾU
+
+| Mức độ | Nhóm rủi ro | Nội dung & tác động |
+|---|---|---|
+| **Rất cao** | **1. Chưa có bất kỳ chấp thuận đầu tư nào** | Khu đất không nằm trong danh mục thí điểm đợt 1 ([NQ 30/NQ-HĐND](https://drive.google.com/file/d/1yO3G9_4IftExN3s8E0yLTwzbYuANeJPz/view)); phương án hợp khối Red River View treo từ 2017 đến nay. Mọi giá trị phát triển (nhà ở/hỗn hợp) mới chỉ là kỳ vọng. |
+| **Rất cao** | **2. `43%` diện tích bị ràng buộc quy hoạch** | `1.146 m²` cây xanh + `519,9 m²` hành lang 110kV/chỉ giới mở đường + `80 m²` lối đi trạm biến áp: thuê hàng năm, **phải bàn giao khi Nhà nước thu hồi, không bồi thường về đất**. Diện tích phát triển thực chất chỉ ~`2.225 m²`. |
+| **Cao** | **3. Hình thức & thời hạn sử dụng đất** | Đất thuê **trả tiền hàng năm**, khu chính đến `15/10/2043`. Điều kiện dùng quyền thuê này để làm dự án nhà ở (NQ 171 yêu cầu "đang có quyền sử dụng đất" + phù hợp quy hoạch) và nghĩa vụ tài chính khi chuyển mục đích rất lớn `[CẦN ANH KIỂM TRA]`. |
+| **Cao** | **4. Năng lực tài chính Nhật Anh** | Lỗ lũy kế `16/20 tỷ` vốn góp, BCTC chưa kiểm toán, không có kinh nghiệm dự án BĐS — khó tự đứng vai nhà đầu tư nếu không có bảo trợ của nhóm chủ sở hữu mới. |
+| **Trung bình** | **5. Hồ sơ doanh nghiệp thiếu** | Chưa có ĐKKD, Điều lệ, sổ cổ đông Nhật Anh trong bộ hồ sơ; chênh diện tích `4.440` vs `3.970,9 m²` giữa HĐ 2009 và GCN 2013 chưa có văn bản giải trình. |
+
+</script>
+<script>
+(function(){
+  var raw = document.getElementById('src').textContent;
+  marked.setOptions({gfm:true});
+  var html = DOMPurify.sanitize(marked.parse(raw), {ADD_ATTR:['target']});
+  var out = document.getElementById('out');
+  out.innerHTML = html;
+  // GitHub alert: > [!NOTE] / [!WARNING] ...
+  out.querySelectorAll('blockquote').forEach(function(bq){
+    var p = bq.querySelector('p'); if(!p) return;
+    var m = p.innerHTML.match(/^\[!(NOTE|WARNING|IMPORTANT|TIP|CAUTION)\]\s*(<br\s*\/?\s*>)?/i);
+    if(m){ bq.classList.add('alert', m[1].toLowerCase()); p.innerHTML = p.innerHTML.replace(m[0],''); }
+  });
+  // bảng cuộn ngang trên điện thoại
+  out.querySelectorAll('table').forEach(function(t){
+    var w = document.createElement('div'); w.className='tbl';
+    t.parentNode.insertBefore(w,t); w.appendChild(t);
+  });
+  // link mở tab mới; link Drive gắn icon văn bản
+  out.querySelectorAll('a[href^="http"]').forEach(function(a){
+    a.target='_blank'; a.rel='noopener';
+    if(a.href.indexOf('drive.google.com')>-1) a.classList.add('vb');
+  });
+  // sơ đồ mermaid (tiến trình pháp lý)
+  if (window.mermaid) {
+    mermaid.initialize({startOnLoad:false, securityLevel:'loose', theme:'neutral', flowchart:{useMaxWidth:false}});
+    out.querySelectorAll('pre > code.language-mermaid').forEach(function(c){
+      var d = document.createElement('div'); d.className = 'mmd';
+      var src = c.textContent;
+      // màn hình hẹp: đổi sơ đồ ngang (LR) thành dọc (TD) cho khỏi kéo ngang
+      if (window.innerWidth < 700) src = src.replace(/\bflowchart\s+LR\b/, 'flowchart TD');
+      d.textContent = src;
+      var pre = c.parentNode; pre.parentNode.replaceChild(d, pre);
+    });
+    try { mermaid.run({nodes: out.querySelectorAll('.mmd')}); } catch(e){}
+  }
+})();
+</script>
+</body>
+</html>
