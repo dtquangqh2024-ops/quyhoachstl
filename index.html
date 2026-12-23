@@ -1309,7 +1309,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .ms-hint { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); z-index: 1000; background: rgba(29,43,68,.92); color: #fff; font-size: 12px; padding: 6px 10px; border-radius: 8px; max-width: min(560px, calc(100% - 260px)); text-align: center; line-height: 1.6; }
   .ms-hint button { font: inherit; font-size: 12px; margin-left: 6px; border: 0; border-radius: 5px; padding: 2px 9px; cursor: pointer; background: #fff; color: #1d2b44; font-weight: 600; }
   .ms-hint button[data-k="x"] { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.6); }
-  @media (max-width: 600px) { .ms-hint { max-width: calc(100% - 20px); bottom: 64px; } }
+  @media (max-width: 899px) { .ms-hint { bottom: 96px; } }   /* đứng trên thanh đổi nền, không thì nút Hủy bị che */
+  @media (max-width: 600px) { .ms-hint { max-width: calc(100% - 20px); } }
   .mp-ratio { background: rgba(255,255,255,.88); border: 1px solid #9aa4b5; border-radius: 4px; padding: 1px 6px; font-size: 11px; font-weight: 600; line-height: 1.5; color: #1d2b44; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .leaflet-bottom.leaflet-left .leaflet-control-scale { margin-bottom: 4px; }
   .leaflet-control-scale-line { background: rgba(255,255,255,.88); color: #1d2b44; font-weight: 600; border-color: #1d2b44; }
@@ -1441,9 +1442,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
   /* danh mục pháp lý vắn tắt trên thẻ Pháp lý (14/12/2026) */
   .hsda-pl{margin-top:8px;border-top:1px dashed rgba(128,128,128,.35);padding-top:7px}
-  .hsda-pl ol{margin:0;padding-left:18px;font-size:12.5px;line-height:1.55}
-  .hsda-pl li{margin:3px 0}
-  .hsda-more{display:inline-block;margin-top:7px;font-size:12.5px;font-weight:600;text-decoration:none}
+  .hsda-more{display:inline-block;font-size:12.5px;font-weight:600;text-decoration:none}
 
   /* 2 dòng nút dùng chung cho thẻ ở tab Tổng hợp và tab Pháp lý */
   .stl-btns { display: grid; gap: 5px; width: 100%; flex: 1 1 100%; min-width: 0; }
@@ -2349,6 +2348,7 @@ function addMeasure(map) {
   }
   function start(mode, ll) {
     stop(false);
+    if (window.TRACUU && TRACUU.dong) TRACUU.dong(true);     // điện thoại: bảng tra cứu che mất nút Xong, Hủy
     st.mode = mode; st.pts = [ll];
     map._mpMeasuring = true; box.classList.add('ms-on');
     map.doubleClickZoom.disable();
@@ -3749,11 +3749,23 @@ setInterval(() => { if (!SHARE_ID && AUTH.team()) loadData(false); }, 300000);
 function mpPad(o) {
   o = Object.assign({}, o || {}); const box = document.getElementById('mpBox'), p = (o.padding && o.padding[0]) || 30;
   if (box && box.classList.contains('mp-2p')) {
-    const l = box.classList.contains('l-off') ? 0 : 300, r = box.classList.contains('r-off') ? 0 : 350;
+    const l = box.classList.contains('l-off') ? 0 : 300, r = box.classList.contains('r-off') && !box.classList.contains('tc-mo') ? 0 : 350;
     delete o.padding; o.paddingTopLeft = [l + p, p]; o.paddingBottomRight = [r + p, p];
+  } else if (box && box.classList.contains('tc-mo')) {   // điện thoại: bảng tra cứu chiếm phần dưới bản đồ
+    const b = box.querySelector('.tc-panel'), q = b ? b.offsetHeight : 0; delete o.padding; o.paddingTopLeft = [p, p]; o.paddingBottomRight = [p, q + p];
   }
   return o;
 }
+/* ===== Căn cứ · ngày · nguồn của từng lớp quy hoạch — hiện ở bảng lớp và phiếu tra cứu (22/12/2026) =====
+   Chưa có văn bản để đối chiếu thì ghi "chờ xác nhận", KHÔNG suy đoán. Có căn cứ rồi thì chỉ sửa ở đây.
+   QHC Hà Nội: còn chờ anh Quang xác nhận CAD QH06 là bản duyệt theo QĐ 2512/QĐ-UBND ngày 13/5/2026 hay bản dự thảo. */
+const CAN_CU = {
+  sdd: { cc: 'chờ xác nhận (bản duyệt hay dự thảo)', ngay: 'chưa rõ', ng: 'bản vẽ CAD QH06' },
+  dn: { cc: 'chờ xác nhận', ngay: 'chưa rõ', ng: 'bản vẽ CAD xr_10ksdd' },
+  pk: { cc: 'chờ xác nhận', ngay: 'chưa rõ', ng: 'RG_Cac_Phan_khu.dxf (QHC Thủ đô Hà Nội)' },
+  mt: { cc: 'chờ xác nhận', ngay: 'dựng lớp 02/12/2026', ng: 'bản vẽ MLDS 11.8 và MLDS 01.07 TOD' }
+};
+const canCuDong = (k) => { const c = CAN_CU[k]; return c ? 'Căn cứ: ' + c.cc + ' · Ngày: ' + c.ngay + ' · Nguồn: ' + c.ng : ''; };
 /* ===== Lớp bản đồ dự án nạp từ GPKG: đọc file ngay trong trình duyệt → lưu Drive (qua Apps Script) → hiện trên bản đồ ===== */
 /* GPK: đọc GeoPackage (HoSoGIS TT16) trong trình duyệt → gói GeoJSON gọn WGS84 */
 const GPK_SKIP = /^(NenDiaHinh|DiaHinh|HienTrang — (MatCat|PhanVung)|layer_styles|kieu_hien_thi)/;
@@ -3787,14 +3799,43 @@ function gpkGeom(u8, tf) {
   const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
   return gpkWkb(dv, 8 + env, tf).g;
 }
-/* VN-2000 → WGS84: bộ 7 tham số Bursa-Wolf thường dùng cho VN-2000 (QGIS/EPSG:3405). Không có bước này bản đồ lệch ~200 m (Đông ~195 m, Nam ~110 m ở Hà Nội). */
-const GPK_TOWGS84 = '-191.90441429,-39.30318279,-111.45032835,-0.00928836,0.01975479,-0.00427372,0.252906278';
+/* VN-2000 → WGS84: bộ 7 tham số, DÙNG CHUNG cho cả app (GPKG ở đây, tra cứu tọa độ ở bando_tracuu.js) — đừng khai thêm bộ thứ hai.
+   Không có bước này bản đồ lệch ~225 m. ⚠ Dấu 3 góc xoay: EPSG "VN-2000 to WGS 84 (2)" công bố theo quy ước "coordinate frame"
+   (−0,00928836 · +0,01975479 · −0,00427372), còn +towgs84 của proj4 theo quy ước "position vector" nên PHẢI ĐẢO DẤU cả 3.
+   Trước 22/12/2026 chưa đảo → lệch 0,75 m ở Hà Nội, 0,64 m ở Đà Nẵng. Đã so điểm mẫu gis.vn (0,7 mm) và EPSG:5897 (trùng khít). */
+const GPK_TOWGS84 = '-191.90441429,-39.30318279,-111.45032835,0.00928836,-0.01975479,0.00427372,0.252906278';
+/* Khung thô của Việt Nam, kể cả Hoàng Sa, Trường Sa */
+const gpkTrongVN = (x, y) => x > 101 && x < 118 && y > 5 && y < 24;
+/* Khung nhìn của một bộ lớp, bỏ nét lạc: bản CAD hay sót vài điểm cách khu đất cả nghìn km (Phú Thượng: 94 điểm cách 1.342 km,
+   vẫn nằm trong khung Việt Nam) làm bản đồ phóng ra cả nước. Giữ đối tượng có tâm cách tâm trung vị ≤ 1,4° (~150 km, đủ cho đồ án cả tỉnh).
+   Quá 1/3 số đối tượng ở xa thì không phải nét lạc mà là tệp có nhiều nơi: giữ hết. */
+function gpkKhung(layers) {
+  const o = [];
+  layers.forEach((l) => (l.f || []).forEach((f) => {
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    const di = (c) => { if (!c || !c.length) return; if (typeof c[0] !== 'number') { c.forEach(di); return; } if (!gpkTrongVN(c[0], c[1])) return;
+      if (c[0] < x0) x0 = c[0]; if (c[0] > x1) x1 = c[0]; if (c[1] < y0) y0 = c[1]; if (c[1] > y1) y1 = c[1]; };
+    const g = f.geometry || {}; if (g.geometries) g.geometries.forEach((q) => di(q.coordinates)); else di(g.coordinates);
+    if (x1 >= x0) o.push([x0, y0, x1, y1]);
+  }));
+  if (!o.length) return null;
+  const gi = (a) => a.sort((p, q) => p - q)[a.length >> 1], mx = gi(o.map((b) => (b[0] + b[2]) / 2)), my = gi(o.map((b) => (b[1] + b[3]) / 2));
+  const k = [[1e9, 1e9], [-1e9, -1e9]];
+  const xa = (b) => Math.hypot((b[0] + b[2]) / 2 - mx, (b[1] + b[3]) / 2 - my) > 1.4, nhieuNoi = o.filter(xa).length * 3 > o.length;
+  o.forEach((b) => { if (!nhieuNoi && xa(b)) return;
+    k[0][0] = Math.min(k[0][0], b[1]); k[0][1] = Math.min(k[0][1], b[0]); k[1][0] = Math.max(k[1][0], b[3]); k[1][1] = Math.max(k[1][1], b[2]); });
+  return k[1][0] < k[0][0] ? null : k;
+}
 function gpkProjStr(wkt) {
   const g = (k) => { const m = new RegExp('PARAMETER\\["' + k + '",\\s*([-0-9.eE]+)').exec(wkt); return m ? m[1] : null; };
   if (/PROJECTION\["Transverse_Mercator"\]/.test(wkt) && /VN-?2000|Vietnam_2000/i.test(wkt)) {
     return '+proj=tmerc +lat_0=' + (g('latitude_of_origin') || 0) + ' +lon_0=' + g('central_meridian') + ' +k=' + g('scale_factor') + ' +x_0=' + g('false_easting') + ' +y_0=' + (g('false_northing') || 0) + ' +ellps=WGS84 +towgs84=' + GPK_TOWGS84 + ' +units=m +no_defs';
   }
-  return wkt;
+  if (/DATUM\["(VN-?2000|Vietnam_2000)"/i.test(wkt) && !/PROJCS/.test(wkt)) return '+proj=longlat +ellps=WGS84 +towgs84=' + GPK_TOWGS84 + ' +no_defs';
+  if (/DATUM\["(D_)?(WGS[_ ]?(19)?84|World Geodetic System 1984)"/i.test(wkt)) return wkt;
+  /* Không nhận ra thì báo lỗi, KHÔNG vẽ bừa: đưa thẳng cho proj4 sẽ thiếu 7 tham số, lệch ~225 m mà nhìn không biết */
+  const ten = (/^\s*[A-Z]+\["([^"]*)"/.exec(wkt) || [])[1] || 'không tên';
+  throw new Error('Tệp ghi hệ tọa độ "' + ten + '", app chưa nhận ra. Hãy xuất lại GPKG bằng VN-2000 hoặc WGS84.');
 }
 const GPK_KEEP = ['tenDoiTuong', 'tenLoDat', 'kyHieu', 'kyHieuLoDat', 'tangCaoXayDung', 'trangThaiQuyHoach', 'capDoQuyHoach', 'tenHienThi', 'mauHienThi', 'chucNang', 'dienTich', 'dienTichQH', 'tangCao', 'matDoXayDung', 'matDoXD', 'heSoSuDungDat', 'heSoSDD', 'soCanHo', 'danSo', 'phanLoai', 'ghiChu', 'lopCAD', 'Text', 'ten', 'tenCongTrinh', 'loai', 'Layer'];
 const r6 = (v) => Math.round(v * 1e6) / 1e6;
@@ -3812,8 +3853,7 @@ function gpkConvert(SQL, proj4, bytes) {
     const p = proj4(gpkProjStr(w), 'EPSG:4326');
     return (tfs[id] = (x, y) => { const c = p.forward([x, y]); return [r6(c[0]), r6(c[1])]; });
   };
-  const layers = []; let nTot = 0; let minx = 1e9, miny = 1e9, maxx = -1e9, maxy = -1e9;
-  const bb = (c) => { if (typeof c[0] === 'number') { if (c[0] < minx) minx = c[0]; if (c[0] > maxx) maxx = c[0]; if (c[1] < miny) miny = c[1]; if (c[1] > maxy) maxy = c[1]; } else c.forEach(bb); };
+  const layers = []; let nTot = 0;
   const skipped = [], kieu = {};
   try { q('select lop, kieu_json from kieu_hien_thi').forEach(([k, j]) => { try { kieu[k] = JSON.parse(j); } catch (e) { /* bo qua */ } }); } catch (e) { /* GPKG khong co bang kieu_hien_thi */ }
   srsRows.forEach(([tn, sid]) => {
@@ -3826,7 +3866,7 @@ function gpkConvert(SQL, proj4, bytes) {
     const st = db.prepare('select "' + gcol + '"' + keep.map((k) => ', "' + k + '"').join('') + ' from "' + tn + '"');
     while (st.step()) {
       const r = st.get(); let g; try { g = gpkGeom(r[0], tf); } catch (e) { g = null; }
-      if (!g) continue; bb(g.coordinates || []);
+      if (!g) continue;
       const pr = {}; keep.forEach((k, i) => { const v = r[i + 1]; if (v != null && v !== '' && v !== 'None') pr[k] = typeof v === 'number' ? Math.round(v * 100) / 100 : v; });
       /* GPKG theo template TT16 (CAD2HoSoGIS 2.0): ten truong moi -> ten app dang dung */
       [['kyHieuLoDat', 'kyHieu'], ['tangCaoXayDung', 'tangCao'], ['trangThaiQuyHoach', 'giaiDoan']].forEach(([a, b]) => { if (pr[a] != null && pr[b] == null) pr[b] = pr[a]; delete pr[a]; });
@@ -3836,7 +3876,7 @@ function gpkConvert(SQL, proj4, bytes) {
     if (feats.length) { nTot += feats.length; const o = { k: tn, t: tn.slice(-1), n: feats.length, f: feats }; if (kieu[tn]) o.s = kieu[tn]; layers.push(o); }
   });
   db.close();
-  return { v: 1, bounds: [[miny, minx], [maxy, maxx]], n: nTot, layers, skipped };
+  return { v: 1, bounds: gpkKhung(layers), n: nTot, layers, skipped };
 }
 const GPK = (() => {
   const CDN_SQL = 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/', CDN_PROJ = 'https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.2/proj4.js';
@@ -4017,10 +4057,36 @@ const GPK = (() => {
     });
     c.layers.forEach((x) => { if (x.gj && S.map.hasLayer(x.gj)) x.gj.bringToFront(); });
   }
-  function fit(c) { try { if (c.data.bounds) S.map.fitBounds(c.data.bounds, mpPad({ padding: [30, 30], maxZoom: 19 })); } catch (e) { /* bỏ qua */ } }
+  /* tính khung lại từ hình (không tin data.bounds đã lưu): lớp nạp trước 22/12/2026 còn dính nét lạc */
+  function fit(c) { try { if (c.khung === undefined) c.khung = gpkKhung(c.data.layers); if (c.khung) S.map.fitBounds(c.khung, mpPad({ padding: [30, 30], maxZoom: 19 })); } catch (e) { /* bỏ qua */ } }
   function ago(ms) { const d = new Date(ms); return d.toLocaleDateString('en-GB') + ' ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); }
 
   function render() { S.roots.forEach(renderRoot); }
+  /* Căn cứ của một bộ lớp GPKG: số QĐ lấy từ dòng dự án CÙNG TÊN trong Sheet pháp lý. Bản vẽ nạp lên có thể khác bản được duyệt, nên nói rõ là chưa đối chiếu */
+  function canCu(rec) {
+    const ds = (window.__legal && __legal.ALL) || [], k = khongDau(tenHT(rec)).trim(), o = ds.find((x) => khongDau(x.name).trim() === k), q = o && o.qd;
+    const ng = (d) => (d && d.getTime && !isNaN(d) ? d.toLocaleDateString('en-GB') : '');
+    const cc = q && (q.so || q.date) ? 'QĐ phê duyệt của dự án: ' + (q.so || 'chưa ghi số') + (ng(q.date) ? ' (' + ng(q.date) + ')' : '') + ', chưa đối chiếu với bản vẽ này' : 'chưa có QĐ phê duyệt trong Sheet';
+    return 'Căn cứ: ' + cc + ' · Ngày nạp: ' + ng(new Date(rec.updated)) + ' · Nguồn: tệp GPKG';
+  }
+  /* Phiếu tra cứu: các vùng chứa điểm (kinh độ x, vĩ độ y) trong những bộ lớp ĐANG BẬT */
+  function chua(f, x, y) {
+    const g = f.geometry; if (!g || (g.type !== 'Polygon' && g.type !== 'MultiPolygon')) return false;
+    const ps = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+    if (!f._bb) { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; ps.forEach((p) => (p[0] || []).forEach((q) => { if (q[0] < a) a = q[0]; if (q[0] > c) c = q[0]; if (q[1] < b) b = q[1]; if (q[1] > d) d = q[1]; })); Object.defineProperty(f, '_bb', { value: [a, b, c, d] }); }
+    if (x < f._bb[0] || x > f._bb[2] || y < f._bb[1] || y > f._bb[3]) return false;
+    let t = false; ps.forEach((p) => p.forEach((r) => { for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > y) !== (r[j][1] > y) && x < (r[j][0] - r[i][0]) * (y - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) t = !t; }));
+    return t;
+  }
+  function taiDiem(x, y) {
+    const kq = [];
+    S.list.forEach((rec) => { const c = S.shown[rec.id] && S.cache[rec.id]; if (!c) return;
+      c.layers.forEach((o) => { if (o.on) o.l.f.forEach((f) => { if (chua(f, x, y)) kq.push({ bo: tenHT(rec), kind: kindOf(rec), lop: o.d.n, lo: !!o.d.fillBy, p: f.properties, canCu: canCu(rec) }); }); }); });
+    return kq;
+  }
+  const dangBat = () => S.list.filter((r) => S.shown[r.id]).map(tenHT);
+  /* Kiểm tra khu đất: các lô tô theo chức năng trong những bộ đang bật */
+  const loDat = () => S.list.filter((r) => S.shown[r.id] && S.cache[r.id]).map((r) => ({ bo: tenHT(r), canCu: canCu(r), lo: [].concat(...S.cache[r.id].layers.filter((o) => o.on && o.d.fillBy).map((o) => o.l.f)) })).filter((b) => b.lo.length);
   function renderRoot(root) {
     const kd = root.dataset.kind, pk = kd === 'pk', ds = S.list.filter((r) => kindOf(r) === kd);
     if (kd === 'qhc' && !ds.length) { root.querySelector('.gp-list').innerHTML = ''; return; }   // QHC: chua co lop nap them thi khong hien dong trong
@@ -4039,7 +4105,7 @@ const GPK = (() => {
             c.px.map((p) => '<label class="li"><input type="checkbox" data-px="' + E(p.ma) + '"' + (tatPx[p.ma] ? '' : ' checked') + '> ' + E(p.ten) + ' <small>' + p.n + ' lô</small></label>').join('') + '</details>'
           : (c.layers.some((x) => x.d.fillBy && x.gj) ? '<div class="gp-note">Đang tải ranh giới phường/xã để xếp lô đất…</div>' : '');
         const sub = on && c ? '<div class="gp-sub">' + chinh.map(([x, i]) => li(x, i)).join('') + pxHtml + (khac.length ? '<details class="gp-more"' + (S.more[r.id] ? ' open' : '') + '><summary>Lớp khác (' + khac.length + ')</summary>' + khac.map(([x, i]) => li(x, i)).join('') + '</details>' : '') + '</div>' : '';
-        return '<div class="gp" data-id="' + E(r.id) + '"><div class="gp-h"><label><input type="checkbox" class="gp-all"' + (on ? ' checked' : '') + '> 📁 <b>' + E(tenHT(r)) + '</b></label><span><button type="button" class="gp-x" title="Show / hide layers">' + (S.open[r.id] ? '▾' : '▸') + '</button><button type="button" class="gp-zoom" title="Zoom to project">⌖</button><button type="button" class="gp-del adm-only" title="Delete this layer set">🗑</button></span></div>' + (S.open[r.id] ? '<div class="gp-meta">' + r.n + ' features · ' + ago(r.updated) + '</div>' + (on && c ? sub : '<div class="gp-note">' + (on ? 'Loading…' : 'Tick the project to show its layers.') + '</div>') : '') + '</div>';
+        return '<div class="gp" data-id="' + E(r.id) + '"><div class="gp-h"><label><input type="checkbox" class="gp-all"' + (on ? ' checked' : '') + '> 📁 <b>' + E(tenHT(r)) + '</b></label><span><button type="button" class="gp-x" title="Show / hide layers">' + (S.open[r.id] ? '▾' : '▸') + '</button><button type="button" class="gp-zoom" title="Zoom to project">⌖</button><button type="button" class="gp-del adm-only" title="Delete this layer set">🗑</button></span></div>' + (S.open[r.id] ? '<div class="gp-meta">' + r.n + ' features · ' + ago(r.updated) + '</div><div class="gp-note">' + E(canCu(r)) + '</div>' + (on && c ? sub : '<div class="gp-note">' + (on ? 'Loading…' : 'Tick the project to show its layers.') + '</div>') : '') + '</div>';
       }).join('');
     root.querySelector('.gp-list').innerHTML = body;
   }
@@ -4154,7 +4220,7 @@ const GPK = (() => {
         };
       });
   }
-  return { mount, reload, convert: gpkConvert, onList: (f) => { S.hooks.push(f); if (S.list.length) f(S.list); }, getJson: (id) => get('getLayer&id=' + encodeURIComponent(id)) };
+  return { mount, reload, taiDiem, dangBat, loDat, chua, mau: colorOf, convert: gpkConvert, onList: (f) => { S.hooks.push(f); if (S.list.length) f(S.list); }, getJson: (id) => get('getLayer&id=' + encodeURIComponent(id)) };
 })();
 window.GPK = GPK;
 
@@ -4199,7 +4265,7 @@ const QHPK = (() => {
         '<details class="gp-more"' + (S.mo ? ' open' : '') + ' data-pk="mo"><summary>Lọc theo nhóm (' + (nh.length - nh.filter((n) => S.tat[n.ten]).length) + '/' + nh.length + ')</summary>' +
         '<div class="gp-note"><a href="#" data-pk="all">Hiện hết</a> · <a href="#" data-pk="none">Tắt hết</a></div>' +
         nh.map((n) => '<label class="li"><input type="checkbox" data-nh="' + E(n.ten) + '"' + (S.tat[n.ten] ? '' : ' checked') + '><i style="background:' + E(n.mau) + '"></i>' + E(n.ten) + '<small>' + dem[n.ten] + '</small></label>').join('') + '</details></div>' : '') +
-      '<div class="gp-note">Nguồn: ' + E(S.data.nguon) + '. Bấm vào bản đồ để xem phân khu.</div>';
+      '<div class="gp-note">' + E(canCuDong('pk')) + '. Bấm vào bản đồ để xem phân khu.</div>';
   }
   function bind() {
     const el = S.el;
@@ -4250,7 +4316,9 @@ const QHPK = (() => {
       .then((d) => { S.data = d; render(); bd(); ve(); })
       .catch(() => { el.innerHTML = '<div class="gp-note">Chưa có dữ liệu — đặt file <b>qhpk_hanoi.json</b> cùng thư mục với index.html.</div>'; });
   }
-  return { mount, popup, dong };
+  /* Phiếu tra cứu: tra cả khi lớp đang tắt (nhan = 'Phân khu' | 'KCN') */
+  const tra = (ll) => (S.data ? S.data.pk.features.concat(S.data.kcn.features).filter((f) => inGeom(ll.lng, ll.lat, f.geometry)).map((f) => Object.assign({ nhan: f.properties.nhom === 'Khu công nghiệp' ? 'KCN' : 'Phân khu' }, f.properties)) : null);
+  return { mount, popup, dong, tra };
 })();
 window.QHPK = QHPK;
 /* ===== Ranh giới + thông tin phường/xã toàn quốc (sau sáp nhập 2026) — file phuongxa.json cạnh index.html =====
@@ -4272,11 +4340,13 @@ const PXA = (() => {
   const O_LUOI = 0.05;
   const oKhoa = (x, y) => Math.floor(x / O_LUOI) + ':' + Math.floor(y / O_LUOI);
   function chuanBi(d) {
-    S.data = d; S.luoi = new Map();
+    S.data = d; S.luoi = new Map(); const hinh = new Map();
     d.dv.forEach((o, i) => {
       let x0 = 181, y0 = 91, x1 = -181, y1 = -91;
       o._v = o.r.map((f) => { const r = []; for (let j = 0; j + 1 < f.length; j += 2) { const x = f[j], y = f[j + 1]; r.push([y, x]); if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } return r; });
       o._b = [x0, y0, x1, y1]; o._k = khongDau(o.ten);
+      /* dữ liệu dựng từ DWG còn 31 cặp đơn vị trùng ranh (28 cặp trùng hoàn toàn, 3 cặp trùng vòng chính), một trong hai bị gán nhầm (phát hiện 22/12/2026): ghi lại để không khẳng định sai tên */
+      const kh = o.c + '|' + o._v[0].length, cu = hinh.get(kh); if (cu) { o._tr = cu; cu._tr = o; } else hinh.set(kh, o);
       for (let gx = Math.floor(x0 / O_LUOI); gx <= Math.floor(x1 / O_LUOI); gx++) {
         for (let gy = Math.floor(y0 / O_LUOI); gy <= Math.floor(y1 / O_LUOI); gy++) {
           const k = gx + ':' + gy; if (!S.luoi.has(k)) S.luoi.set(k, []); S.luoi.get(k).push(i);
@@ -4404,7 +4474,7 @@ const PXA = (() => {
     if (S.data) { ve(); return; }
     if (S.on) nap().then(() => { render(); ve(); }).catch(() => render());
   }
-  return { mount, popup, dong, isOn: () => S.on, nap, timDV, coDuLieu: () => !!S.data,
+  return { mount, popup, dong, isOn: () => S.on, nap, timDV, coDuLieu: () => !!S.data, tenTinh: (o) => (S.data && o ? S.data.tinh[o.tinh] : ''), trung: (o) => (o && o._tr) || null,
     tenDV: (o) => (o ? o.loai + ' ' + o.ten : '') };
 })();
 window.PXA = PXA;
@@ -4629,7 +4699,7 @@ const METRO = (() => {
         '<div class="mt-li mt-opt" style="padding-left:16px;color:var(--muted);flex-wrap:wrap;gap:4px 10px">' + capList().map((c) => '<span style="display:inline-flex;align-items:center;gap:4px"><i style="width:9px;height:9px;border-radius:50%;background:' + mauCap(c) + '"></i>' + E(c) + ' (' + todList().filter((t) => D(t).cap === c).length + ')</span>').join('') + '</div>' +
         '<label class="mt-li mt-opt" style="padding-left:16px;gap:6px">Độ đậm dải bán kính <input type="range" id="todOp" min="0" max="60" step="5" value="' + (+S.todOp || 0) + '" style="flex:1;min-width:60px"> <b id="todOpV" style="min-width:32px;text-align:right">' + (+S.todOp || 0) + '%</b></label>' +
         '<div class="mt-li mt-opt" style="padding-left:16px;color:var(--muted)">Bấm 1 nút TOD để xem 5 tiêu chí của cấp và thông tin riêng ở cột phải.</div>' : '') +
-      '<div class="mp-sdd-n">Nguồn: bản vẽ hướng tuyến CAD (VN-2000 KTT 105°00\'). Bấm vào tuyến hoặc ga để xem thông tin.</div>';
+      '<div class="mp-sdd-n">' + E(canCuDong('mt')) + '. Bấm vào tuyến hoặc ga để xem thông tin.</div>';
   }
   function bind(P) {
     P.addEventListener('change', (e) => {
@@ -4776,10 +4846,19 @@ const METRO = (() => {
       .then((d) => { S.data = d; S.err = ''; render(); ve(); })
       .catch(() => { S.err = 'Chưa có dữ liệu: đặt file metro_hn.json cùng thư mục với index.html.'; render(); });
   }
-  return { mount, openEdit, isOn: () => !!(S.on && S.data) };
+  /* Phiếu tra cứu: ga và nút TOD gần nhất (khoảng cách đường chim bay, m); không tính ga đã bỏ */
+  function gan(ll) {
+    if (!S.data) return null;
+    const q = L.latLng(ll), gn = (ds) => ds.map((o) => ({ o, m: q.distanceTo([o.ll[1], o.ll[0]]) })).sort((a, b) => a.m - b.m)[0];
+    const g = gn(S.data.ga.map(G).filter((x) => !x.bo)), t = gn(todList().map(D));
+    return { ga: g && { ma: g.o.ma, ten: g.o.ten || '', tuyen: T(g.o.t).ten, m: g.m }, tod: t && { ten: t.o.ten || t.o.id, cap: t.o.cap || '', bk: +t.o.bk || 0, m: t.m } };
+  }
+  return { mount, openEdit, gan, isOn: () => !!(S.on && S.data) };
 })();
 window.METRO = METRO;
 </script>
+<!-- Công cụ tra cứu trên bản đồ: tệp riêng đặt cạnh index.html; thiếu tệp thì app vẫn chạy, chỉ không có 3 nút tra cứu -->
+<script src="bando_tracuu.js?v=20261222"></script>
 <script>
 /* ===== Module Pháp lý & tiến độ (đọc sheet thứ 2 qua Apps Script: action=listLegal) ===== */
 (function () {
@@ -5321,16 +5400,10 @@ window.METRO = METRO;
   }
   const docBtns = (o) => { const h = btn(o.ctdt.pdf, '📄 CTĐT') + btn(o.qd.pdf, '📄 QĐPD') + (o.qd.has ? btn(o.banve, '📐 Bản vẽ') : ''); return h ? '<span class="btn-pair">' + h + '</span>' : ''; };
   function linkBtns(o) { return stlBtnsFor(o, o.dash); }
-  /* Danh mục pháp lý vắn tắt theo dự án — tạm khai báo tay (14/12/2026).
-     Sau chuyển sang Apps Script đọc PHAP_LY.md trong thư mục HSDA (xem KE_HOACH_PHAPLY.md).
-     Dự án có thêm CTĐT / QĐPD QHCT thì nối mốc mới vào mảng moc. */
-  const plVb = (id, t) => '<a href="https://drive.google.com/file/d/' + id + '/view" target="_blank" rel="noopener">' + t + '</a>';
-  /* AI THẤY tính năng pháp lý HSDA (danh mục mốc trên thẻ + nút 📜 Pháp lý + link trang tổng hợp) —
-     15/12/2026 theo anh: tạm chỉ Quang và Linh, người khác chưa xem được cho đến khi mở.
-     MỞ CHO TẤT CẢ: đổi PL_MO = true (hoặc thêm người vào PL_XEM). So với tên đăng nhập
-     (AUTH.team().ten), bỏ dấu, khớp nguyên từ — cùng khuôn AI_XEM của Tổng kết tháng.
-     ⚠ Đây là ẩn ở giao diện, KHÔNG phải khoá thật: ai biết đọc mã nguồn hoặc đoán được địa chỉ
-     trang phaply/<ma>.html vẫn mở được. Muốn khoá thật phải chặn ở Apps Script / không đưa file lên. */
+  /* Nút 📜 Pháp lý: mở tệp PDF tổng hợp trên Drive, chỉ người được mời mới xem được (22/12/2026).
+     ⚠ Mã nguồn này công khai → KHÔNG đặt nội dung pháp lý, số văn bản, mã tệp hồ sơ gốc vào đây; chỉ khai mã của tệp PDF tổng hợp.
+     PL_MO / PL_XEM chỉ quyết định AI THẤY NÚT (so tên đăng nhập, bỏ dấu, khớp nguyên từ); quyền xem thật nằm ở chia sẻ trên Drive.
+     Mở cho mọi người: đổi PL_MO = true và mời thêm người vào thư mục Drive đó. */
   const PL_MO = false;                 // true = mở tính năng pháp lý cho mọi người đăng nhập
   const PL_XEM = ['quang', 'linh'];
   const plKd = (s) => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -5344,35 +5417,12 @@ window.METRO = METRO;
       return PL_XEM.some((x) => (' ' + ten + ' ').indexOf(' ' + plKd(x) + ' ') >= 0);   // khớp nguyên từ
     } catch (e) { return false; }
   }
-  const hsdaOf = (name) => (plDuocXem() ? HSDA_PL.get(norm(name)) : null);
-  const HSDA_PL = new Map([[norm('Phú Thượng'), {
-    trang: 'phaply/da-0001.html',
-    moc: [
-      '<b>KHSDĐ năm 2021:</b> phê duyệt tại QĐ 916/QĐ-UBND (24/02/2021, STT 67)',
-      '<b>Chấp thuận nhận chuyển nhượng QSDĐ:</b> ' + plVb('1UKYahIvDY7qXQijWAnZySothAHMK6C1O', '452/UBND-TNMT') + ' (12/02/2025, 36 tháng đến 12/02/2028); hướng dẫn 7 bước ' + plVb('1S74HbMxOC2AZKaQ2CMTbweajcQrjM00t', '322/SNNMT-QHKHSDĐ') + ' (20/03/2025)',
-      '<b>Định vị mốc giới thực địa:</b> ' + plVb('1XMYxrqcdRbyGxR7rHnu1JuRT5_XbslNy', 'Bản định vị mốc') + ' (18/04/2025) và ' + plVb('1o5eHJjgRIZx1q_dm9zO6rJ6kVs1J_mC2', 'KQ đo lưới GPS') + ' (28/04/2025)',
-      '<b>Niêm yết & họp công khai thông tin dự án:</b> ' + plVb('1Yg2_N39g6dtC1nO8lLsG0HvacY4DNy5v', '111/TB-UBND') + ' (07/05/2025) và ' + plVb('1BlJMHiSP9d0JGbx7pgYN-zQCjN1NZszP', 'BB họp hộ dân') + ' (19/05/2025)',
-      '<b>Chấp thuận dự án thí điểm nhà ở thương mại (NQ 171/2024/QH15):</b> ' + plVb('1irGgUhm7B0RFno8RkmtE6Wha_6DsaCG1', 'NQ 434/NQ-HĐND') + ' (10/07/2025) và ' + plVb('1uflFLZ64t6993DzddBoRDDYq19kgN4Z0', 'TB 884/TB-UBND') + ' (17/07/2025)'
-    ]
-  }], [norm('605 Minh Khai'), {   // DA-0002 — khu đất Nhật Anh; đổi khoá nếu tên dự án trong Sheet khác (15/12/2026)
-    trang: 'phaply/da-0002-605mk.html',
-    moc: [
-      '<b>Thuê đất gốc:</b> ' + plVb('1Gor7-IfQfPm34GcV6NRtVaogQv9kSn5g', 'HĐ 23/HĐTĐTN') + ' (16/01/2009, 50 năm từ 15/10/1993, khu chính 2.225 m² đến 15/10/2043)',
-      '<b>GCN QSDĐ:</b> ' + plVb('1CQcIV0mF_YHMi7tJukCS7lPGFZ0kyeAw', 'BI 486871') + ' (29/01/2013; sang tên Nhật Anh 09/08/2016) — 3.970,9 m², thuê trả tiền hàng năm',
-      '<b>Chuyển chủ sử dụng sang Nhật Anh:</b> ' + plVb('1jWbEypOiUV37swaC3gvMza9_UtbKwjhe', 'QĐ 2968/QĐ-UBND') + ' (09/06/2016)',
-      '<b>Hợp khối với 79 Lạc Trung (Red River View):</b> HĐ HTKD 09-2017/HĐHTKD (05/09/2017) — đến 2024 UBND TP chưa duyệt',
-      '<b>Thí điểm NQ 171:</b> CHƯA CÓ — không nằm trong ' + plVb('1yO3G9_4IftExN3s8E0yLTwzbYuANeJPz', 'NQ 30/NQ-HĐND') + ' (29/04/2025, đợt 1)'
-    ]
-  }], [norm('79 Lạc Trung'), {    // DA-0002 — Vải Sợi Miền Bắc (TEXTACO)
-    trang: 'phaply/da-0002-79lt.html',
-    moc: [
-      '<b>Thuê đất:</b> ' + plVb('1ZNblT8yP76UvnHHgCY-p5tbCyL9sZbF3', 'HĐ 134-2004/TNMTNĐ-HĐTĐTN') + ' (26/11/2004, 30 năm từ 01/01/2003 đến 01/01/2033)',
-      '<b>GCN QSDĐ:</b> ' + plVb('11Kssz2oa3IR-7Za0jV2nBdQwX879rupG', 'AB 180648') + ' (16/05/2006) — 12.423 m², đất sạch, 1 chủ sử dụng',
-      '<b>Chủ trương Red River View & hợp khối 605 MK:</b> NQ HĐQT 12 (07/11/2016); HĐ HTKD 09-2017 (05/09/2017)',
-      '<b>Vào danh mục thí điểm NQ 171 (đợt 1):</b> ' + plVb('1yO3G9_4IftExN3s8E0yLTwzbYuANeJPz', 'NQ 30/NQ-HĐND') + ' (29/04/2025, STT 115 — 2 khu: 53 Đức Giang 2,5482 ha + 79A Lạc Trung 1,2423 ha; TMĐT 2.750 tỷ; 48 tháng)',
-      '<b>UBND TP chấp thuận tổ chức thực hiện thí điểm:</b> Thông báo ngày 07/05/2025 (cùng file NQ 30)'
-    ]
-  }]]);
+  const PL_TEP = new Map([            // tên dự án trong Sheet → mã tệp PDF trên Drive (để trống thì chưa hiện nút)
+    [norm('Phú Thượng'), '1zqfroDKBm0N5CFN-gX67Wbt63LA_lsqM'],
+    [norm('605 Minh Khai'), '11Tvndgw9A3Op_BISLxq2frj9Ox6bw4WG'],
+    [norm('79 Lạc Trung'), '1ZZSdixv0Eeuu2lnFpt3BR-0pN_EMUi1E']
+  ]);
+  const hsdaOf = (name) => { const id = plDuocXem() ? PL_TEP.get(norm(name)) : ''; return id ? 'https://drive.google.com/file/d/' + id + '/view' : ''; };
   // thẻ: cùng khung với thẻ ở tab "Tổng hợp dự án"
   function cardHtml(o, i) {
     const last = lastDate(o), col = ST[o.status].color;
@@ -5381,8 +5431,7 @@ window.METRO = METRO;
     const links = (o.dash && o.dash.khoa) ? linkBtns(o, true, i) : '';
     const hsda = hsdaOf(o.name);
     const hsdaHtml = hsda
-      ? '<div class="hsda-pl"><ol>' + hsda.moc.map((s) => '<li>' + s + '</li>').join('') + '</ol>' +
-        '<a class="hsda-more" href="' + hsda.trang + '" title="Mở bản tổng hợp pháp lý chi tiết">📜 Xem tổng hợp pháp lý đầy đủ →</a></div>'
+      ? '<div class="hsda-pl"><a class="hsda-more" href="' + hsda + '" target="_blank" rel="noopener" title="Tệp trên Drive, chỉ người được mời mới mở được">📜 Xem tổng hợp pháp lý →</a></div>'
       : '';
     return '<div class="card" style="--bar-color:' + col + '">' +
       '<div class="card-top"><div><div class="card-title">' + esc(o.name) + '</div>' +
@@ -5724,6 +5773,7 @@ window.METRO = METRO;
     addFsCtl(map);
     addLocCtl(map);
     addFindCtl(map);
+    if (window.TRACUU) { try { TRACUU.mount(map); } catch (e) { console.warn('Công cụ tra cứu chưa gắn được:', e); } }
     map.on('click', () => { if (LM.fs) setFsList(false); if (LM.sddOpen && window.matchMedia('(max-width: 899px)').matches) LM.sddOpen(false, false); });
     LM.built = true;
     provLabels();
@@ -5784,38 +5834,19 @@ window.METRO = METRO;
     });
     if (dnOn) LM.dn.addTo(map); else paneOn('dnPane', false);
     const dnRefresh = () => { lsSet('dnOffL', JSON.stringify([...dnOffL])); lsSet('dnOffP', JSON.stringify([...dnOffP])); if (LM.dn.rerenderTiles) LM.dn.rerenderTiles(); };
-    /* Lớp qhgt.pmtiles (ĐSĐT + giao thông QHC tầm nhìn 100 năm) đã GỠ 02/12/2026 theo anh: thay bằng METRO (6 tuyến khả thi,
-       mạng lưới MLDS 11.8, depot, TOD). Giữ 3 biến để các chỗ còn tham chiếu không lỗi. */
-    let onDS = false, onGT = false; LM.gtl = null;
-    try { localStorage.removeItem('gtDs'); localStorage.removeItem('gtGt'); } catch (e) { /* bỏ qua */ }
     const refresh = () => { lsSet('sddOffL', JSON.stringify([...offL])); lsSet('sddOffP', JSON.stringify([...offP])); if (LM.sdd.rerenderTiles) LM.sdd.rerenderTiles(); };
     // bấm vào bản đồ -> hiện loại đất tại điểm bấm
     map.on('click', (e) => {
       if (map._mpMeasuring) return;   // đang đo khoảng cách/diện tích
       if (Date.now() - (LM.lastPick || 0) < 400) return;
       if (map.getZoom() < 11) { if (window.QHPK && QHPK.popup(e.latlng)) return; if (window.PXA) PXA.popup(e.latlng); return; }
-      if ((onDS || onGT) && map.hasLayer(LM.gtl)) {
-        let gh = null;
-        try {
-          LM.gtl.queryTileFeaturesDebug(e.latlng.lng, e.latlng.lat, 8).forEach((arr) => arr.forEach((x) => {
-            const p = x.feature.props; if (x.layerName !== 'gt') return;
-            if ((p.k === 'ds' || p.k === 'ga') && onDS) { if (!gh || gh.k !== 'ds') gh = p; } else if (p.k === 'gt' && onGT && !gh) gh = p;
-          }));
-        } catch (err) { gh = null; }
-        if (gh && gh.k !== 'ga') {
-          L.popup({ className: 'mp-sdd-pop', maxWidth: 260 }).setLatLng(e.latlng).setContent(
-            '<b><i style="background:' + esc(gh.c) + '"></i>' + esc(gh.k === 'ds' ? (gh.m ? 'Tuyến ' + gh.m : gh.l) : gh.l) + '</b>' +
-            '<div>' + esc(gh.k === 'ds' ? (gh.m ? gh.l + ' (đường sắt đô thị)' : 'Đường sắt') : 'Giao thông đô thị') + ' · QHC tầm nhìn 100 năm</div>').openOn(map);
-          return;
-        }
-      }
       if (dnOn && map.hasLayer(LM.dn) && L.latLngBounds(DN_BOUNDS).contains(e.latlng)) {
         let dh = null;
         try { LM.dn.queryTileFeaturesDebug(e.latlng.lng, e.latlng.lat).forEach((arr) => arr.forEach((x) => { if (x.layerName === 'sdd' && dnShow(x.feature.props)) dh = x.feature.props; })); } catch (err) { dh = null; }
         if (dh) {
           L.popup({ className: 'mp-sdd-pop', maxWidth: 260 }).setLatLng(e.latlng).setContent(
             '<b><i style="background:' + esc(dh.c) + '"></i>' + esc(dh.l) + '</b>' +
-            '<div>' + esc(SDD_GRP[dh.g] || '') + ' · ' + esc(DN_PH[dh.p] || 'Khác') + ' · QHC Đà Nẵng</div>' +
+            '<div>' + esc(SDD_GRP[dh.g] || '') + ' · ' + esc(DN_PH[dh.p] || 'Khác') + ' · QHC Đà Nẵng</div>' + (window.PXA ? PXA.dong(e.latlng) : '') +
             (dh.ha ? '<div>Diện tích ô vẽ: ' + String(dh.ha).replace('.', ',') + ' ha</div>' : '') +
             '<div class="k">Layer CAD: ' + esc(dh.cad) + '</div>').openOn(map);
           return;
@@ -5852,12 +5883,12 @@ window.METRO = METRO;
         '<div class="mp-sdd-b"><div class="mp-sdd-r"><span>Độ đậm</span><input type="range" id="dnOp" min="10" max="100" step="5" value="' + dnOp + '"><b id="dnOpV">' + dnOp + '%</b></div>' +
         '<div class="mp-sdd-ph">' + Object.keys(DN_PH).map((k) => '<button type="button" data-dp="' + k + '" class="' + (dnOffP.has(k) ? '' : 'on') + '" title="' + DN_PH[k] + '">' + (k === 'QHDH2050' ? '2050' : k) + '</button>').join('') + '</div>' +
         '<details class="mp-sdd-lg"><summary>Chú giải, lọc loại đất</summary><div class="mp-sdd-tools"><button type="button" data-dall="1">Hiện hết</button><button type="button" data-dall="0">Tắt hết</button></div>' + dnGroups + '</details>' +
-        '<div class="mp-dn-go"><button type="button" id="dnGo">Xem Đà Nẵng</button></div></div></details>';   // đóng đủ thẻ: trước đây thiếu nên QHPK, QHCT bị lồng vào trong QHC
+        '<div class="mp-sdd-n">' + esc(canCuDong('dn')) + '</div><div class="mp-dn-go"><button type="button" id="dnGo">Xem Đà Nẵng</button></div></div></details>';   // đóng đủ thẻ: trước đây thiếu nên QHPK, QHCT bị lồng vào trong QHC
       d.innerHTML = '<button type="button" class="mp-sdd-tg" title="Mở/thu bảng lớp quy hoạch"><span>🗺 Lớp quy hoạch</span><em></em><i></i></button><div class="mp-sdd-bs"><button type="button" data-fb="osm">🗺 Streets</button><button type="button" data-fb="sat">🛰 Satellite</button><button type="button" data-fb="hyb">🛣 Hybrid</button></div><div class="mp-sdd-in"><div class="mp-sdd-bo"><div class="mp-sdd-r"><span>Độ rõ bản đồ nền</span><input type="range" id="mpBaseOp" min="20" max="100" step="5" value="' + baseOp() + '"><b id="mpBaseOpV">' + baseOp() + '%</b></div></div><details class="lv1 lv-g" data-lv="qhc"' + lvOpen('qhc', 1) + '><summary>Quy hoạch chung (QHC)</summary><details class="lv2 mp-hn" data-lv="hn"' + lvOpen('hn', 0) + '><summary><input type="checkbox" id="sddOn"' + (on ? ' checked' : '') + '><span>QHC Hà Nội</span></summary>' +
         '<div class="mp-sdd-b"><div class="mp-sdd-r"><span>Độ đậm</span><input type="range" id="sddOp" min="10" max="100" step="5" value="' + op + '"><b id="sddOpV">' + op + '%</b></div>' +
         '<div class="mp-sdd-ph">' + Object.keys(SDD_PH).map((k) => '<button type="button" data-p="' + k + '" class="' + (offP.has(k) ? '' : 'on') + '" title="' + SDD_PH[k] + '">' + k + '</button>').join('') + '</div>' +
         '<details class="mp-sdd-lg"><summary>Chú giải, lọc loại đất</summary><div class="mp-sdd-tools"><button type="button" data-all="1">Hiện hết</button><button type="button" data-all="0">Tắt hết</button></div>' + groups + '</details>' +
-        '</div>' +
+        '<div class="mp-sdd-n">' + esc(canCuDong('sdd')) + '</div></div>' +
         '<div class="mp-gt"></div>' +
         '<div class="qhc-info"></div><div class="mt-box"></div><div class="mt-adm adm-only"><button type="button" data-ed="chung" title="Nhập thông tin chung QHC Hà Nội, thông tin tuyến và tên ga">✏ Nhập thông tin QHC Hà Nội</button></div><div class="lv-qhc-gp"></div></details>' + dnHtml + '</details>' +
         '<details class="lv1 lv-g" data-lv="qhpk"' + lvOpen('qhpk', 1) + '><summary>Quy hoạch phân khu (QHPK)</summary><div class="lv-pk"><div class="gp-note">Đang tải…</div></div><div class="lv-pk-gp"></div></details>' +
@@ -5875,7 +5906,7 @@ window.METRO = METRO;
       d.querySelectorAll('.mp-sdd-bs button').forEach((b) => { b.classList.toggle('on', b.dataset.fb === LM.base); b.addEventListener('click', () => setBase(b.dataset.fb)); });
       const tg = d.querySelector('.mp-sdd-tg');
       const updTg = () => {
-        const op_ = !d.classList.contains('cl'), n = (on ? 1 : 0) + (onDS ? 1 : 0) + (onGT ? 1 : 0) + (dnOn ? 1 : 0) + (window.METRO && METRO.isOn() ? 1 : 0);
+        const op_ = !d.classList.contains('cl'), n = (on ? 1 : 0) + (dnOn ? 1 : 0) + (window.METRO && METRO.isOn() ? 1 : 0);
         tg.setAttribute('aria-expanded', op_ ? 'true' : 'false');
         tg.querySelector('i').textContent = op_ ? '▴' : '▾';
         const em = tg.querySelector('em'); em.textContent = n; em.className = n ? '' : 'z'; em.title = n + ' lớp đang bật';
@@ -6279,15 +6310,24 @@ window.METRO = METRO;
         FIND.busy = false; FIND.err = String((e && e.message) || e); findRender();
       });
   }
+  /* gõ tọa độ (GPS, X Y VN-2000, link Google Maps): bando_tracuu.js đọc; thiếu tệp đó thì tìm như cũ */
+  function findToaDo(q) { try { return window.TRACUU && TRACUU.timTD ? TRACUU.timTD(q, findRender) : null; } catch (e) { return null; } }
   function findRender() {
     if (!FIND.el) return;
     const box = FIND.el.res;
     const q = FIND.q.trim();
     if (q.length < 2) {
-      box.innerHTML = '<div class="mp-findhint">Gõ ít nhất 2 chữ. Tìm được tên dự án trong app, tên đường và địa chỉ (nguồn OpenStreetMap). Gõ không dấu cũng ra.</div>';
+      box.innerHTML = '<div class="mp-findhint">Gõ ít nhất 2 chữ. Tìm được tên dự án trong app, tên đường và địa chỉ (nguồn OpenStreetMap). Gõ không dấu cũng ra.' + (window.TRACUU ? ' Dán được cả tọa độ: X, Y VN-2000, GPS, link Google Maps.' : '') + '</div>';
       return;
     }
     let h = '';
+    FIND.td = findToaDo(q);
+    if (FIND.td) {
+      box.innerHTML = '<div class="mp-findgrp">Tọa độ</div>' + (FIND.td.length ? FIND.td.map(function (r, j) {
+        return '<button type="button" class="mp-findrow" data-k="t" data-j="' + j + '"><b>' + esc(r.ten) + '</b><span>' + esc(r.phu) + '</span></button>';
+      }).join('') + (FIND.td.length > 1 ? '<div class="mp-findhint">X, Y không ghi kinh tuyến trục nên có thể ở nhiều nơi. Bấm vào đúng nơi cần xem.</div>' : '') : '<div class="mp-findhint">' + (FIND.td.loi ? esc(FIND.td.loi) : 'Tọa độ này không rơi vào tỉnh nào với kinh tuyến trục của tỉnh đó. Kiểm tra lại số.') + '</div>');
+      return;
+    }
     const pj = findProjects(q);
     if (pj.length) {
       h += '<div class="mp-findgrp">Dự án trong app</div>' + pj.map(function (r) {
@@ -6320,7 +6360,10 @@ window.METRO = METRO;
   function findPick(e) {
     const b = e.target.closest ? e.target.closest('.mp-findrow') : null;
     if (!b) return;
-    if (b.getAttribute('data-k') === 'p') {
+    if (b.getAttribute('data-k') === 't') {
+      const t = FIND.td && FIND.td[+b.getAttribute('data-j')];
+      if (t) { findClearPin(); TRACUU.den(t.lat, t.lng, t.ma); }
+    } else if (b.getAttribute('data-k') === 'p') {
       const i = +b.getAttribute('data-i');
       findClearPin();
       selectProject(i);
@@ -6343,7 +6386,7 @@ window.METRO = METRO;
       const w = L.DomUtil.create('div', 'mp-findwrap');
       w.innerHTML = '<div class="leaflet-bar mp-findbtn"><a href="#" role="button" title="Tìm dự án, tên đường, địa chỉ" aria-label="Tìm dự án, tên đường, địa chỉ">'
         + '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></a></div>'
-        + '<div class="mp-findbox"><input type="search" placeholder="Tìm dự án, tên đường, địa chỉ…" autocomplete="off" spellcheck="false"><div class="mp-findres"></div></div>';
+        + '<div class="mp-findbox"><input type="search" placeholder="Tìm dự án, tên đường, tọa độ…" autocomplete="off" spellcheck="false"><div class="mp-findres"></div></div>';
       L.DomEvent.disableClickPropagation(w);
       L.DomEvent.disableScrollPropagation(w);
       const box = w.lastChild;
@@ -6355,6 +6398,7 @@ window.METRO = METRO;
         const q = FIND.q.trim();
         if (q.length < 2) { FIND.res = []; FIND.busy = false; FIND.err = ''; findRender(); return; }
         findRender();
+        if (FIND.td) { FIND.res = []; FIND.busy = false; FIND.err = ''; return; }   /* là tọa độ thì không gửi đi tìm địa chỉ */
         FIND.t = setTimeout(function () { if (FIND.q.trim() === q) osmSearch(q); }, 350);
       });
       FIND.el.q.addEventListener('keydown', function (e) {
@@ -6385,6 +6429,7 @@ window.METRO = METRO;
   }
   function setFsList(open) {
     document.body.classList.toggle('mp-list-open', !!open && !!LM.fs);
+    if (open && window.TRACUU && TRACUU.dong) TRACUU.dong(true);     // điện thoại: danh sách dự án và bảng tra cứu đè lên nhau
     if (open && LM.sddOpen && window.matchMedia('(max-width: 899px)').matches) LM.sddOpen(false, false);
     updFsUi();
   }
@@ -6423,6 +6468,7 @@ window.METRO = METRO;
   }
   function selectProject(i) {
     const it = LM.items.find((x) => x.i === i); if (!it) return;
+    if (window.TRACUU && TRACUU.dong) TRACUU.dong();     // bảng tra cứu che mất cột thông tin dự án
     LM.sel = i; LS.mapSel = { title: it.o.name, ids: [i] };
     restyle(); renderSide();
     fitItems([it], it.grp ? 17 : 15); layoutMarks();
@@ -6430,6 +6476,7 @@ window.METRO = METRO;
     if (window.matchMedia('(max-width: 899px)').matches) $('mpSide').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
   function selectGroup(m) {
+    if (window.TRACUU && TRACUU.dong) TRACUU.dong();
     LM.sel = -1; LS.mapSel = { title: m.length + ' dự án gần nhau', ids: m.map((it) => it.i) };
     restyle(); renderSide(); fitItems(m, 17);
     if (LM.fs) { setFsList(true); return; }
@@ -6467,8 +6514,8 @@ window.METRO = METRO;
   /* Nút "Pháp lý" trên bảng thông tin bản đồ — chỉ hiện với dự án đã có trang tổng hợp (14/12/2026) */
   function mpPlBtn(o) {
     const h = hsdaOf(o.name);
-    return h ? '<div class="lg-btns" style="margin-top:6px"><a class="drawing-btn" href="' + h.trang +
-      '" target="_blank" rel="noopener" title="Bản tổng hợp pháp lý đầy đủ của dự án">📜 Pháp lý</a></div>' : '';
+    return h ? '<div class="lg-btns" style="margin-top:6px"><a class="drawing-btn" href="' + h +
+      '" target="_blank" rel="noopener" title="Tệp trên Drive, chỉ người được mời mới mở được">📜 Pháp lý</a></div>' : '';
   }
   /* Nút "Chỉ đường" mở Google Maps / app bản đồ của máy; đích là tâm ranh giới dự án (10/12/2026) */
   function mpGoBtns(o, i, full) {
@@ -6627,7 +6674,10 @@ window.METRO = METRO;
     if (loaded) { joinWithDashboard(); renderAll(); refreshMain(); if (!loading && lastLoad && Date.now() - lastLoad.getTime() > 240000) loadLegal(false); }
     else if (!loading) loadLegal(false); // tải nền để các thẻ ở tab Tổng hợp có đủ link
   };
-  window.__legal = { SDD_GRP: SDD_GRP, renderSide: renderSide, IND: () => IND, indHtml: indHtml, LS: LS, get LEGAL() { return LEGAL; }, get ALL() { return ALL; }, resolveProv: resolveProv, ST: ST, parsePos: parsePos, provAt: provAt, LM: LM, MF: MF };
+  window.__legal = { SDD_GRP: SDD_GRP, renderSide: renderSide, IND: () => IND, indHtml: indHtml, LS: LS, get LEGAL() { return LEGAL; }, get ALL() { return ALL; }, resolveProv: resolveProv, ST: ST, parsePos: parsePos, provAt: provAt, LM: LM, MF: MF,
+    /* cho bando_tracuu.js và khung tên bản vẽ */
+    provLL: (lat, lng) => provAt((lng - MAP.LON0) * MAP.K * MAP.CX, (MAP.LAT1 - lat) * MAP.K),
+    QHC: { sdd: { url: SDD_URL, b: SDD_BOUNDS, ten: 'QHC Hà Nội', ph: SDD_PH }, dn: { url: DN_URL, b: DN_BOUNDS, ten: 'QHC Đà Nẵng', ph: DN_PH } } };
   wire();
 })();
 
@@ -7077,7 +7127,7 @@ body.bv-on { overflow: hidden; }
 
   function gomKyHieu() {
     const g = LG(), LM = g && g.LM, m = MAP();
-    const kh = { dat: new Map(), gt: new Map(), pk: new Map(), ct: new Map(), mt: new Map(), tod: new Map(), nguon: [], ga: false, mtGa: false, dp: false, todV: false, pj: null };
+    const kh = { dat: new Map(), pk: new Map(), ct: new Map(), mt: new Map(), tod: new Map(), nguon: [], mtGa: false, dp: false, todV: false, pj: null, tam: new Map() };
     if (!m) return kh;
 
     /* 1) QH sử dụng đất (Hà Nội + Đà Nẵng) — tôn trọng đúng các lớp anh đang bật/tắt */
@@ -7093,19 +7143,6 @@ body.bv-on { overflow: hidden; }
       });
       if (dem && lp.options && lp.options.attribution) kh.nguon.push(lp.options.attribution);
     });
-
-    /* 2) Giao thông, đường sắt đô thị */
-    const onDS = lg('gtDs', '0') === '1', onGT = lg('gtGt', '0') === '1';
-    if (LM.gtl && (onDS || onGT) && m.hasLayer(LM.gtl)) {
-      quetPmtiles(LM.gtl, 'gt', (p) => {
-        if (p.k === 'ga') { if (onDS) kh.ga = true; return; }
-        if (p.k === 'ds' && !onDS) return;
-        if (p.k === 'gt' && !onGT) return;
-        const ten = p.k === 'ds' ? (p.m ? 'Tuyến ' + p.m + (p.l ? ' — ' + p.l : '') : (p.l || 'Đường sắt đô thị')) : (p.l || 'Giao thông đô thị');
-        if (!kh.gt.has(ten)) kh.gt.set(ten, { ten, c: p.c, k: p.k, m: p.m || '' });
-      });
-      if (kh.gt.size && LM.gtl.options && LM.gtl.options.attribution) kh.nguon.push(LM.gtl.options.attribution);
-    }
 
     /* 3) QHPK + 4) QHCT (GPKG): đọc từ chính các lớp đang vẽ trên bản đồ */
     const b = m.getBounds();
@@ -7124,6 +7161,7 @@ body.bv-on { overflow: hidden; }
         return;
       }
       if (l._bvTodV) { if (!kh.todV && trongKhung(l, b)) kh.todV = true; return; }
+      if (l._bvTam) { if (!kh.tam.has(l._bvTam.ten) && trongKhung(l, b)) kh.tam.set(l._bvTam.ten, l._bvTam); return; }   // lớp xem tạm của bando_tracuu.js
       const f = l.feature;
       if (!f || !f.properties) return;
       if (!trongKhung(l, b)) return;
@@ -7161,9 +7199,7 @@ body.bv-on { overflow: hidden; }
   /* TOD: vòng dải bán kính + chấm tâm, đúng cách vẽ trên bản đồ (vòng ngoài nét liền, vòng trong nét đứt) */
   const TOD = (c) => '<svg width="5mm" height="2.6mm" viewBox="0 0 10 7"><circle cx="5" cy="3.5" r="3.1" fill="' + E(c) + '" fill-opacity="0.16" stroke="' + E(c) + '" stroke-width="0.7"/><circle cx="5" cy="3.5" r="2" fill="none" stroke="' + E(c) + '" stroke-width="0.5" stroke-dasharray="1.2 0.9"/><circle cx="5" cy="3.5" r="1.1" fill="' + E(c) + '" stroke="#fff" stroke-width="0.6"/></svg>';
   const TODV = '<svg width="5mm" height="2.6mm" viewBox="0 0 10 7"><rect x="0.6" y="0.6" width="8.8" height="5.8" fill="#f59e0b" fill-opacity="0.14" stroke="#b45309" stroke-width="0.9" stroke-dasharray="1.8 1.1"/></svg>';
-  const THUTU_GT = ['cao tốc', 'trục chính', 'liên khu vực', 'đường tỉnh'];
   const soTuyen = (t) => { const x = String(t).match(/\d+/); return x ? +x[0] : 999; };
-  const thuTuGt = (t) => { const i = THUTU_GT.findIndex((k) => t.toLowerCase().indexOf(k) >= 0); return i < 0 ? 9 : i; };
 
   function veKyHieu(coDt, kh) {
     const g = LG();
@@ -7185,22 +7221,6 @@ body.bv-on { overflow: hidden; }
         phan.qhc += '<div class="bv-nh">' + E(GRP[k] || 'Khác') + '</div>';
         theo[k].forEach((o) => { phan.qhc += dong(O(o.c), o.l, coDt && o.ha ? fmt(o.ha, 1) + ' ha' : ''); });
       });
-    }
-    /* --- QHC: giao thông, đường sắt (pmtiles) --- */
-    const gtv = [...kh.gt.values()];
-    const duong = gtv.filter((o) => o.k === 'gt').sort((a, b) => thuTuGt(a.ten) - thuTuGt(b.ten) || a.ten.localeCompare(b.ten, 'vi'));
-    const sat = gtv.filter((o) => o.k === 'ds').sort((a, b) => {
-      const na = a.m ? parseInt(String(a.m).replace(/\D/g, ''), 10) : 999, nb = b.m ? parseInt(String(b.m).replace(/\D/g, ''), 10) : 999;
-      return (na - nb) || a.ten.localeCompare(b.ten, 'vi');
-    });
-    if (duong.length) {
-      phan.qhc += '<div class="bv-nh">Đường giao thông</div>';
-      duong.forEach((o) => { phan.qhc += dong(V(o.c), o.ten); });
-    }
-    if (sat.length || kh.ga) {
-      phan.qhc += '<div class="bv-nh">Đường sắt, đường sắt đô thị</div>';
-      sat.forEach((o) => { phan.qhc += dong(V(o.c), o.ten); });
-      if (kh.ga) phan.qhc += dong(GA, 'Ga');
     }
     /* --- QHC: hướng tuyến ĐSĐT từ CAD + depot --- */
     if (kh.mt.size || kh.mtGa || kh.dp) {
@@ -7237,6 +7257,7 @@ body.bv-on { overflow: hidden; }
     let h = '<h2>Ký hiệu</h2>';
     ['qhc', 'pk', 'ct', 'tmb'].forEach((k) => { if (phan[k]) h += '<div class="bv-mc">' + MUC[k] + '</div>' + phan[k]; });
     if (kh.pj) h += '<div class="bv-mc">Ranh giới</div>' + dong(RG(kh.pj.c, kh.pj.dash), 'Ranh dự án (' + kh.pj.n + ')');
+    if (kh.tam.size) h += '<div class="bv-mc">Lớp xem tạm (chưa kiểm chứng)</div>' + [...kh.tam.values()].map((o) => dong(V(o.mau), o.ten)).join('');
     const el = document.getElementById('bvKh');
     el.innerHTML = h;
     vuaKyHieu(el);
@@ -7394,7 +7415,7 @@ body.bv-on { overflow: hidden; }
     if (!m || !el) return;
     const c = m.getCenter();
     let dia = '';
-    try { const p = g && g.provAt && g.provAt(c); if (p && p.name) dia = p.name; } catch (e) { /* bỏ qua */ }
+    try { const p = g && g.provLL && g.provLL(c.lat, c.lng); if (p && p.name) dia = p.name; } catch (e) { /* bỏ qua */ }
     el.textContent = dia;
     el.classList.toggle('bv-off', !dia);
   }
@@ -7451,6 +7472,7 @@ body.bv-on { overflow: hidden; }
     const g = LG(), m = MAP();
     if (!m) { alert('Bản đồ chưa sẵn sàng.'); return; }
     if (document.body.classList.contains('bv-on')) return;   /* đang mở rồi: bấm nữa sẽ ghi đè mất chỗ cũ của bản đồ */
+    if (window.TRACUU && TRACUU.dong) TRACUU.dong();         /* đóng phiếu tra cứu: ghim đỏ không được in lên bản vẽ; ranh khu đất vẫn giữ */
     dung();
     const leaf = m.getContainer();
     cu = {
@@ -7458,7 +7480,7 @@ body.bv-on { overflow: hidden; }
       zoomSnap: m.options.zoomSnap, maxZoom: m.getMaxZoom(), fade: m._fadeAnimated,
       w: leaf.style.width, h: leaf.style.height,
       tile: (g.LM.tiles[g.LM.base].getLayers ? g.LM.tiles[g.LM.base].getLayers() : [g.LM.tiles[g.LM.base]]).map((l) => ({ l, mz: l.options.maxZoom, mn: l.options.maxNativeZoom })),
-      pm: [g.LM.sdd, g.LM.dn, g.LM.gtl].filter(Boolean).map((l) => ({ l, dpr: l.devicePixelRatio, ts: l.tileSize }))
+      pm: [g.LM.sdd, g.LM.dn].filter(Boolean).map((l) => ({ l, dpr: l.devicePixelRatio, ts: l.tileSize }))
     };
     document.body.classList.add('bv-on');
     datKhoGiay();
