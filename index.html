@@ -2070,7 +2070,17 @@ body.is-admin .stl-btns .drawing-btn.off { border: 1px dashed #9FB0CC; backgroun
 
 /* Trạng thái */
 .error-state { border-radius: var(--r-card); border: 1px solid #F0C6C1; }
-footer.page-foot { color: var(--muted); border-top: 1px solid var(--line); padding-top: 18px; }
+footer.page-foot { color: var(--muted); border-top: 1px solid var(--line); padding: 8px 20px calc(8px + var(--sab, 0px)); }
+
+/* Tab Bản đồ (23/12/2026): không chừa khoảng trắng dưới bản đồ. Máy tính: cả trang vừa khít cửa sổ, bản đồ
+   lấy đúng phần còn lại giữa thanh lọc và chân trang nên trang không cuộn; cửa sổ quá thấp thì giữ 380px và cuộn. */
+body.lg-map-vua .lg-wrap { padding-bottom: 10px; }
+@media screen and (min-width: 900px) {
+  body.lg-map-vua:not(.mp-fs-on) { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+  body.lg-map-vua:not(.mp-fs-on) :is(#viewLegal, .lg-wrap, #lgBody, #lgMap, .mp-layout, .mp-box) { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; }
+  body.lg-map-vua:not(.mp-fs-on) .lg-wrap { width: 100%; box-sizing: border-box; }
+  body.lg-map-vua:not(.mp-fs-on) .mp-box > #mpLeaf { flex: 1 1 auto; height: auto; min-height: 380px; }
+}
 
 /* Điện thoại: vùng bấm đủ lớn, không tràn ngang */
 @media (max-width: 640px) {
@@ -5132,6 +5142,8 @@ window.METRO = METRO;
   };
 
   /* ---------- chuyển tab ---------- */
+  /* chỉ khi ĐANG xem bản đồ: lg-map-on vẫn còn khi sang Weekly Report nên không dùng cho việc này */
+  function datKhungMap() { document.body.classList.toggle('lg-map-vua', LS.main === 'legal' && LS.sub === 'map'); }
   function setMain(which, push) {
     if (which !== 'legal') fsLeave(false);
     LS.main = which;
@@ -5142,6 +5154,7 @@ window.METRO = METRO;
     });
     $('viewProjects').style.display = which === 'projects' ? '' : 'none';
     $('viewLegal').style.display = which === 'legal' ? '' : 'none';
+    datKhungMap();
     if (which === 'legal' && !loaded && !loading) loadLegal(false);
     if (which === 'legal') renderAll();
     if (push !== false) updateHash();
@@ -5155,6 +5168,7 @@ window.METRO = METRO;
     $('lgTimeline').style.display = which === 'timeline' ? '' : 'none';
     $('lgMap').style.display = which === 'map' ? '' : 'none';
     document.body.classList.toggle('lg-map-on', which === 'map');
+    datKhungMap();
     if (which === 'map' && LM.map) setTimeout(() => LM.map.invalidateSize(), 60);
     renderAll();
     if (push !== false) updateHash();
